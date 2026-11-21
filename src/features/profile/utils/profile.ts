@@ -48,20 +48,18 @@ export const defaultProfileUser: ProfileUser = {
 export type ProfileDetail = {
   key: "email" | "phone" | "position" | "department" | "manager";
   label: string;
-  value: string;
+  /** null when the account doesn't have this field yet — the row still shows, marked "Not set". */
+  value: string | null;
   icon: IconName;
 };
 
-/** Account details for the profile screen — only the fields this user actually has. */
+/** Account details for the profile screen — every field, including the ones this user hasn't got. */
 export function toProfileDetails(user: UserResponse): ProfileDetail[] {
-  const details: (ProfileDetail | null)[] = [
-    { key: "email", label: "Email", value: user.email, icon: "mail-outline" },
-    user.phoneNumber ? { key: "phone", label: "Phone", value: user.phoneNumber, icon: "call-outline" } : null,
-    user.position ? { key: "position", label: "Position", value: user.position.name, icon: "briefcase-outline" } : null,
-    user.department
-      ? { key: "department", label: "Department", value: user.department.name, icon: "business-outline" }
-      : null,
-    user.manager ? { key: "manager", label: "Manager", value: user.manager.name, icon: "person-outline" } : null,
+  return [
+    { key: "email", label: "Email", value: user.email || null, icon: "mail-outline" },
+    { key: "phone", label: "Phone", value: user.phoneNumber || null, icon: "call-outline" },
+    { key: "position", label: "Position", value: user.position?.name || null, icon: "briefcase-outline" },
+    { key: "department", label: "Department", value: user.department?.name || null, icon: "business-outline" },
+    { key: "manager", label: "Manager", value: user.manager?.name || null, icon: "person-outline" },
   ];
-  return details.filter((detail): detail is ProfileDetail => detail !== null);
 }

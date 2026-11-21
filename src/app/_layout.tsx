@@ -18,6 +18,7 @@ import { ToastHost } from "@/components/ui/ToastHost";
 import { APP_FONTS } from "@/config/fonts";
 import { queryClient } from "@/config/query.config";
 import { useRouteGuards } from "@/features/auth/hooks/useRouteGuards";
+import { ReminderAlarmPopup } from "@/features/tasks/components/reminders/ReminderAlarmPopup";
 import {
   consumeInitialNotification,
   startPushListeners,
@@ -101,6 +102,7 @@ function RootLayout() {
             <BottomSheetModalProvider>
               <AuthBootstrap>
                 <GuardedStack />
+                <ReminderAlarmPopup />
               </AuthBootstrap>
             </BottomSheetModalProvider>
             {/* After the sheets, so success / error toasts draw on top of them. */}

@@ -13,5 +13,8 @@ export const FAB_ELEVATION = 30;
 /** Horizontal margin between the pill and the screen edges. */
 export const TAB_BAR_HORIZONTAL_INSET = 16;
 
-/** Minimum gap between the pill and the bottom safe area / screen edge. */
+/**
+ * Space between the pill and the bottom of the safe area (above the home indicator / gesture bar),
+ * so the bar floats instead of resting on the screen edge.
+ */
 export const TAB_BAR_BOTTOM_GAP = 12;

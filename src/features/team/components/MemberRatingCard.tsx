@@ -122,15 +122,11 @@ export function MemberRatingCard({ userId, departmentId }: MemberRatingCardProps
     );
   };
 
+  // Shown in the member page's "Star rating" sheet, which supplies the title.
   return (
     <View>
-      <Text className="mb-3 text-title font-semibold text-fg" accessibilityRole="header">
-        Star rating
-      </Text>
-      <View className="rounded-2xl border border-line bg-surface p-4">
-        <LeaderboardPeriodPicker value={selection} onChange={setSelection} />
-        <View className="mt-4">{renderBody()}</View>
-      </View>
+      <LeaderboardPeriodPicker value={selection} onChange={setSelection} />
+      <View className="mt-5">{renderBody()}</View>
     </View>
   );
 }

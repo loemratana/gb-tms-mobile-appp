@@ -58,6 +58,8 @@ export function useTaskReview(
       toast.warning("Nothing to approve", "This task has no submitted work waiting for review.");
       return;
     }
+    // Close the popup right away; the Approve button in the review bar shows the progress.
+    setApproveModalVisible(false);
     setReviewLoading(true);
     try {
       const reviewed = await reviewMutation.mutateAsync({
@@ -65,7 +67,6 @@ export function useTaskReview(
         decision: "APPROVED",
         comment: comment.trim() || undefined,
       });
-      setApproveModalVisible(false);
       if (reviewed.taskStatus === "DONE") {
         toast.success("Approved", "The work was approved and the task is now complete.");
       } else {

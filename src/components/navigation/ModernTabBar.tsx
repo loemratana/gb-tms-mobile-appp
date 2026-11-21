@@ -41,7 +41,7 @@ export function ModernTabBar({
     [state.routes, tabIcons],
   );
 
-  const bottomOffset = Math.max(insets.bottom, TAB_BAR_BOTTOM_GAP);
+  const bottomOffset = insets.bottom + TAB_BAR_BOTTOM_GAP;
 
   const handleTabPress = useCallback(
     (routeKey: string, routeName: string, isFocused: boolean) => {
@@ -155,7 +155,8 @@ export function useTabBarInset(): number {
 
   return (
     TAB_BAR_HEIGHT +
-    Math.max(insets.bottom, TAB_BAR_BOTTOM_GAP) +
+    insets.bottom +
+    TAB_BAR_BOTTOM_GAP +
     8
   );
 }

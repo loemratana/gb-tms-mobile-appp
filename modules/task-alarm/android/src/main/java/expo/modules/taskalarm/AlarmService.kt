@@ -49,6 +49,7 @@ class AlarmService : Service() {
 
     handler.removeCallbacks(autoStop)
     handler.postDelayed(autoStop, AUTO_STOP_MS)
+    currentAlarm = alarm
     isRinging = true
     return START_NOT_STICKY
   }
@@ -153,6 +154,7 @@ class AlarmService : Service() {
     handler.removeCallbacks(autoStop)
     releasePlayback()
     isRinging = false
+    currentAlarm = null
     AlarmActivity.finishIfShowing()
     ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
     stopSelf()
@@ -162,6 +164,7 @@ class AlarmService : Service() {
     handler.removeCallbacks(autoStop)
     releasePlayback()
     isRinging = false
+    currentAlarm = null
     super.onDestroy()
   }
 
@@ -179,6 +182,11 @@ class AlarmService : Service() {
 
     @Volatile
     var isRinging: Boolean = false
+      private set
+
+    /** What's ringing now, so the app can show its own Stop button when it's opened mid-alarm. */
+    @Volatile
+    var currentAlarm: AlarmPayload? = null
       private set
 
     fun start(context: Context, alarm: AlarmPayload) {

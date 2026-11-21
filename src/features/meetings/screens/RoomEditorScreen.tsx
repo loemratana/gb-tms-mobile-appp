@@ -1,12 +1,13 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { Controller } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TextField } from "@/components/ui/TextField";
 import { StackHeader } from "@/components/layout/StackHeader";
 import { Button } from "@/components/ui/Button";
+import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
 import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { StateView } from "@/components/ui/StateView";
@@ -111,9 +112,23 @@ function RoomEditor({ room }: { room: RoomResponse | undefined }) {
 
   return (
     <View className="flex-1 bg-subtle">
-      <StackHeader title={editor.isEdit ? "Edit room" : "New room"} onBack={() => router.back()} />
+      <StackHeader
+        title={editor.isEdit ? "Edit room" : "New room"}
+        onBack={() => router.back()}
+        actions={
+          editor.isEdit ? (
+            <IconButton
+              icon="trash-outline"
+              variant="danger"
+              accessibilityLabel="Delete room"
+              isDisabled={editor.isDeleting}
+              onPress={editor.confirmDelete}
+            />
+          ) : undefined
+        }
+      />
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <ScrollView
           className="flex-1"
           keyboardShouldPersistTaps="handled"
@@ -174,16 +189,6 @@ function RoomEditor({ room }: { room: RoomResponse | undefined }) {
           <Section title="Facilities">
             <FacilityPicker value={editor.facilities} onToggle={editor.toggleFacility} />
           </Section>
-
-          {editor.isEdit ? (
-            <Button
-              label="Delete room"
-              icon="trash-outline"
-              variant="destructive"
-              isLoading={editor.isDeleting}
-              onPress={editor.confirmDelete}
-            />
-          ) : null}
         </ScrollView>
 
         <View className="border-t border-line bg-surface px-4 pt-3" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>

@@ -92,7 +92,7 @@ export default function SubmitWorkScreen() {
     <View className="flex-1 bg-surface">
       <StackHeader title="Submit work" onBack={() => router.back()} />
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <ScrollView
           className="flex-1"
           keyboardShouldPersistTaps="handled"

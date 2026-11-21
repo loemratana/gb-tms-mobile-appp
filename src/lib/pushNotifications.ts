@@ -24,6 +24,7 @@ import { taskKeys } from "@/features/tasks/hooks/useTasks";
 import { awardKeys } from "@/features/team/hooks/usePerformanceAwards";
 import { useAuthStore } from "@/stores/authStore";
 import { useNotificationStore } from "@/stores/notificationStore";
+import { useReminderAlarmStore } from "@/stores/reminderAlarmStore";
 import { TaskAlarm } from "@modules/task-alarm";
 import { getPushToken, setPushToken, clearPushToken } from "./storage";
 
@@ -270,12 +271,10 @@ async function syncDeviceToken(token: string): Promise<void> {
   const platform = currentDevicePlatform();
   if (!platform) return;
 
-  const previous = await getPushToken();
-  if (previous === token) {
-    debugLog("[PushDebug] syncDeviceToken: token unchanged from cached value, skipping backend call");
-    return;
-  }
-
+  // Always register, even when the token matches the saved one: the backend's register is an
+  // idempotent upsert that also re-activates the device. Skipping on an unchanged token left phones
+  // silent after the API URL changed (the new server never heard of the token), after the server
+  // deactivated it, or after a failed first attempt.
   debugLog(`[PushDebug] syncDeviceToken: calling registerDevice API (platform=${platform})`);
   await registerDevice(token, platform);
   await setPushToken(token);
@@ -291,7 +290,11 @@ export function startPushListeners(): () => void {
   const messagingModule = require("@react-native-firebase/messaging");
   const unsubMessage = messagingModule.onMessage(messagingInstance, (message: RemoteMessage) => {
     refreshAfterPush();
-    if (ringReminderAlarm(message)) return;
+    if (ringReminderAlarm(message)) {
+      // The app is open, so Android shows only a banner that slides away: give it a Stop button.
+      useReminderAlarmStore.getState().setRinging(TaskAlarm.current());
+      return;
+    }
     // iOS already shows pushes while the app is open (firebase.json foreground presentation
     // options, and the setNotificationHandler above), so a local copy would be a second banner.
     if (Platform.OS === "ios") return;

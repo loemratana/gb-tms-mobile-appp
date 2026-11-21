@@ -104,11 +104,18 @@ export default function ProfileScreen() {
         </View>
        
 
-        {/* Details — only the fields this account has */}
+        {/* Details — every field, with "Not set" for the ones this account doesn't have */}
         {profile.details.length > 0 ? (
           <SettingsGroup title="Details">
             {profile.details.map((detail) => (
-              <SettingsRow key={detail.key} icon={detail.icon} label={detail.label} description={detail.value} isValueSelectable />
+              <SettingsRow
+                key={detail.key}
+                icon={detail.icon}
+                label={detail.label}
+                description={detail.value ?? "Not set"}
+                isDescriptionEmpty={detail.value === null}
+                isValueSelectable={detail.value !== null}
+              />
             ))}
           </SettingsGroup>
         ) : null}

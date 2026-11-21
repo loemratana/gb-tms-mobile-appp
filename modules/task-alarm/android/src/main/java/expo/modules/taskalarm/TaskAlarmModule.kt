@@ -29,6 +29,13 @@ class TaskAlarmModule : Module() {
       AlarmService.isRinging
     }
 
+    /** The ringing alarm's title, body and task id, or null when nothing is ringing. */
+    Function("current") {
+      AlarmService.currentAlarm?.let {
+        mapOf("title" to it.title, "body" to it.body, "taskId" to it.taskId)
+      }
+    }
+
     /** Android 14+ lets users (and Play policy) revoke full-screen alarms; earlier versions always allow it. */
     Function("canUseFullScreenIntent") {
       if (Build.VERSION.SDK_INT < 34) return@Function true

@@ -1,7 +1,7 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { TextField } from "@/components/ui/TextField";
@@ -79,7 +79,7 @@ function MeetingForm({ params, booking }: { params: MeetingFormParams; booking?:
     <View className="flex-1 bg-subtle">
       <StackHeader title={title} onBack={() => router.back()} />
 
-      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      <KeyboardAvoidingView className="flex-1" behavior="padding">
         <ScrollView
           className="flex-1"
           keyboardShouldPersistTaps="handled"

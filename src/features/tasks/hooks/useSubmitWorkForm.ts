@@ -92,7 +92,7 @@ export function useSubmitWorkForm(taskId: string | undefined): SubmitWorkForm {
   const canSubmit = hasContent && !isSubmitting && Boolean(task);
 
   // Picked files can't be kept as a draft, so leaving with some asks first.
-  usePreventRemove(attachments.length > 0 && !isSubmitting, ({ repeat }) => {
+  const disableLeaveGuard = usePreventRemove(attachments.length > 0 && !isSubmitting, ({ repeat }) => {
     Alert.alert("Leave without submitting?", "Your note is kept as a draft, but you'll need to add the attachments again.", [
       { text: "Stay", style: "cancel" },
       { text: "Leave", style: "destructive", onPress: repeat },
@@ -122,7 +122,10 @@ export function useSubmitWorkForm(taskId: string | undefined): SubmitWorkForm {
     setIsSubmitting(true);
     try {
       await submitWork({ note, attachments, lateReason: reason.trim() || undefined });
-      await draft.clear();
+      void draft.clear();
+      // Sent: go straight back to the task. The guard's state may not have re-rendered yet, so turn
+      // it off explicitly or "Leave without submitting?" would pop up after a successful submit.
+      disableLeaveGuard();
       router.back();
     } catch (error) {
       if (error instanceof LateReasonRequiredError) {

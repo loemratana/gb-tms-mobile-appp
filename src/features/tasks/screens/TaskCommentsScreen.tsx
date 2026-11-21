@@ -3,7 +3,6 @@ import { useRef } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
-  Platform,
   ScrollView,
   Text,
   View,
@@ -64,7 +63,7 @@ export default function TaskCommentsScreen() {
     <View className="flex-1 bg-surface">
       <StackHeader title={conversation.task?.title ?? "Comments"} onBack={() => router.back()} />
 
-      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} className="flex-1">
+      <KeyboardAvoidingView behavior="padding" className="flex-1">
         {conversation.isLoading ? (
           <View className="flex-1 items-center justify-center">
             <ActivityIndicator color={colors.textSubtle} />

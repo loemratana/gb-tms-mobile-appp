@@ -1,10 +1,19 @@
 import { requireOptionalNativeModule } from "expo";
 import { Platform } from "react-native";
 
+/** The alarm that's ringing: what the reminder said, and the task it's for. */
+export type RingingAlarm = {
+  title: string;
+  body: string;
+  taskId: string | null;
+};
+
 type TaskAlarmNativeModule = {
   ring: (title: string, body: string, taskId: string | null) => void;
   stop: () => void;
   isRinging: () => boolean;
+  /** Missing in builds made before it was added. */
+  current?: () => RingingAlarm | null;
   canUseFullScreenIntent: () => boolean;
   openFullScreenIntentSettings: () => void;
 };
@@ -29,6 +38,12 @@ export const TaskAlarm = {
 
   isRinging(): boolean {
     return nativeModule?.isRinging() ?? false;
+  },
+
+  /** What's ringing now, or null. */
+  current(): RingingAlarm | null {
+    if (!nativeModule?.isRinging()) return null;
+    return nativeModule.current?.() ?? { title: "Task reminder", body: "", taskId: null };
   },
 
   /** False on Android 14+ when the user (or Play) turned off full-screen alarms for this app. */

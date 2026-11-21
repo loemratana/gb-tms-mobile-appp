@@ -1,9 +1,12 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
 import { StackHeader } from "@/components/layout/StackHeader";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
+import { IconButton } from "@/components/ui/IconButton";
+import { ModalSheet } from "@/components/ui/ModalSheet";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
 import { StateView } from "@/components/ui/StateView";
@@ -47,6 +50,7 @@ export default function TeamMemberDetailScreen() {
   const viewerRole = useAuthStore((state) => state.user?.role);
   const detail = useTeamMemberDetail(id);
   const { member } = detail;
+  const [isRatingVisible, setIsRatingVisible] = useState(false);
 
   const goBack = () => router.back();
   const openTask = (taskId: string) => {
@@ -85,9 +89,24 @@ export default function TeamMemberDetailScreen() {
     );
   }
 
+  const departmentId = member.department?.id;
+
   return (
     <View className="flex-1 bg-screen">
-      <StackHeader title="Team member" onBack={goBack} />
+      <StackHeader
+        title="Team member"
+        onBack={goBack}
+        actions={
+          departmentId ? (
+            <IconButton
+              icon="star"
+              variant="brand"
+              accessibilityLabel="Star rating"
+              onPress={() => setIsRatingVisible(true)}
+            />
+          ) : null
+        }
+      />
 
       <ScrollView
         className="flex-1"
@@ -113,13 +132,6 @@ export default function TeamMemberDetailScreen() {
             </View>
           </View>
         </View>
-
-        {/* Star rating: their place in their department's monthly / quarterly ranking */}
-        {member.department?.id ? (
-          <View className="mt-6 px-4">
-            <MemberRatingCard userId={member.id} departmentId={member.department.id} />
-          </View>
-        ) : null}
 
         {/* Detailed performance: only for the person themselves or someone with users:view (the server's
             rule). Without that the request is refused, so employees see a teammate's star rating only. */}
@@ -159,6 +171,13 @@ export default function TeamMemberDetailScreen() {
           )}
         </View>
       </ScrollView>
+
+      {/* Star rating (header button): their place in their department's monthly / quarterly ranking. */}
+      {departmentId ? (
+        <ModalSheet visible={isRatingVisible} title="Star rating" onClose={() => setIsRatingVisible(false)}>
+          <MemberRatingCard userId={member.id} departmentId={departmentId} />
+        </ModalSheet>
+      ) : null}
     </View>
   );
 }

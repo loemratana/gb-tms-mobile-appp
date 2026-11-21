@@ -1,31 +1,45 @@
 import { useEffect } from "react";
 import { type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
+  cancelAnimation,
+  Easing,
+  makeMutable,
   useAnimatedStyle,
-  useSharedValue,
   withRepeat,
-  withSequence,
   withTiming,
 } from "react-native-reanimated";
 
 import { colors } from "@/styles";
 
-/** Shared pulsing-opacity animation (0.4↔1, 700ms) every skeleton placeholder uses. */
+const PULSE_MIN_OPACITY = 0.45;
+const PULSE_DURATION_MS = 900;
+
+/**
+ * One pulse shared by every skeleton on screen. Each block running its own animation made the
+ * blocks pulse out of step (a flickering patchwork) and cost one native animation per block.
+ */
+const pulseOpacity = makeMutable(1);
+let mountedSkeletonCount = 0;
+
+/** Pulsing opacity every skeleton placeholder uses, in step with all the others. */
 export function useSkeletonPulse() {
-  const opacity = useSharedValue(0.4);
-
   useEffect(() => {
-    opacity.value = withRepeat(
-      withSequence(
-        withTiming(1, { duration: 700 }),
-        withTiming(0.4, { duration: 700 })
-      ),
-      -1,
-      true
-    );
-  }, [opacity]);
+    mountedSkeletonCount += 1;
+    if (mountedSkeletonCount === 1) {
+      pulseOpacity.value = 1;
+      pulseOpacity.value = withRepeat(
+        withTiming(PULSE_MIN_OPACITY, { duration: PULSE_DURATION_MS, easing: Easing.inOut(Easing.ease) }),
+        -1,
+        true,
+      );
+    }
+    return () => {
+      mountedSkeletonCount -= 1;
+      if (mountedSkeletonCount === 0) cancelAnimation(pulseOpacity);
+    };
+  }, []);
 
-  return useAnimatedStyle(() => ({ opacity: opacity.value }));
+  return useAnimatedStyle(() => ({ opacity: pulseOpacity.value }));
 }
 
 type SkeletonBlockProps = {

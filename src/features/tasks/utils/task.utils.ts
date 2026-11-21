@@ -30,8 +30,20 @@ export const getPriorityLabel = (priority: TaskPriority): string => {
   return priority.charAt(0).toUpperCase() + priority.slice(1);
 };
 
+const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Parses the server's dates. Due dates arrive date-only ("2026-11-18"), read at local noon so no
+ * timezone shifts the day; start / created dates arrive with a time ("2026-11-18T09:00:00"), and
+ * appending another time to those made "Invalid Date".
+ */
+export function parseTaskDate(dateString: string, timeForDateOnly = "12:00:00"): Date {
+  return DATE_ONLY_PATTERN.test(dateString) ? new Date(`${dateString}T${timeForDateOnly}`) : new Date(dateString);
+}
+
 export const formatDate = (dateString: string): string => {
-  const date = new Date(`${dateString}T12:00:00`);
+  const date = parseTaskDate(dateString);
+  if (Number.isNaN(date.getTime())) return "—";
   return date.toLocaleDateString("en-US", {
     month: "short",
     day: "numeric",
@@ -44,7 +56,7 @@ export function isTaskOverdue(task: Pick<Task, "status" | "dueDate" | "isOverdue
   // Prefer the server's flag: it uses the business timezone, the same rule as the late-submission check.
   if (task.isOverdue !== undefined) return task.isOverdue;
   if (task.status === "done" || task.status === "cancelled") return false;
-  return new Date(`${task.dueDate}T23:59:59`).getTime() < Date.now();
+  return parseTaskDate(task.dueDate, "23:59:59").getTime() < Date.now();
 }
 
 const clampPercent = (value: number): number => Math.max(0, Math.min(100, Math.round(value)));

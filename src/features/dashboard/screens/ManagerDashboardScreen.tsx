@@ -101,6 +101,7 @@ export default function ManagerDashboardScreen() {
   return (
     <>
       <Screen
+        floatingTabBar
         header={
           <TabHeader
             variant="profile"

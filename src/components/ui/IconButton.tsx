@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 
 import { colors, palette } from "@/styles";
 
-export type IconButtonVariant = "ghost" | "subtle" | "brand" | "success" | "overlay";
+export type IconButtonVariant = "ghost" | "subtle" | "brand" | "success" | "danger" | "overlay";
 
 type IconButtonProps = {
   icon: ComponentProps<typeof Ionicons>["name"];
@@ -25,6 +25,8 @@ const VARIANTS: Record<IconButtonVariant, { idle: string; pressed: string; icon:
   brand: { idle: "bg-brand-subtle", pressed: "bg-brand-border", icon: colors.brandStrong },
   /** Solid fill for a primary quick action, e.g. calling someone. */
   success: { idle: "bg-success", pressed: "bg-success-fg", icon: colors.textInverse },
+  /** Destructive actions, e.g. deleting a record from its header. */
+  danger: { idle: "bg-error-subtle", pressed: "bg-error-subtle opacity-70", icon: colors.danger },
   /** On photos and dark full-screen viewers: stays white in both themes. */
   overlay: { idle: "bg-white/15", pressed: "bg-white/25", icon: palette.white },
 };

@@ -41,6 +41,8 @@ type SettingsRowProps = {
   label: string;
   /** Second line under the label. */
   description?: string;
+  /** Shows the description as a placeholder (e.g. "Not set") rather than a real value. */
+  isDescriptionEmpty?: boolean;
   /** Short text on the right, e.g. a status or version. */
   value?: string;
   /** Colours the value, e.g. green for "Allowed". */
@@ -64,6 +66,7 @@ export function SettingsRow({
   icon,
   label,
   description,
+  isDescriptionEmpty = false,
   value,
   valueTone = "default",
   isDestructive = false,
@@ -81,7 +84,10 @@ export function SettingsRow({
           {label}
         </Text>
         {description ? (
-          <Text className="mt-0.5 text-caption text-fg-soft" selectable={isValueSelectable}>
+          <Text
+            className={`mt-0.5 text-caption ${isDescriptionEmpty ? "italic text-fg-faint" : "text-fg-soft"}`}
+            selectable={isValueSelectable}
+          >
             {description}
           </Text>
         ) : null}

@@ -53,14 +53,14 @@ export default function EmployeeDashboardScreen() {
 
   if (isLoadingTasks) {
     return (
-      <Screen header={<TabHeader variant="profile" />}>
+      <Screen header={<TabHeader variant="profile" />} floatingTabBar>
         <EmployeeDashboardSkeleton />
       </Screen>
     );
   }
 
   return (
-    <Screen header={<TabHeader variant="profile" />}>
+    <Screen header={<TabHeader variant="profile" />} floatingTabBar>
       <View className="gap-6">
         {/* A failed load must not read as "0 tasks, nothing due". */}
         {isTasksError || isCountsError ? (
