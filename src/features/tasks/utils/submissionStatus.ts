@@ -1,5 +1,5 @@
 import type { SubmissionStatus } from "@/features/tasks/types/submission.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 /** Badge label and colors for a submission's review status. */
 export const SUBMISSION_STATUS_STYLE: Record<

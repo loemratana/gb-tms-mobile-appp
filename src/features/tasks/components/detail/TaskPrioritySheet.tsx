@@ -9,10 +9,10 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
+} from "@/shared/ui/BottomSheet";
 import { PRIORITY_OPTIONS } from "@/features/tasks/utils/priorityOptions";
 import type { Priority } from "@/features/tasks/types/task.types";
-import { colors, priorityTone, toneColors } from "@/styles";
+import { colors, priorityTone, toneColors } from "@/shared/ui/theme";
 
 export type TaskPrioritySheetRef = {
   present: () => void;

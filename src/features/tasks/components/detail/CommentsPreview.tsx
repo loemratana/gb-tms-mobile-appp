@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
 import type { TaskCommentResponse } from "@/features/tasks/types/task.types";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 import { CommentList } from "./CommentList";
 
 /** How many of the latest messages the task screen shows before "View all". */

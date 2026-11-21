@@ -5,9 +5,9 @@ import { getMeetingCheckInCodePath, getMeetingScanPath } from "@/features/auth/u
 import { useAttendance, useMarkAttendance } from "@/features/meetings/hooks/useAttendance";
 import type { AttendanceEntry, AttendanceStatus } from "@/features/meetings/types/meeting.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { getApiErrorMessage } from "@/lib/api";
-import { useAuthStore } from "@/stores/authStore";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { toast } from "@/shared/stores/toastStore";
 
 /** Attendance on the meeting detail: counts, my status, check-in / QR actions and the organizer checklist. */
 export function useMeetingAttendance(bookingId: string) {

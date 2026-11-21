@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import { toProfileDetails, toProfileUser, type ProfileDetail, type ProfileUser } from "@/features/profile/utils/profile";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import type { UserResponse } from "@/features/users/types/user.types";
-import { useProfileStore } from "@/stores/profileStore";
+import { useProfileStore } from "@/features/profile/stores/profileStore";
 
 type Profile = {
   currentUser: UserResponse | undefined;

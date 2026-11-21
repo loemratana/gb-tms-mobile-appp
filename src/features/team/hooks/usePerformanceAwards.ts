@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getAward, getPendingAwards, markAwardSeen } from "@/services/performance.service";
+import { getAward, getPendingAwards, markAwardSeen } from "@/features/team/services/performance.service";
 
 export const awardKeys = {
   all: ["performance", "awards"] as const,

@@ -1,6 +1,6 @@
 import { Pressable, Text } from "react-native";
 
-import { colors, withAlpha } from "@/styles";
+import { colors, withAlpha } from "@/shared/ui/theme";
 
 /** RN styles need rgba, not a hex+alpha helper — tints the primary accent for the selected pill. */
 const ACTIVE_TINT = withAlpha(colors.brand, 0.1);

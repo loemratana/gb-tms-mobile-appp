@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 
-import { listTaskAttachments } from "@/services/attachments.service";
+import { listTaskAttachments } from "@/features/tasks/services/attachments.service";
 import {
   getManagerAssignedKpi,
   getTaskById,
@@ -8,7 +8,7 @@ import {
   getTaskReminderSettings,
   listTaskComments,
   searchTasks,
-} from "@/services/tasks.service";
+} from "@/features/tasks/services/tasks.service";
 import type { PageResponse, TaskResponse, TaskSearchParams } from "@/features/tasks/types/task.types";
 
 export const taskKeys = {

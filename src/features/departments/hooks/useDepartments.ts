@@ -5,7 +5,7 @@ import {
   getDepartmentMembers,
   getDepartmentTree,
   listDepartments,
-} from "@/services/departments.service";
+} from "@/features/departments/services/departments.service";
 
 export const departmentKeys = {
   all: ["departments"] as const,

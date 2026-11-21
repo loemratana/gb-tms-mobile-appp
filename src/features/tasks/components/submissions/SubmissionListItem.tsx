@@ -6,7 +6,7 @@ import {
   SUBMISSION_STATUS_STYLE,
   formatSubmissionDateTime,
 } from "@/features/tasks/utils/submissionStatus";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 type SubmissionListItemProps = {
   submission: TaskSubmissionResponse;

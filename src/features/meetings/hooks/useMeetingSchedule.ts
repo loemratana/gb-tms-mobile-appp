@@ -10,7 +10,7 @@ import {
   type TimelineBounds,
   type TimelineItem,
 } from "@/features/meetings/utils/meetingTime";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 const NOW_TICK_MS = 60_000;
 

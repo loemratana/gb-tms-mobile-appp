@@ -1,10 +1,10 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 import { useTeamRoster } from "@/features/team/hooks/useTeamRoster";
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 

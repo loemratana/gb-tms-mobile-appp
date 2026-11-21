@@ -3,8 +3,8 @@ import { Alert } from "react-native";
 
 import { getMeetingFormPathForRole } from "@/features/auth/utils/navigation";
 import { useCancelBooking, useMeeting } from "@/features/meetings/hooks/useMeetings";
-import { getApiErrorMessage } from "@/lib/api";
-import { useAuthStore } from "@/stores/authStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** One meeting with its attendees, plus edit / cancel for the organizer (or an admin). */
 export function useMeetingDetail(id: string | undefined) {

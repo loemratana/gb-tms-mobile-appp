@@ -27,7 +27,7 @@ import {
   ExpandableSheetBackground,
   ExpandableSheetHandle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
+} from "@/shared/ui/BottomSheet";
 import { getMeetingDetailPathForRole, getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
 import { FilterTabs } from "./FilterTabs";
 import {
@@ -45,9 +45,9 @@ import type {
   Notification,
   NotificationFilter,
 } from "@/features/notifications/types/notification.types";
-import { useAuthStore } from "@/stores/authStore";
-import { useNotificationStore } from "@/stores/notificationStore";
-import { colors, palette } from "@/styles";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
+import { colors, palette } from "@/shared/ui/theme";
 
 export type NotificationBottomSheetRef = {
   present: () => void;

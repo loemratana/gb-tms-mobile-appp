@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import { getMeetingPlace } from "@/features/meetings/utils/meetingLocation";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type CalendarMeetingCardProps = {
   meeting: BookingResponse;

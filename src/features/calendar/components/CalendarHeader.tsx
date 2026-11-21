@@ -1,9 +1,9 @@
 import { Text, View } from "react-native";
 
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { Button } from "@/shared/ui/Button";
+import { IconButton } from "@/shared/ui/IconButton";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import type { MonthSummary } from "@/features/calendar/utils/calendarTasks";
 
 export type CalendarViewMode = "schedule" | "month";

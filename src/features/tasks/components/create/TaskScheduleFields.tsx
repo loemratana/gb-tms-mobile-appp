@@ -2,9 +2,9 @@ import { TouchableOpacity } from "@gorhom/bottom-sheet";
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
-import { FormField } from "@/components/ui/FormField";
+import { FormField } from "@/shared/ui/FormField";
 import type { PickerTarget } from "@/features/tasks/hooks/useTaskSchedulePicker";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 /** The task's dates, "YYYY-MM-DD". The API stores dates only — tasks have no times. */
 export type TaskDateValues = {

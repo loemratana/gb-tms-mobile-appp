@@ -1,7 +1,7 @@
 import type Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
 
-import { StateView, type StateViewVariant } from "@/components/ui/StateView";
+import { StateView, type StateViewVariant } from "@/shared/ui/StateView";
 import type { TeamRosterStatus } from "@/features/team/hooks/useTeamRoster";
 
 type TeamStateVariant = Exclude<TeamRosterStatus, "loading" | "ready">;

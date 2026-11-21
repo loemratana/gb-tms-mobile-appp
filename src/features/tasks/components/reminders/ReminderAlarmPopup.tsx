@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Modal, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import { useReminderAlarm } from "@/features/tasks/hooks/useReminderAlarm";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 /**
  * In-app Stop button for a ringing task alarm (Android). Mounted once at the root, so it shows on

@@ -1,5 +1,5 @@
 import type { PerformanceRating, UserPerformanceResponse } from "@/features/users/types/user.types";
-import { toneColors, type Tone } from "@/styles";
+import { toneColors, type Tone } from "@/shared/ui/theme";
 
 export const RATING_DISPLAY: Record<PerformanceRating, { label: string; tone: Tone }> = {
   EXCELLENT: { label: "Excellent", tone: "success" },

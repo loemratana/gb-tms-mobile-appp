@@ -11,7 +11,7 @@ import {
   ExpandableSheetHandle,
   ExpandableSheetHeader,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
+} from "@/shared/ui/BottomSheet";
 import { useManagerAssignedKpi } from "@/features/tasks/hooks/useTasks";
 
 import { AnalyticsKpiGrid } from "./AnalyticsKpiGrid";

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
 import { RoomCard, type RoomCardSchedule } from "./RoomCard";
 

@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type ReviewsWaitingCardProps = {
   count: number;

@@ -2,8 +2,8 @@ import { Modal, Platform, Pressable, StyleSheet, Text, View } from "react-native
 import { Calendar, type DateData } from "react-native-calendars";
 import { FullWindowOverlay } from "react-native-screens";
 
-import { IconButton } from "@/components/ui/IconButton";
-import { APP_FONT_FAMILY, colors, componentRadius } from "@/styles";
+import { IconButton } from "@/shared/ui/IconButton";
+import { APP_FONT_FAMILY, colors, componentRadius } from "@/shared/ui/theme";
 
 type CalendarPickerModalProps = {
   visible: boolean;

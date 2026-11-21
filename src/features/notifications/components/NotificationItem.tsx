@@ -7,9 +7,9 @@ import {
   getNotificationContentText,
   getSenderAvatarUrl,
 } from "@/features/notifications/utils/notification.utils";
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { Notification, NotificationType } from "@/features/notifications/types/notification.types";
-import { colors, palette, withAlpha } from "@/styles";
+import { colors, palette, withAlpha } from "@/shared/ui/theme";
 
 const AVATAR_SIZE = 44 as const;
 

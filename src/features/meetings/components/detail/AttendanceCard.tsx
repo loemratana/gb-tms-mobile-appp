@@ -1,17 +1,17 @@
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { IconButton } from "@/components/ui/IconButton";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
+import { IconButton } from "@/shared/ui/IconButton";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { useMeetingAttendance } from "@/features/meetings/hooks/useMeetingAttendance";
 import type { AttendanceEntry, AttendanceStatus } from "@/features/meetings/types/meeting.types";
 import { ATTENDANCE_META } from "@/features/meetings/utils/attendanceStatus";
 import { callPhone } from "@/features/team/utils/contact";
-import { colors, toneColors } from "@/styles";
+import { colors, toneColors } from "@/shared/ui/theme";
 
 type AttendanceCardProps = {
   bookingId: string;

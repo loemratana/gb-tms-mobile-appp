@@ -1,8 +1,8 @@
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Badge } from "@/components/ui/Badge";
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { Badge } from "@/shared/ui/Badge";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { AvatarStack } from "@/features/tasks/components/shared/AvatarStack";
 import { StatusBadge } from "@/features/tasks/components/shared/StatusBadge";
 import { ActivityCounts, DueDateChip } from "@/features/tasks/components/shared/TaskMeta";
@@ -13,7 +13,7 @@ import {
   getTaskDisplayProgress,
   isTaskOverdue,
 } from "@/features/tasks/utils/task.utils";
-import { priorityTone } from "@/styles";
+import { priorityTone } from "@/shared/ui/theme";
 
 import { TaskSubtaskPreview } from "./TaskSubtaskPreview";
 

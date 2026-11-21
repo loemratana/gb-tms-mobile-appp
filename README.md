@@ -45,17 +45,27 @@ CI (`.github/workflows/ci.yml`) runs both on every push and pull request to `mai
 
 - `src/app/` — routes (Expo Router). `(employee)` and `(manager)` route groups are gated
   by role in `src/app/_layout.tsx`.
-- `src/features/<feature>/` — screens, components, hooks, schemas and utils per feature.
-- `src/services/` — API calls; `src/lib/api.ts` is the Axios client (auth header, token refresh).
-- `src/stores/` — Zustand stores; `src/styles/` — design tokens.
+- `src/features/<feature>/` — everything one domain owns: screens, components, hooks,
+  services (`*.service.ts` API calls), stores, schemas, types and utils.
+- `src/shared/` — code no single feature owns:
+  - `api/` — the Axios client (auth header, token refresh) and `getApiErrorMessage`.
+  - `storage/` — SecureStore / AsyncStorage wrappers.
+  - `ui/` — design-system components, plus `layout/`, `navigation/` and `theme/` (design tokens).
+  - `providers/` — `AppProviders` (Query, safe area, gestures, sheets, toasts).
+  - `hooks/`, `stores/`, `lib/` — shared hooks, global UI state (toasts) and utilities.
+- `src/config/` — env parsing, React Query client, Sentry, fonts.
+
+`shared/` never imports from `features/`. When shared code needs a feature's behaviour, the
+feature registers it at startup (e.g. `configureApiSession` in `features/auth/stores/authStore.ts`).
 
 ## State management
 
 - **Server state** — tasks, submissions, users, departments — uses **TanStack Query**
   (e.g. `src/features/tasks/hooks/useTasks.ts`, `useTaskMutations.ts`) over the API
-  services in `src/services/`. Query owns caching, refetching, invalidation, and
+  services in `src/features/<feature>/services/`. Query owns caching, refetching, invalidation, and
   loading/error state; don't copy server data into `useState` or a store.
 - **Client state** that several screens share — auth session, notification inbox —
-  lives in **Zustand** stores in `src/stores/` (`authStore.ts`, `notificationStore.ts`).
+  lives in **Zustand** stores in each feature's `stores/` (`features/auth/stores/authStore.ts`,
+  `features/notifications/stores/notificationStore.ts`).
 - **Local UI state** (a search box, whether a sheet is open) stays in `useState`
   inside the component that needs it.

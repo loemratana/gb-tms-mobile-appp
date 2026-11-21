@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { StateView } from "@/components/ui/StateView";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { StateView } from "@/shared/ui/StateView";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
-import { getRemoteImageUrl } from "@/lib/remoteImage";
-import { colors } from "@/styles";
+import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { colors } from "@/shared/ui/theme";
 
 type RoomPickerModalProps = {
   visible: boolean;

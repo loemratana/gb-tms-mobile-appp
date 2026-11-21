@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 /** Loading placeholder shaped like the profile identity block and the details list. */
 export function ProfileSkeleton() {

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { StatCardSkeleton } from "@/components/ui/StatCard";
+import { StatCardSkeleton } from "@/shared/ui/StatCard";
 
 /** Loading placeholder shaped like {@link ManagerDashboardScreen}'s status stat cards. */
 export function ManagerDashboardSkeleton() {

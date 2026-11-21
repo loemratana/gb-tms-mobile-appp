@@ -2,8 +2,8 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { PerformanceCard } from "@/features/team/components/PerformanceCard";
 import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
 import {
@@ -14,7 +14,7 @@ import {
   type PerformanceRange,
 } from "@/features/team/utils/performancePeriod";
 import { useUserPerformance } from "@/features/users/hooks/useUsers";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type PerformanceOverviewProps = {
   /** Section heading, e.g. "Performance" or "My performance". */

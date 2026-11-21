@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-import { Avatar, type AvatarSize } from "@/components/ui/Avatar";
+import { Avatar, type AvatarSize } from "@/features/users/components/Avatar";
 import type { TaskPerson } from "@/features/tasks/types/taskView.types";
 
 type AvatarStackProps = {

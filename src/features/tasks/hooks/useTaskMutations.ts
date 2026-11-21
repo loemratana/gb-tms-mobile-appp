@@ -9,8 +9,8 @@ import {
   deleteTask,
   updateTask,
   updateTaskReminderSettings,
-} from "@/services/tasks.service";
-import { deleteTaskAttachment, uploadTaskAttachment } from "@/services/attachments.service";
+} from "@/features/tasks/services/tasks.service";
+import { deleteTaskAttachment, uploadTaskAttachment } from "@/features/tasks/services/attachments.service";
 import { invalidateTaskListsAndSummaries, taskKeys } from "./useTasks";
 import type {
   AssignMultipleUsersRequest,

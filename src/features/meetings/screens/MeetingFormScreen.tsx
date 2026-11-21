@@ -4,13 +4,13 @@ import { Controller } from "react-hook-form";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { TextField } from "@/components/ui/TextField";
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Button } from "@/components/ui/Button";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { TextField } from "@/shared/ui/TextField";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Button } from "@/shared/ui/Button";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { BookingPreviewNotice } from "@/features/meetings/components/form/BookingPreviewNotice";
-import { FormField as Field } from "@/components/ui/FormField";
+import { FormField as Field } from "@/shared/ui/FormField";
 import { FormSelectField } from "@/features/meetings/components/form/FormSelectField";
 import { MeetingLocationFields } from "@/features/meetings/components/form/MeetingLocationFields";
 import { MemberList } from "@/features/meetings/components/form/MemberList";
@@ -22,7 +22,7 @@ import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import { countTargets } from "@/features/meetings/utils/memberDirectory";
 import { formatDateKey } from "@/features/meetings/utils/meetingTime";
 import { SchedulePickerOverlay } from "@/features/tasks/hooks/useTaskSchedulePicker";
-import { getApiErrorMessage } from "@/lib/api";
+import { getApiErrorMessage } from "@/shared/api";
 
 type FormParams = { bookingId?: string; roomId?: string; date?: string };
 

@@ -13,9 +13,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { TextField } from "@/components/ui/TextField";
+import { TextField } from "@/shared/ui/TextField";
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
-import { colors, palette } from "@/styles/colors";
+import { colors, palette } from "@/shared/ui/theme/colors";
 
 const LOGO = require("../../../../assets/images/logo.png");
 

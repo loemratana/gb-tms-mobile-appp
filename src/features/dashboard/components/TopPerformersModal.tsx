@@ -13,10 +13,10 @@ import {
 } from "react-native";
 import ConfettiCannon from "react-native-confetti-cannon";
 
-import { Avatar, type AvatarSize } from "@/components/ui/Avatar";
+import { Avatar, type AvatarSize } from "@/features/users/components/Avatar";
 import { type TopPerformer } from "@/features/dashboard/utils/topPerformers";
 import { StarRating } from "@/features/team/components/StarRating";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 /**
  * What the podium needs. With `stars`, a place shows the star rating and a 0-100 score

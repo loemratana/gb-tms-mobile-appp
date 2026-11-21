@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { Linking } from "react-native";
 
 import type { BookingResponse, MeetingLocationType } from "@/features/meetings/types/meeting.types";
-import { toast } from "@/stores/toastStore";
+import { toast } from "@/shared/stores/toastStore";
 
 type IconName = ComponentProps<typeof Ionicons>["name"];
 

@@ -21,19 +21,23 @@ Features are organised by **domain**, not by role. There are no `employee/` or `
 ```text
 src/
 ├── app/            Expo Router routes only — thin files that re-export a feature screen
-├── components/     Shared UI used across features: ui/, layout/, navigation/
-├── config/         App-wide setup (env, React Query client, Sentry)
-├── hooks/          Shared hooks not tied to one feature
-├── lib/            Infrastructure: API client, push notifications, storage
-├── services/       API modules, one per backend resource (`*.service.ts`)
-├── stores/         Zustand global client state
-├── styles/         Design tokens (colors, typography, radius, shadows, theme)
+├── config/         App-wide setup: env parsing, React Query client, Sentry, fonts
+├── shared/         Code no single feature owns
+│   ├── api/        API client (auth header, token refresh) and error mapping
+│   ├── storage/    SecureStore / AsyncStorage wrappers
+│   ├── ui/         Design-system components, plus layout/, navigation/, theme/ (design tokens)
+│   ├── providers/  AppProviders
+│   ├── hooks/      Hooks not tied to one feature
+│   ├── stores/     Global UI state no feature owns (toasts)
+│   └── lib/        Pure utilities
 └── features/
-    ├── auth/  calendar/  dashboard/  notifications/  profile/  tasks/  team/
-    └── users/  departments/          (data hooks + types only)
+    ├── auth/  calendar/  dashboard/  meetings/  notifications/  profile/  tasks/  team/
+    └── users/  departments/          (data hooks, services + types only)
 ```
 
-Inside a feature use only: `components/`, `hooks/`, `screens/`, `schemas/`, `types/`, `utils/`. Group a large `components/` folder by area (e.g. `tasks/components/{list,create,detail,submissions,reminders,voice,shared}`). Don't add `helpers/` or `data/` folders — pure functions and constants go in `utils/`.
+Inside a feature use only: `components/`, `hooks/`, `screens/`, `services/`, `stores/`, `schemas/`, `types/`, `utils/`. API modules (`*.service.ts`) and Zustand stores belong to the feature that owns the data. Group a large `components/` folder by area (e.g. `tasks/components/{list,create,detail,submissions,reminders,voice,shared}`). Don't add `helpers/` or `data/` folders — pure functions and constants go in `utils/`.
+
+`shared/` must never import from `features/`. When shared code needs feature behaviour (e.g. the API client signing out on an expired session), the feature registers it at startup — see `configureApiSession` in `features/auth/stores/authStore.ts`.
 
 ## Files
 

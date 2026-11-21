@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 
-import { getItem, removeItem, setItem } from "@/lib/storage";
-import { useAuthStore } from "@/stores/authStore";
+import { getItem, removeItem, setItem } from "@/shared/storage/appStorage";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** The typed part of a work submission. Attachments aren't kept: picked files can be temporary. */
 export type SubmissionDraft = { note: string; lateReason: string };

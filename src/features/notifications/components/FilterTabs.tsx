@@ -1,9 +1,9 @@
 import { BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import { View } from "react-native";
 
-import { Chip } from "@/components/ui/Chip";
+import { Chip } from "@/shared/ui/Chip";
 import type { NotificationFilter } from "@/features/notifications/types/notification.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 const TABS: { key: NotificationFilter; label: string }[] = [
   { key: "all", label: "All" },

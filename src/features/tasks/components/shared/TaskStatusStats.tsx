@@ -1,5 +1,5 @@
 
-import { StatsGrid } from "@/components/ui/StatsGrid";
+import { StatsGrid } from "@/shared/ui/StatsGrid";
 import type { StatusFilter } from "@/features/tasks/types/taskView.types";
 import type { TaskStatusCounts } from "@/features/tasks/utils/taskStatusCounts";
 

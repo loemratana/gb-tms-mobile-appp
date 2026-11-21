@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { colors } from "@/styles";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { colors } from "@/shared/ui/theme";
 
 /** Loading placeholder shaped like TaskCard — design system's "Skeleton Loader" component. */
 export function TaskCardSkeleton() {

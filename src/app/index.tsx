@@ -1,7 +1,7 @@
 import { Redirect } from "expo-router";
 
 import { getDashboardPathForRole } from "@/features/auth/utils/navigation";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 export default function Index() {
   const token = useAuthStore((s) => s.token);

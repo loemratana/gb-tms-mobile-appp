@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { Text, View } from "react-native";
 
 import { formatDate } from "@/features/tasks/utils/task.utils";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 /** Due date chip; turns red with "Overdue ·" when the task is late. */
 export function DueDateChip({ dueDate, isOverdue }: { dueDate: string; isOverdue: boolean }) {

@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { meetingKeys } from "@/features/meetings/hooks/useMeetings";
 import type { AttendanceStatus } from "@/features/meetings/types/meeting.types";
-import { checkInToMeeting, getAttendance, getCheckInCode, markAttendance } from "@/services/bookings.service";
+import { checkInToMeeting, getAttendance, getCheckInCode, markAttendance } from "@/features/meetings/services/bookings.service";
 
 /** While the organizer has the QR screen open, refresh the counts this often. */
 const LIVE_ATTENDANCE_MS = 10_000;

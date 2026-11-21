@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import type { ActiveFilterChip } from "@/features/tasks/utils/taskFilters";
-import { colors, withAlpha } from "@/styles";
+import { colors, withAlpha } from "@/shared/ui/theme";
 
 type ActiveFiltersBarProps = {
   chips: ActiveFilterChip[];

@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 /** Loading placeholder shaped like a row of {@link CalendarEventCard}s. */
 export function CalendarAgendaSkeleton({ count = 4 }: { count?: number }) {

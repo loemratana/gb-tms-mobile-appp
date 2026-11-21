@@ -9,8 +9,8 @@ import { getRoomEditorPath } from "@/features/auth/utils/navigation";
 import { useRoomMutations } from "@/features/meetings/hooks/useRoomMutations";
 import { roomFormSchema, type RoomFormValues } from "@/features/meetings/schemas/roomForm.schema";
 import type { RoomFacility, RoomImageUpload, RoomRequest, RoomResponse, RoomStatus } from "@/features/meetings/types/meeting.types";
-import { getApiErrorMessage } from "@/lib/api";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { toast } from "@/shared/stores/toastStore";
 
 /** Server limits (app.booking.max-images-per-room / max-image-size-bytes). */
 export const ROOM_MAX_IMAGES = 10;

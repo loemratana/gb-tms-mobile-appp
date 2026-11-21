@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type FilterActionsProps = {
   onClear: () => void;

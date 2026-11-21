@@ -19,11 +19,11 @@ import {
   ExpandableSheetBackground,
   ExpandableSheetHandle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
-import { FormField, FormSection } from "@/components/ui/FormField";
-import { IconButton } from "@/components/ui/IconButton";
-import { TextField } from "@/components/ui/TextField";
+} from "@/shared/ui/BottomSheet";
+import { Button } from "@/shared/ui/Button";
+import { FormField, FormSection } from "@/shared/ui/FormField";
+import { IconButton } from "@/shared/ui/IconButton";
+import { TextField } from "@/shared/ui/TextField";
 import {
   OptionPickerSheet,
   type PickerOption,
@@ -40,7 +40,7 @@ import {
   TASK_TITLE_MAX_LENGTH,
 } from "@/features/tasks/schemas/createTask.schema";
 import type { AudienceSummary } from "@/features/tasks/utils/taskAudience";
-import { colors, priorityColors } from "@/styles";
+import { colors, priorityColors } from "@/shared/ui/theme";
 
 import { AssigneePicker } from "./AssigneePicker";
 import { TaskScheduleFields } from "./TaskScheduleFields";

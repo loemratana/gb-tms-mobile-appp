@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { FormField } from "@/components/ui/FormField";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
-import { TextField } from "@/components/ui/TextField";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { FormField } from "@/shared/ui/FormField";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
+import { TextField } from "@/shared/ui/TextField";
 import { PhraseChips } from "@/features/tasks/components/shared/PhraseChips";
 import { AttachmentPreviewList } from "@/features/tasks/components/submissions/AttachmentPreviewList";
 import { AttachmentUploadArea } from "@/features/tasks/components/submissions/AttachmentUploadArea";
@@ -16,7 +16,7 @@ import { LateReasonPopup } from "@/features/tasks/components/submissions/LateRea
 import { useSubmitWorkForm } from "@/features/tasks/hooks/useSubmitWorkForm";
 import { SUBMISSION_LIMITS } from "@/features/tasks/types/submission.types";
 import { WORK_NOTE_PHRASES } from "@/features/tasks/utils/submissionPhrases";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 const FLOATING_SHADOW = Platform.select({
   ios: { shadowColor: palette.blue[700], shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12 },

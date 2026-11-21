@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 const DETAIL_ROWS = [0, 1, 2, 3, 4];
 

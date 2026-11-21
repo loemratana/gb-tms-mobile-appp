@@ -15,7 +15,7 @@ import {
   getChartScale,
 } from "./chartUtils";
 import { type WeeklyProductivityDatum } from "@/features/dashboard/utils/analytics";
-import { APP_FONT_FAMILY, colors } from "@/styles";
+import { APP_FONT_FAMILY, colors } from "@/shared/ui/theme";
 
 const WIDTH = 320;
 const HEIGHT = 200;

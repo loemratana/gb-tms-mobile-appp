@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { ActivityIndicator, Text, View } from "react-native";
 
 import type { BookingPreviewResponse } from "@/features/meetings/types/meeting.types";
-import { colors, toneColors, type Tone } from "@/styles";
+import { colors, toneColors, type Tone } from "@/shared/ui/theme";
 
 type BookingPreviewNoticeProps = {
   preview: BookingPreviewResponse | undefined;

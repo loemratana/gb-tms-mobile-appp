@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { Task } from "@/features/tasks/types/taskView.types";
 import {
   formatDate,
@@ -10,7 +10,7 @@ import {
   getStatusLabel,
   isTaskOverdue,
 } from "@/features/tasks/utils/task.utils";
-import { colors, priorityTone, taskStatusTone, toneColors } from "@/styles";
+import { colors, priorityTone, taskStatusTone, toneColors } from "@/shared/ui/theme";
 
 type TaskRowProps = {
   task: Task;

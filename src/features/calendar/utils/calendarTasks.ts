@@ -1,6 +1,6 @@
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse, TaskStatus } from "@/features/tasks/types/task.types";
-import { apiTaskStatusTone, toneColors, type Tone } from "@/styles";
+import { apiTaskStatusTone, toneColors, type Tone } from "@/shared/ui/theme";
 
 import { addDays, formatWeekDividerLabel, isInMonth, parseDateKey, toDateKey } from "./calendarDates";
 

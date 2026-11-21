@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 
 export function MeetingTimelineSkeleton() {
   return (

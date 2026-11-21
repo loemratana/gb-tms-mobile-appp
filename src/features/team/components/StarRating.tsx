@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type StarRatingProps = {
   /** 0 to 5 in half steps. */

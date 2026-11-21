@@ -3,15 +3,15 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Button } from "@/shared/ui/Button";
 import { getTeamMemberPathForRole } from "@/features/auth/utils/navigation";
 import { TopPerformersModal, type PodiumPerformer } from "@/features/dashboard/components/TopPerformersModal";
 import { StarRating } from "@/features/team/components/StarRating";
 import { useAward, useMarkAwardSeen, usePendingAwards } from "@/features/team/hooks/usePerformanceAwards";
 import type { PerformanceAward, PerformanceAwardEntry } from "@/features/team/types/award.types";
-import { useAuthStore } from "@/stores/authStore";
-import { colors } from "@/styles";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { colors } from "@/shared/ui/theme";
 
 type AwardPodiumPerformer = PodiumPerformer & { userId: string };
 

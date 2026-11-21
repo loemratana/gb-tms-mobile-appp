@@ -12,12 +12,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Button } from "@/components/ui/Button";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Button } from "@/shared/ui/Button";
 import { CommentComposer } from "@/features/tasks/components/detail/CommentComposer";
 import { CommentList } from "@/features/tasks/components/detail/CommentList";
 import { useTaskConversation } from "@/features/tasks/hooks/useTaskConversation";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 /** An open chat checks for new messages more often than the task screen does. */
 const CHAT_POLL_MS = 5_000;

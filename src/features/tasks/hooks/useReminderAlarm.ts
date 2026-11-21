@@ -2,7 +2,7 @@ import { router } from "expo-router";
 import { useEffect } from "react";
 import { AppState } from "react-native";
 
-import { useReminderAlarmStore } from "@/stores/reminderAlarmStore";
+import { useReminderAlarmStore } from "@/features/tasks/stores/reminderAlarmStore";
 import { TaskAlarm, type RingingAlarm } from "@modules/task-alarm";
 
 /** How often an open popup checks whether the alarm was stopped elsewhere (notification, timeout). */

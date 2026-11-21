@@ -43,13 +43,13 @@ import { useTaskConversation } from "@/features/tasks/hooks/useTaskConversation"
 import { SubmissionHistory } from "@/features/tasks/components/submissions/SubmissionHistory";
 import { TaskDetailActionBar } from "@/features/tasks/components/detail/TaskDetailActionBar";
 import { TaskDetailSkeleton } from "@/features/tasks/components/detail/TaskDetailSkeleton";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { Badge } from "@/shared/ui/Badge";
+import { Button } from "@/shared/ui/Button";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { ExpandableText } from "@/features/tasks/components/detail/ExpandableText";
 import { TaskFactsGrid, type TaskFact } from "@/features/tasks/components/detail/TaskFactsGrid";
 import {
@@ -70,9 +70,9 @@ import {
 } from "@/features/tasks/hooks/useTasks";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useAssignableUsers } from "@/features/tasks/hooks/useAssignableUsers";
-import { useAuthStore } from "@/stores/authStore";
-import { colors, priorityTone } from "@/styles";
-import { toast } from "@/stores/toastStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { colors, priorityTone } from "@/shared/ui/theme";
+import { toast } from "@/shared/stores/toastStore";
 
 // ---------- Constants ----------
 /**

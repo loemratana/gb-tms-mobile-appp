@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Pressable, Text, View } from "react-native";
 
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/shared/ui/Badge";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
 import { ROOM_STATUS_META } from "@/features/meetings/utils/roomStatus";
-import { getRemoteImageUrl } from "@/lib/remoteImage";
-import { colors } from "@/styles";
+import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { colors } from "@/shared/ui/theme";
 
 type RoomAdminRowProps = {
   room: RoomResponse;

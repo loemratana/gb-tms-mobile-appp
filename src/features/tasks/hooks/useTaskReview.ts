@@ -1,13 +1,13 @@
 import { useCallback, useState } from "react";
 
 
-import { getApiErrorMessage } from "@/lib/api";
+import { getApiErrorMessage } from "@/shared/api";
 
 import { useReviewSubmission } from "./useSubmissions";
 
 import type { TaskSubmissionResponse } from "@/features/tasks/types/submission.types";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { toast } from "@/stores/toastStore";
+import { toast } from "@/shared/stores/toastStore";
 
 type TaskReview = {
   isReviewPending: boolean;

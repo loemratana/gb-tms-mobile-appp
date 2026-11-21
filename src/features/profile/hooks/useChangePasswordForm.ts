@@ -6,8 +6,8 @@ import {
   changePasswordSchema,
   type ChangePasswordFormValues,
 } from "@/features/profile/schemas/changePassword.schema";
-import { getApiErrorMessage } from "@/lib/api";
-import { useAuthStore } from "@/stores/authStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 const EMPTY_VALUES: ChangePasswordFormValues = {
   currentPassword: "",

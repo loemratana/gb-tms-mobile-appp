@@ -1,6 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 
-import { IconButton } from "@/components/ui/IconButton";
+import { IconButton } from "@/shared/ui/IconButton";
 import { addDays, isSameDay } from "@/features/calendar/utils/calendarDates";
 
 type WeekStripProps = {

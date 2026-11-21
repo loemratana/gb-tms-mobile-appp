@@ -2,13 +2,13 @@ import { memo, useMemo } from "react";
 import { Pressable, Text, View } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
 
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StateView } from "@/components/ui/StateView";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { StateView } from "@/shared/ui/StateView";
 import { parseDateKey, toDateKey } from "@/features/calendar/utils/calendarDates";
 import { getMeetingsForDate, getTaskColor, getTasksForDate } from "@/features/calendar/utils/calendarTasks";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { colors, toneColors } from "@/styles";
+import { colors, toneColors } from "@/shared/ui/theme";
 
 import { CalendarEventCard } from "./CalendarEventCard";
 import { CalendarMeetingCard } from "./CalendarMeetingCard";

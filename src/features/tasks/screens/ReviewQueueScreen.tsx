@@ -1,11 +1,11 @@
 import { useRouter } from "expo-router";
 import { Text, View } from "react-native";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Screen } from "@/components/layout/Screen";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Screen } from "@/shared/ui/layout/Screen";
 import { SubmissionList } from "@/features/tasks/components/submissions/SubmissionList";
 import { usePendingReviewSubmissions } from "@/features/tasks/hooks/useSubmissions";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 const PAGE_SIZE = 50;
 

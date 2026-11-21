@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
-import { ProgressBar } from "@/components/ui/ProgressBar";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
 import type { ManagerAssignedKpiResponse } from "@/features/tasks/types/task.types";
-import { toneColors, type Tone } from "@/styles";
+import { toneColors, type Tone } from "@/shared/ui/theme";
 
 type KpiTileProps = {
   icon: keyof typeof Ionicons.glyphMap;

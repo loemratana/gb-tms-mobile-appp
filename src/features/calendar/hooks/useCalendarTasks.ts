@@ -4,8 +4,8 @@ import { canAccessManagerArea } from "@/features/auth/utils/navigation";
 import { useTasks } from "@/features/tasks/hooks/useTasks";
 import type { TaskResponse, TaskSearchParams } from "@/features/tasks/types/task.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
-import { useAuthStore } from "@/stores/authStore";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Calendar has no server-side date-range filter, so pull a generous page and group client-side. */
 const CALENDAR_TASKS_PAGE_SIZE = 200;

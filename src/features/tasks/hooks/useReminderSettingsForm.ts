@@ -4,8 +4,8 @@ import { useCallback, useState } from "react";
 import { DEFAULT_REMINDER_TIMEZONE } from "@/features/tasks/utils/timezones";
 import { useUpdateTaskReminderSettings } from "./useTaskMutations";
 import { useTaskReminderSettings } from "./useTasks";
-import { getApiErrorMessage } from "@/lib/api";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { toast } from "@/shared/stores/toastStore";
 
 export const MAX_REMINDER_TIMES = 6;
 

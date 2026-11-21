@@ -1,8 +1,8 @@
 import { View } from "react-native";
 
-import { ChipRow, type ChipOption } from "@/components/ui/ChipRow";
+import { ChipRow, type ChipOption } from "@/shared/ui/ChipRow";
 import type { StatusFilter } from "@/features/tasks/types/taskView.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 const STATUS_OPTIONS: ChipOption<StatusFilter>[] = [
   { key: "all", label: "All", color: palette.gray[700] },

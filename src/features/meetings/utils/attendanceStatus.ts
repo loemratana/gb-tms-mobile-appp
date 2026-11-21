@@ -1,5 +1,5 @@
 import type { AttendanceStatus } from "@/features/meetings/types/meeting.types";
-import type { Tone } from "@/styles";
+import type { Tone } from "@/shared/ui/theme";
 
 export const ATTENDANCE_META: Record<AttendanceStatus, { label: string; tone: Tone }> = {
   PRESENT: { label: "Present", tone: "success" },

@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import { usePendingReviewCount } from "@/features/tasks/hooks/usePendingReviewCount";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 type ShortcutRowProps = {
   icon: keyof typeof Ionicons.glyphMap;

@@ -8,7 +8,7 @@ import {
   sheetHandleIndicatorStyle,
   SheetHeader,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
+} from "@/shared/ui/BottomSheet";
 import { CalendarPickerModal } from "./CalendarPickerModal";
 import { DatePreset } from "./DatePreset";
 import { DateRangeField } from "./DateRangeField";

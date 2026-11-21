@@ -2,7 +2,7 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import { fromTimeValue } from "./ReminderTimePicker";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 const QUICK_TIMES = ["09:00", "12:00", "17:00"];
 

@@ -2,14 +2,14 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-import { IconButton } from "@/components/ui/IconButton";
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
+import { IconButton } from "@/shared/ui/IconButton";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
 import { canViewUserPerformance } from "@/features/auth/utils/permissions";
 import { TaskCard } from "@/features/tasks/components/list/TaskCard";
@@ -18,7 +18,7 @@ import { MemberRatingCard } from "@/features/team/components/MemberRatingCard";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
 import { useTeamMemberDetail } from "@/features/team/hooks/useTeamMemberDetail";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Loading placeholder shaped like the profile section + task list. */
 function MemberDetailSkeleton() {

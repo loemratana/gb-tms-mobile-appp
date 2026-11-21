@@ -1,7 +1,7 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 
 import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /**
  * Target of the alarm screen's "Open task" button (`tmsmobileapp://reminder?taskId=…`).

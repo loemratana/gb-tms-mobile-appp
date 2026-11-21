@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 /** Loading placeholder shaped like the analytics report: KPI tiles, status bar, workload rows. */
 export function ManagerAnalyticsSkeleton() {

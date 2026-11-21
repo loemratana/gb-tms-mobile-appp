@@ -2,15 +2,15 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StarRating } from "@/features/team/components/StarRating";
 import type { LeaderboardEntry } from "@/features/team/types/leaderboard.types";
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 import { callPhone, sendEmail } from "@/features/team/utils/contact";
 import { formatScore } from "@/features/team/utils/leaderboardPeriod";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type TeamMemberRowProps = {
   member: TeamRosterMember;

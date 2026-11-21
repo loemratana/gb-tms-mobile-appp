@@ -8,13 +8,13 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
+} from "@/shared/ui/BottomSheet";
 import {
   getNotificationActionText,
   getNotificationContentText,
 } from "@/features/notifications/utils/notification.utils";
 import type { Notification } from "@/features/notifications/types/notification.types";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 export type NotificationActionsSheetRef = {
   present: (notification: Notification) => void;

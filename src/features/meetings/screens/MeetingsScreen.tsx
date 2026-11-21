@@ -1,10 +1,10 @@
 import { RefreshControl, ScrollView, View } from "react-native";
 
-import { FloatingActionButton } from "@/components/navigation/FloatingActionButton";
-import { FAB_SIZE } from "@/components/navigation/constants";
-import { useTabBarInset } from "@/components/navigation/ModernTabBar";
-import { Button } from "@/components/ui/Button";
-import { StateView } from "@/components/ui/StateView";
+import { FloatingActionButton } from "@/shared/ui/navigation/FloatingActionButton";
+import { FAB_SIZE } from "@/shared/ui/navigation/constants";
+import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { Button } from "@/shared/ui/Button";
+import { StateView } from "@/shared/ui/StateView";
 import { RoomList } from "@/features/meetings/components/rooms/RoomList";
 import { MeetingsHeader } from "@/features/meetings/components/schedule/MeetingsHeader";
 import { MeetingTimeline } from "@/features/meetings/components/schedule/MeetingTimeline";

@@ -7,8 +7,8 @@ import {
   type SubmissionUploadFile,
 } from "@/features/tasks/types/submission.types";
 import type { WorkUpdatePayload } from "@/features/tasks/types/workUpdate.types";
-import { getApiErrorMessage } from "@/lib/api";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { toast } from "@/shared/stores/toastStore";
 
 /**
  * The server refused the submission because it's past the due date and has no reason. The sheet

@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import { type EmployeeWorkloadDatum } from "@/features/dashboard/utils/analytics";
 
 import { ChartSection } from "./ChartSection";

@@ -7,8 +7,8 @@ import { toProfileUser } from "@/features/profile/utils/profile";
 import { useUpdateUser, useUploadUserAvatar } from "@/features/users/hooks/useUserMutations";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import type { UserResponse, UserUpdateRequest } from "@/features/users/types/user.types";
-import { getApiErrorMessage } from "@/lib/api";
-import { useProfileStore } from "@/stores/profileStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { useProfileStore } from "@/features/profile/stores/profileStore";
 
 type EditProfileForm = {
   form: UseFormReturn<EditProfileFormValues>;

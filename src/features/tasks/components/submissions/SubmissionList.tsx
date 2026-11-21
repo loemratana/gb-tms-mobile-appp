@@ -1,10 +1,10 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { SubmissionListItem } from "./SubmissionListItem";
 import type { TaskSubmissionResponse } from "@/features/tasks/types/submission.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 type SubmissionListProps = {
   submissions: TaskSubmissionResponse[] | undefined;

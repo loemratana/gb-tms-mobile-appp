@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 
 import { useCheckIn } from "@/features/meetings/hooks/useAttendance";
 import type { CheckInResult } from "@/features/meetings/types/meeting.types";
-import { getApiErrorMessage } from "@/lib/api";
+import { getApiErrorMessage } from "@/shared/api";
 
 const CHECK_IN_PREFIX = "tms-checkin:";
 

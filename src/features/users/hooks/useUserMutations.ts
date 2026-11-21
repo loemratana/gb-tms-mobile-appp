@@ -9,7 +9,7 @@ import {
   reactivateUser,
   updateUser,
   uploadUserAvatar,
-} from "@/services/users.service";
+} from "@/features/users/services/users.service";
 import { userKeys } from "./useUsers";
 import type {
   AssignManagerRequest,

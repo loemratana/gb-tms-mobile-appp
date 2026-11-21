@@ -1,9 +1,9 @@
 import * as ImagePicker from "expo-image-picker";
 import { Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
-import { toast } from "@/stores/toastStore";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Button } from "@/shared/ui/Button";
+import { toast } from "@/shared/stores/toastStore";
 
 type AvatarPickerFieldProps = {
   /** Current photo uri; empty when the user has none. */

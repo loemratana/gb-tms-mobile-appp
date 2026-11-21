@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
-import { getLeaderboard } from "@/services/performance.service";
+import { getLeaderboard } from "@/features/team/services/performance.service";
 import type { LeaderboardParams } from "@/features/team/types/leaderboard.types";
 
 export const leaderboardKeys = {

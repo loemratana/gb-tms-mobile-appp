@@ -9,12 +9,12 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+} from "@/shared/ui/BottomSheet";
+import { Button } from "@/shared/ui/Button";
+import { TextField } from "@/shared/ui/TextField";
 import { useChangePasswordForm } from "@/features/profile/hooks/useChangePasswordForm";
 import type { ChangePasswordFormValues } from "@/features/profile/schemas/changePassword.schema";
-import { toast } from "@/stores/toastStore";
+import { toast } from "@/shared/stores/toastStore";
 
 export type ChangePasswordBottomSheetRef = {
   present: () => void;

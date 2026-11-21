@@ -9,12 +9,12 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+} from "@/shared/ui/BottomSheet";
+import { Button } from "@/shared/ui/Button";
+import { TextField } from "@/shared/ui/TextField";
 import { AvatarPickerField } from "./AvatarPickerField";
 import { useEditProfileForm } from "@/features/profile/hooks/useEditProfileForm";
-import { toast } from "@/stores/toastStore";
+import { toast } from "@/shared/stores/toastStore";
 
 export type EditProfileBottomSheetRef = {
   present: () => void;

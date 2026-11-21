@@ -6,7 +6,7 @@ import {
 } from "@expo-google-fonts/kantumruy-pro";
 import type { FontFamilyDefinition } from "expo-font";
 
-import { APP_FONT_FAMILY } from "@/styles/typography";
+import { APP_FONT_FAMILY } from "@/shared/ui/theme/typography";
 
 /**
  * Every weight the UI uses (font-normal / medium / semibold / bold), registered as ONE family so

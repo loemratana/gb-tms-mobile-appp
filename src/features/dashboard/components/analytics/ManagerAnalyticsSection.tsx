@@ -1,7 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { View } from "react-native";
 
-import { StateView } from "@/components/ui/StateView";
+import { StateView } from "@/shared/ui/StateView";
 import {
   toManagerAssignedEmployeeWorkloadData,
   toManagerAssignedStatusDonutData,

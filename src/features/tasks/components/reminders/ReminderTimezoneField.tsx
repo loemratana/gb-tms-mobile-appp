@@ -2,9 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
 import { getTimezoneLabel, REMINDER_TIMEZONE_OPTIONS } from "@/features/tasks/utils/timezones";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type ReminderTimezoneFieldProps = {
   value: string;

@@ -20,8 +20,8 @@ import {
   sheetHandleIndicatorStyle,
   SheetHeader,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { colors } from "@/styles";
+} from "@/shared/ui/BottomSheet";
+import { colors } from "@/shared/ui/theme";
 
 export type ManagerTaskActionsSheetRef = {
   present: () => void;

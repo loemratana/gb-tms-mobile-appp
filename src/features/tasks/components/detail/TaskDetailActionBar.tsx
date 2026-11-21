@@ -2,9 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ComponentProps } from "react";
 import { Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import type { TaskStatus } from "@/features/tasks/types/taskView.types";
-import { toneColors, type Tone } from "@/styles";
+import { toneColors, type Tone } from "@/shared/ui/theme";
 
 type TaskDetailActionBarProps = {
   status: TaskStatus;

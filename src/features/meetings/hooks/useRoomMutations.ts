@@ -10,7 +10,7 @@ import {
   setRoomCoverImage,
   updateRoom,
   uploadRoomImages,
-} from "@/services/rooms.service";
+} from "@/features/meetings/services/rooms.service";
 
 /**
  * Admin room mutations. Every image call returns the whole updated room, which goes

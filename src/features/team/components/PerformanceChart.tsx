@@ -2,7 +2,7 @@ import { Text, View } from "react-native";
 import { PieChart } from "react-native-gifted-charts";
 
 import type { ChartSlice } from "@/features/team/utils/performanceDisplay";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 const RADIUS = 64;
 const INNER_RADIUS = 44;

@@ -1,7 +1,7 @@
 import { View } from "react-native";
 
-import { StatCardSkeleton } from "@/components/ui/StatCard";
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { StatCardSkeleton } from "@/shared/ui/StatCard";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 function TaskRowSkeleton() {
   return (

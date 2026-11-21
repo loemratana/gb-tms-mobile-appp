@@ -2,12 +2,12 @@ import { useRouter } from "expo-router";
 import { FlatList, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { Button } from "@/components/ui/Button";
-import { ChipRow } from "@/components/ui/ChipRow";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { Button } from "@/shared/ui/Button";
+import { ChipRow } from "@/shared/ui/ChipRow";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { RoomAdminRow } from "@/features/meetings/components/admin/RoomAdminRow";
 import { useRoomManagement } from "@/features/meetings/hooks/useRoomManagement";
 

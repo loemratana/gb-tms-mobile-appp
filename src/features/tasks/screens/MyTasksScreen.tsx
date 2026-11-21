@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, type ReactElement } from "react";
 import { View } from "react-native";
 import type { TextInputInstance } from "react-native";
 
-import { useTabBarInset } from "@/components/navigation/ModernTabBar";
-import { useBackAction } from "@/hooks/useBackAction";
+import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { useBackAction } from "@/shared/hooks/useBackAction";
 import { TaskCard } from "@/features/tasks/components/list/TaskCard";
 import { TaskListSkeleton } from "@/features/tasks/components/list/TaskCardSkeleton";
 import { ActiveFiltersBar } from "@/features/tasks/components/list/ActiveFiltersBar";

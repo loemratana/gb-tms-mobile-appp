@@ -2,14 +2,14 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
-import { SearchInput } from "@/components/ui/SearchInput";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Button } from "@/shared/ui/Button";
+import { SearchInput } from "@/shared/ui/SearchInput";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
 import type { BookingTargets } from "@/features/meetings/types/meeting.types";
 import { countTargets, matchesQuery, type MemberDirectory } from "@/features/meetings/utils/memberDirectory";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type MemberTab = "people" | "departments" | "positions";
 

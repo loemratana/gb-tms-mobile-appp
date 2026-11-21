@@ -2,7 +2,7 @@ import { useRouter } from "expo-router";
 import { useCallback } from "react";
 import { Alert } from "react-native";
 
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Asks before signing out, then runs the auth store's normal sign-out cleanup and returns to sign-in. */
 export function useSignOutConfirmation(): (options?: { allDevices?: boolean }) => void {

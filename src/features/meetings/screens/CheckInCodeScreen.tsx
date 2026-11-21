@@ -3,13 +3,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { StateView } from "@/components/ui/StateView";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
+import { StateView } from "@/shared/ui/StateView";
 import { useAttendance, useCheckInCode } from "@/features/meetings/hooks/useAttendance";
 import { formatTimeRange } from "@/features/meetings/utils/meetingTime";
-import { getApiErrorMessage } from "@/lib/api";
-import { colors } from "@/styles";
+import { getApiErrorMessage } from "@/shared/api";
+import { colors } from "@/shared/ui/theme";
 
 const QR_SIZE = 248;
 

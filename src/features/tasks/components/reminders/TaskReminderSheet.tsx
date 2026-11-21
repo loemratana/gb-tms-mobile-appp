@@ -11,14 +11,14 @@ import {
 import { Pressable, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import {
   SheetHeader,
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
+} from "@/shared/ui/BottomSheet";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { ReminderTimeGrid } from "./ReminderTimeGrid";
 import { ReminderTimePicker } from "./ReminderTimePicker";
 import { ReminderTimezoneField } from "./ReminderTimezoneField";
@@ -26,7 +26,7 @@ import {
   MAX_REMINDER_TIMES,
   useReminderSettingsForm,
 } from "@/features/tasks/hooks/useReminderSettingsForm";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 export type TaskReminderSheetRef = {
   present: () => void;

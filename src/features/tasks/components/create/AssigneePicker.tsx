@@ -3,10 +3,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import { PersonPickerSheet } from "@/features/tasks/components/shared/PersonPickerSheet";
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type AssigneePickerProps = {
   employees: readonly AssigneeOption[];

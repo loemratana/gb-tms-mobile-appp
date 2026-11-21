@@ -1,4 +1,4 @@
-import { StateView } from "@/components/ui/StateView";
+import { StateView } from "@/shared/ui/StateView";
 
 type TaskListStateProps = {
   variant: "empty" | "error";

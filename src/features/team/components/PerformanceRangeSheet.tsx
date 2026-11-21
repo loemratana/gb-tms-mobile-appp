@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { Calendar, type DateData } from "react-native-calendars";
 
-import { Button } from "@/components/ui/Button";
-import { Chip } from "@/components/ui/Chip";
-import { ModalSheet } from "@/components/ui/ModalSheet";
+import { Button } from "@/shared/ui/Button";
+import { Chip } from "@/shared/ui/Chip";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
 import { toDateKey } from "@/features/calendar/utils/calendarDates";
 import {
   PERFORMANCE_PRESETS,
@@ -12,7 +12,7 @@ import {
   formatPerformanceRange,
   type PerformanceRange,
 } from "@/features/team/utils/performancePeriod";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type PerformanceRangeSheetProps = {
   visible: boolean;

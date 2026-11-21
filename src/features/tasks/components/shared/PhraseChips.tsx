@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type PhraseChipsProps = {
   phrases: readonly string[];

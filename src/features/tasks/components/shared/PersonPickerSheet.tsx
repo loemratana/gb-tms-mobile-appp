@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Button } from "@/components/ui/Button";
-import { ModalSheet } from "@/components/ui/ModalSheet";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Button } from "@/shared/ui/Button";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type BaseProps = {
   visible: boolean;

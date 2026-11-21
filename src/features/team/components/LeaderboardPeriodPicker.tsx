@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import {
   LEADERBOARD_PERIOD_OPTIONS,
   currentSelection,
@@ -11,7 +11,7 @@ import {
   shiftSelection,
   type LeaderboardSelection,
 } from "@/features/team/utils/leaderboardPeriod";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type LeaderboardPeriodPickerProps = {
   value: LeaderboardSelection;

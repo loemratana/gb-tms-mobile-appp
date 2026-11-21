@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type FilterSectionProps = {
   title: string;

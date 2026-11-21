@@ -1,4 +1,4 @@
-import type { Tone } from "@/styles";
+import type { Tone } from "@/shared/ui/theme";
 
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 

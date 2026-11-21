@@ -22,9 +22,9 @@ import { useChangeAnyTaskStatus } from "./useTaskMutations";
 import { useTasks } from "./useTasks";
 import type { TaskSearchParams } from "@/features/tasks/types/task.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
-import { getApiErrorMessage } from "@/lib/api";
-import { toast } from "@/stores/toastStore";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
+import { getApiErrorMessage } from "@/shared/api";
+import { toast } from "@/shared/stores/toastStore";
 
 const SEARCH_DEBOUNCE_MS = 300;
 

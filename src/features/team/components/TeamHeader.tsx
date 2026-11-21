@@ -1,5 +1,5 @@
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { SearchInput } from "@/shared/ui/SearchInput";
 
 type TeamHeaderProps = {
   memberCount: number;

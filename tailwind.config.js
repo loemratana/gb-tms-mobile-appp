@@ -1,16 +1,16 @@
 
 const plugin = require("tailwindcss/plugin");
 
-const tokens = require("./src/styles/tokens.json");
+const tokens = require("./src/shared/ui/theme/tokens.json");
 
-/** Must match APP_FONT_FAMILY in src/styles/typography.ts (the family loaded in src/config/fonts.ts). */
+/** Must match APP_FONT_FAMILY in src/shared/ui/theme/typography.ts (the family loaded in src/config/fonts.ts). */
 const APP_FONT_FAMILY = "Kantumruy Pro";
 
 const px = (value) => `${value}px`;
 
 /**
  * Colour classes read CSS variables instead of fixed hex values, so the same build can render
- * light or dark: src/styles/themeVars.ts sets the variables at the app root from the active
+ * light or dark: src/shared/ui/theme/themeVars.ts sets the variables at the app root from the active
  * token set (tokens.color or tokens.colorDark). Names match: brand.strong → --color-brand-strong.
  */
 const toVariableColors = (tree, prefix = "--color") =>

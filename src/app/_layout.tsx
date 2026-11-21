@@ -1,30 +1,23 @@
 import "@/config/sentry.config";
-import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../../global.css";
-import "@/lib/nativewind-interop";
+import "@/shared/ui/nativewind-interop";
 
-import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import * as Sentry from "@sentry/react-native";
-import { QueryClientProvider } from "@tanstack/react-query";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useEffect, type ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 
-import { SafeAreaProvider } from "react-native-safe-area-context";
-
-import { ToastHost } from "@/components/ui/ToastHost";
 import { APP_FONTS } from "@/config/fonts";
-import { queryClient } from "@/config/query.config";
 import { useRouteGuards } from "@/features/auth/hooks/useRouteGuards";
 import { ReminderAlarmPopup } from "@/features/tasks/components/reminders/ReminderAlarmPopup";
 import {
   consumeInitialNotification,
   startPushListeners,
-} from "@/lib/pushNotifications";
-import { useAuthStore } from "@/stores/authStore";
-import { colors, themeVars } from "@/styles";
+} from "@/features/notifications/services/pushNotifications";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { AppProviders } from "@/shared/providers/AppProviders";
+import { colors } from "@/shared/ui/theme";
 
 function AuthBootstrap({ children }: { children: ReactNode }) {
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -92,25 +85,12 @@ function GuardedStack() {
 
 function RootLayout() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          {/* Colour-class variables for the light/dark token set; wraps the sheet provider so
-              bottom sheets (rendered in its portal) resolve them too. */}
-          <View className="flex-1" style={themeVars}>
-            <StatusBar style="auto" />
-            <BottomSheetModalProvider>
-              <AuthBootstrap>
-                <GuardedStack />
-                <ReminderAlarmPopup />
-              </AuthBootstrap>
-            </BottomSheetModalProvider>
-            {/* After the sheets, so success / error toasts draw on top of them. */}
-            <ToastHost />
-          </View>
-        </GestureHandlerRootView>
-      </SafeAreaProvider>
-    </QueryClientProvider>
+    <AppProviders>
+      <AuthBootstrap>
+        <GuardedStack />
+        <ReminderAlarmPopup />
+      </AuthBootstrap>
+    </AppProviders>
   );
 }
 

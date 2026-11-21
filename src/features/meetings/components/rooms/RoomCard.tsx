@@ -2,11 +2,11 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import type { RoomDaySchedule, RoomResponse } from "@/features/meetings/types/meeting.types";
 import { ROOM_FACILITY_META } from "@/features/meetings/utils/roomFacilities";
-import { getRemoteImageUrl } from "@/lib/remoteImage";
-import { colors } from "@/styles";
+import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { colors } from "@/shared/ui/theme";
 import { RoomDayTimeline } from "./RoomDayTimeline";
 
 const IMAGE_SIZE = 96;

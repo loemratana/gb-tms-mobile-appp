@@ -4,8 +4,8 @@ import DateTimePicker, {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Platform, View } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { colors, isDarkMode } from "@/styles";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { colors, isDarkMode } from "@/shared/ui/theme";
 
 export type PickerTarget = "startDate" | "endDate" | "startTime" | "endTime";
 

@@ -1,5 +1,5 @@
 import { canAccessManagerArea } from "@/features/auth/utils/navigation";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 type RouteGuards = {
   isSignedIn: boolean;

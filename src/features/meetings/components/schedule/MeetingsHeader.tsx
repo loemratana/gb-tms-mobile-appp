@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { IconButton } from "@/components/ui/IconButton";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { IconButton } from "@/shared/ui/IconButton";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
 
 export type MeetingsView = "schedule" | "rooms";
 

@@ -14,14 +14,14 @@ interactions **already exist and work**, driven entirely by mock data:
 - `src/features/employee/components/notifications/NotificationBottomSheet.tsx` — the sheet
   itself: filter tabs, day-grouped `BottomSheetSectionList`, mark-all-read, tap-to-navigate
 - `src/features/employee/components/notifications/NotificationItem.tsx` — per-row card
-- `src/stores/notificationStore.ts` — zustand store, currently seeded from
+- `src/features/notifications/stores/notificationStore.ts` — zustand store, currently seeded from
   `src/features/employee/data/notifications.ts` (`MOCK_NOTIFICATIONS`)
 
 **The only work here is swapping the store's data source from mock data to the real backend**,
 plus reconciling a type mismatch described below. Don't rebuild any of the components above.
 
 This app has no `@tanstack/react-query` — the existing pattern is plain async functions in
-`src/services/*.service.ts` (see `auth.service.ts`, `projects.service.ts`) called from zustand
+`src/features/<feature>/services/*.service.ts` (see `auth.service.ts`, `projects.service.ts`) called from zustand
 store actions (see `authStore.ts`'s `hydrate()`/`signIn()`). Follow that pattern, not react-query.
 
 There is **no push notification channel wired up yet** (no `expo-notifications` in
@@ -90,7 +90,7 @@ This guide assumes **Option A** below since it preserves the existing UI as-is.
 
 ## API contract
 
-Base URL/auth: already handled by `src/lib/api.ts` (`api` axios instance — token auto-attached via
+Base URL/auth: already handled by `src/shared/api/apiClient.ts` (`api` axios instance — token auto-attached via
 `getAuthToken()`, LAN-aware dev host resolution already implemented). All responses use the
 `ApiEnvelope<T>` type already exported from that file — don't redefine it.
 
@@ -145,12 +145,12 @@ No body. `204 No Content` on success.
 
 ## Implementation steps
 
-### 1. Service — `src/services/notifications.service.ts`
+### 1. Service — `src/features/notifications/services/notifications.service.ts`
 
-Mirror `src/services/auth.service.ts` exactly:
+Mirror `src/features/auth/services/auth.service.ts` exactly:
 
 ```ts
-import { api, type ApiEnvelope } from "@/lib/api";
+import { api, type ApiEnvelope } from "@/shared/api";
 import type { Notification, NotificationType as UiType } from "@/features/employee/types/notification";
 
 export type NotificationResponse = {
@@ -223,7 +223,7 @@ Replace the `MOCK_NOTIFICATIONS`-seeded initial state with an async `fetchAll()`
 call the service too:
 
 ```ts
-import { fetchNotifications, fetchUnreadCount, markNotificationAsRead } from "@/services/notifications.service";
+import { fetchNotifications, fetchUnreadCount, markNotificationAsRead } from "@/features/notifications/services/notifications.service";
 
 // inside the store:
 notifications: [],

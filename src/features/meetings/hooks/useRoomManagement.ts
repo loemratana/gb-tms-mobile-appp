@@ -1,14 +1,14 @@
 import { useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 
-import type { ChipOption } from "@/components/ui/ChipRow";
+import type { ChipOption } from "@/shared/ui/ChipRow";
 import { getRoomEditorPath } from "@/features/auth/utils/navigation";
 import { useRooms } from "@/features/meetings/hooks/useMeetings";
 import type { RoomResponse, RoomStatus } from "@/features/meetings/types/meeting.types";
 import { matchesQuery } from "@/features/meetings/utils/memberDirectory";
 import { ROOM_STATUS_META, ROOM_STATUSES } from "@/features/meetings/utils/roomStatus";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
-import { toneColors } from "@/styles";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
+import { toneColors } from "@/shared/ui/theme";
 
 export type RoomStatusFilter = "ALL" | RoomStatus;
 

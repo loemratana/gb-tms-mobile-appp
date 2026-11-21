@@ -1,9 +1,9 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { TeamRosterInfo } from "@/features/team/types/team.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 type TeamHeroCardProps = {
   team: TeamRosterInfo;

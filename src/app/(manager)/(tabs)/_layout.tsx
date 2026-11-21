@@ -1,7 +1,7 @@
 import { Tabs } from "expo-router/js-tabs";
 
-import { ModernTabBar } from "@/components/navigation/ModernTabBar";
-import { MANAGER_TAB_ICONS } from "@/components/navigation/tabIcons";
+import { ModernTabBar } from "@/shared/ui/navigation/ModernTabBar";
+import { MANAGER_TAB_ICONS } from "@/shared/ui/navigation/tabIcons";
 import { usePendingReviewCount } from "@/features/tasks/hooks/usePendingReviewCount";
 
 export default function ManagerTabsLayout() {

@@ -2,9 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
 
-import { FormField } from "@/components/ui/FormField";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
-import { TextField } from "@/components/ui/TextField";
+import { FormField } from "@/shared/ui/FormField";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
+import { TextField } from "@/shared/ui/TextField";
 import type { MeetingFormValues } from "@/features/meetings/schemas/meetingForm.schema";
 import type { MeetingLocationType, RoomSummary } from "@/features/meetings/types/meeting.types";
 import {
@@ -15,7 +15,7 @@ import {
   openLocationUrl,
   type MapPin,
 } from "@/features/meetings/utils/meetingLocation";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 import { FormSelectField } from "./FormSelectField";
 

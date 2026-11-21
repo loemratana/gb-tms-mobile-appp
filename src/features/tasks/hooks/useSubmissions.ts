@@ -12,7 +12,7 @@ import {
   listTaskSubmissions,
   reviewTaskSubmission,
   submitTaskWork,
-} from "@/services/submissions.service";
+} from "@/features/tasks/services/submissions.service";
 
 /** Cross-task submission lists (`/submissions/me`, `/submissions/pending-review`). */
 export const submissionKeys = {

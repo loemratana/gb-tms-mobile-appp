@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import { callPhone, sendEmail } from "@/features/team/utils/contact";
 
 type ContactActionsProps = {

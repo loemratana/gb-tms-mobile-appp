@@ -34,10 +34,10 @@ import { buildMemberDirectory, EMPTY_TARGETS, targetsOfBooking } from "@/feature
 import { addMinutesToTime, minutesOf, snapToSlot, SLOT_MINUTES, timeOf } from "@/features/meetings/utils/meetingTime";
 import { useTaskSchedulePicker, type PickerTarget } from "@/features/tasks/hooks/useTaskSchedulePicker";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { getApiErrorMessage } from "@/lib/api";
-import { useAuthStore } from "@/stores/authStore";
-import { toast } from "@/stores/toastStore";
+import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
+import { getApiErrorMessage } from "@/shared/api";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { toast } from "@/shared/stores/toastStore";
 
 const DEFAULT_DURATION_MINUTES = 60;
 const DEFAULT_START = "09:00";

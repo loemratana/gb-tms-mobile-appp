@@ -1,6 +1,6 @@
 import { Text, View } from "react-native";
 
-import { StateView } from "@/components/ui/StateView";
+import { StateView } from "@/shared/ui/StateView";
 import { isSameDay } from "@/features/calendar/utils/calendarDates";
 import { buildAgendaEntries } from "@/features/calendar/utils/calendarTasks";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";

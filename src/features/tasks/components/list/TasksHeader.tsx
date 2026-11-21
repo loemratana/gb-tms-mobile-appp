@@ -2,10 +2,10 @@ import { forwardRef } from "react";
 import { Text, View } from "react-native";
 import type { TextInputInstance } from "react-native";
 
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { Badge } from "@/components/ui/Badge";
-import { IconButton } from "@/components/ui/IconButton";
-import { SearchInput } from "@/components/ui/SearchInput";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { Badge } from "@/shared/ui/Badge";
+import { IconButton } from "@/shared/ui/IconButton";
+import { SearchInput } from "@/shared/ui/SearchInput";
 
 type TasksHeaderProps = {
   title?: string;

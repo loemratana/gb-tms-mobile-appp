@@ -2,11 +2,11 @@ import { useRouter } from "expo-router";
 import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
-import { Screen } from "@/components/layout/Screen";
-import { TabHeader } from "@/components/layout/TabHeader";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StateView } from "@/components/ui/StateView";
-import { StatsGrid } from "@/components/ui/StatsGrid";
+import { Screen } from "@/shared/ui/layout/Screen";
+import { TabHeader } from "@/features/dashboard/components/TabHeader";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { StateView } from "@/shared/ui/StateView";
+import { StatsGrid } from "@/shared/ui/StatsGrid";
 import { canAssignTasks } from "@/features/auth/utils/permissions";
 import { AssignedByMeSection } from "@/features/dashboard/components/AssignedByMeSection";
 import { DashboardShortcuts } from "@/features/dashboard/components/DashboardShortcuts";
@@ -18,7 +18,7 @@ import type { StatusFilter } from "@/features/tasks/types/taskView.types";
 import { useMyWorkTasks } from "@/features/dashboard/hooks/useMyWorkTasks";
 import { useTaskCounts } from "@/features/tasks/hooks/useTasks";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 export default function EmployeeDashboardScreen() {
   const router = useRouter();

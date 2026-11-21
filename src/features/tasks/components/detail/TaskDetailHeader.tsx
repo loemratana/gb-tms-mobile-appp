@@ -1,5 +1,5 @@
-import { StackHeader } from "@/components/layout/StackHeader";
-import { IconButton } from "@/components/ui/IconButton";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { IconButton } from "@/shared/ui/IconButton";
 
 type TaskDetailHeaderProps = {
   onBack: () => void;

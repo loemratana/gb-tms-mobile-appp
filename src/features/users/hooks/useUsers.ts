@@ -8,9 +8,9 @@ import {
   getUserManager,
   getUserPerformance,
   searchUsers,
-} from "@/services/users.service";
+} from "@/features/users/services/users.service";
 import type { UserPerformanceParams, UserSearchParams } from "@/features/users/types/user.types";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 export const userKeys = {
   all: ["users"] as const,

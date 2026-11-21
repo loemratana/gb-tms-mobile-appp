@@ -4,10 +4,10 @@ import { Controller } from "react-hook-form";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+import { Button } from "@/shared/ui/Button";
+import { TextField } from "@/shared/ui/TextField";
 import { useForgotPasswordForm } from "@/features/auth/hooks/useForgotPasswordForm";
-import { colors } from "@/styles/colors";
+import { colors } from "@/shared/ui/theme/colors";
 
 export default function ForgotPasswordScreen() {
   const insets = useSafeAreaInsets();

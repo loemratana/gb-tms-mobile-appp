@@ -1,7 +1,7 @@
 import { endOfMonth, startOfMonth, toDateKey } from "@/features/calendar/utils/calendarDates";
 import { useMyMeetingsInRange } from "@/features/meetings/hooks/useMeetings";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 type CalendarMeetings = {
   meetings: BookingResponse[];

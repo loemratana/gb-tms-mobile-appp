@@ -1,11 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
-import { Badge } from "@/components/ui/Badge";
+import { Badge } from "@/shared/ui/Badge";
 import { PerformanceChart } from "@/features/team/components/PerformanceChart";
 import { RATING_DISPLAY, formatAvgDays, getAssignedSlices } from "@/features/team/utils/performanceDisplay";
 import type { UserPerformanceResponse } from "@/features/users/types/user.types";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type PerformanceCardProps = {
   performance: UserPerformanceResponse;

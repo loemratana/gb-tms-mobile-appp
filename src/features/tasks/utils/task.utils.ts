@@ -1,4 +1,4 @@
-import { priorityTone, taskStatusTone, toneColors } from "@/styles";
+import { priorityTone, taskStatusTone, toneColors } from "@/shared/ui/theme";
 import type { Task, TaskActivity, TaskPriority, TaskStatus, TaskSubtaskSummary } from "@/features/tasks/types/taskView.types";
 
 export const getStatusColor = (status: TaskStatus): string =>

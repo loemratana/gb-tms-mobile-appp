@@ -1,6 +1,6 @@
 import { formatRoleLabel } from "./navigation";
-import { useAuthStore } from "@/stores/authStore";
-import { useProfileStore } from "@/stores/profileStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { useProfileStore } from "@/features/profile/stores/profileStore";
 
 export function useHeaderUser() {
   const authUser = useAuthStore((s) => s.user);

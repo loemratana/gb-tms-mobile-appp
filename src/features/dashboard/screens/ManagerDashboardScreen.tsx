@@ -2,10 +2,10 @@ import { useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
-import { Screen } from "@/components/layout/Screen";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StateView } from "@/components/ui/StateView";
-import { TabHeader } from "@/components/layout/TabHeader";
+import { Screen } from "@/shared/ui/layout/Screen";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { StateView } from "@/shared/ui/StateView";
+import { TabHeader } from "@/features/dashboard/components/TabHeader";
 import { TeamPreview } from "@/features/team/components/TeamPreview";
 import {
   ManagerAnalyticsBottomSheet,
@@ -27,7 +27,7 @@ import { useManagerAssignedKpi, useTaskCounts } from "@/features/tasks/hooks/use
 import { toTaskStatusCounts } from "@/features/tasks/utils/taskStatusCounts";
 import type { StatusFilter, Task } from "@/features/tasks/types/taskView.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 export default function ManagerDashboardScreen() {
   const router = useRouter();

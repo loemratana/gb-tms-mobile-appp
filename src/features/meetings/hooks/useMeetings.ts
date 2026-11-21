@@ -7,8 +7,8 @@ import {
   listMyBookings,
   previewBooking,
   updateBooking,
-} from "@/services/bookings.service";
-import { getAvailableRooms, getRoom, getRoomSchedule, searchRooms } from "@/services/rooms.service";
+} from "@/features/meetings/services/bookings.service";
+import { getAvailableRooms, getRoom, getRoomSchedule, searchRooms } from "@/features/meetings/services/rooms.service";
 import type {
   AvailableRoomsParams,
   BookingPreviewRequest,

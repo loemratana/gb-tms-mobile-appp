@@ -1,11 +1,11 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import { getMeetingPlace } from "@/features/meetings/utils/meetingLocation";
 import { formatTimeRange } from "@/features/meetings/utils/meetingTime";
-import { colors, toneColors, type Tone } from "@/styles";
+import { colors, toneColors, type Tone } from "@/shared/ui/theme";
 
 /** Left accent colours, cycled so neighbouring meetings are easy to tell apart. */
 const ACCENT_TONES: Tone[] = ["info", "warning", "violet", "success"];

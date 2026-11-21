@@ -24,11 +24,11 @@ import { useCalendarMeetings } from "@/features/calendar/hooks/useCalendarMeetin
 import { useCalendarTasks } from "@/features/calendar/hooks/useCalendarTasks";
 import { getMonthSummary } from "@/features/calendar/utils/calendarTasks";
 import { startOfMonth, toDateKey } from "@/features/calendar/utils/calendarDates";
-import { useTabBarInset } from "@/components/navigation/ModernTabBar";
-import { StateView } from "@/components/ui/StateView";
+import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { StateView } from "@/shared/ui/StateView";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** -1 = went to an earlier month, 1 = a later month, 0 = jumped (today / switched mode) — sets the slide direction. */
 type NavDirection = -1 | 0 | 1;

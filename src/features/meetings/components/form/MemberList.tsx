@@ -2,10 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { BookingTargets } from "@/features/meetings/types/meeting.types";
 import type { MemberDirectory } from "@/features/meetings/utils/memberDirectory";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type Organizer = { id: string; fullName: string; avatarUrl: string | null };
 

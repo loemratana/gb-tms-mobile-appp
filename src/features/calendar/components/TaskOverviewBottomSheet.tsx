@@ -7,15 +7,15 @@ import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "reac
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
 import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   SheetHeader,
   useSheetBackdrop,
-} from "@/components/ui/BottomSheet";
-import { Button } from "@/components/ui/Button";
+} from "@/shared/ui/BottomSheet";
+import { Button } from "@/shared/ui/Button";
 import { parseDateKey } from "@/features/calendar/utils/calendarDates";
 import {
   TASK_STATUS_LABELS,
@@ -23,7 +23,7 @@ import {
   isTaskOverdue,
 } from "@/features/calendar/utils/calendarTasks";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { colors, priorityTone } from "@/styles";
+import { colors, priorityTone } from "@/shared/ui/theme";
 
 export type TaskOverviewBottomSheetRef = {
   present: (task: TaskResponse) => void;

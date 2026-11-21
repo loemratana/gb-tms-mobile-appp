@@ -3,8 +3,8 @@ import { useMemo } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StateView } from "@/components/ui/StateView";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { StateView } from "@/shared/ui/StateView";
 import { getTeamMemberPathForRole } from "@/features/auth/utils/navigation";
 import { LeaderboardPeriodPicker } from "@/features/team/components/LeaderboardPeriodPicker";
 import { TeamHeader } from "@/features/team/components/TeamHeader";
@@ -18,8 +18,8 @@ import { useTeamRoster, type TeamScope } from "@/features/team/hooks/useTeamRost
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 import { sortByPerformance } from "@/features/team/utils/teamPerformance";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useBackAction } from "@/hooks/useBackAction";
-import { useAuthStore } from "@/stores/authStore";
+import { useBackAction } from "@/shared/hooks/useBackAction";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 export type { TeamScope } from "@/features/team/hooks/useTeamRoster";
 

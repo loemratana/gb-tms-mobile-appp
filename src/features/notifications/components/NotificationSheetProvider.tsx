@@ -12,7 +12,7 @@ import {
   NotificationBottomSheet,
   type NotificationBottomSheetRef,
 } from "./NotificationBottomSheet";
-import { useNotificationStore } from "@/stores/notificationStore";
+import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
 
 const UNREAD_POLL_INTERVAL_MS = 30_000;
 

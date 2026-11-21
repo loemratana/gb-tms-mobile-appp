@@ -18,7 +18,7 @@ import {
   type CreateTaskFormValues,
 } from "@/features/tasks/schemas/createTask.schema";
 import { describeTaskAudience } from "@/features/tasks/utils/taskAudience";
-import { useDiscardGuard } from "@/hooks/useDiscardGuard";
+import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard";
 import {
   useTaskSchedulePicker,
   type PickerTarget,
@@ -34,8 +34,8 @@ import type { DepartmentTreeNode } from "@/features/departments/types/department
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
 import type { CreateTaskRequest } from "@/features/tasks/types/task.types";
 import { useAssignableUsers } from "./useAssignableUsers";
-import { getApiErrorMessage } from "@/lib/api";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { toast } from "@/shared/stores/toastStore";
 
 export type CreateTaskBottomSheetRef = {
   present: () => void;

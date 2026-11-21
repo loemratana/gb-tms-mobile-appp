@@ -1,8 +1,8 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { colors } from "@/styles";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { colors } from "@/shared/ui/theme";
 
 export type PickerOption<T extends string> = {
   value: T;

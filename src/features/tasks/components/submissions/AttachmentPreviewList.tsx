@@ -3,13 +3,13 @@ import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { ImageViewerModal } from "@/components/ui/ImageViewerModal";
+import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
 import {
   formatFileSize,
   getDocumentIcon,
   type WorkAttachment,
 } from "@/features/tasks/types/workUpdate.types";
-import { palette } from "@/styles";
+import { palette } from "@/shared/ui/theme";
 
 const THUMB_SIZE = 76;
 

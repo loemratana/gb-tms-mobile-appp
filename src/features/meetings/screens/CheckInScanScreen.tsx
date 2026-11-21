@@ -4,11 +4,11 @@ import { useRouter } from "expo-router";
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Button } from "@/components/ui/Button";
-import { StateView } from "@/components/ui/StateView";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Button } from "@/shared/ui/Button";
+import { StateView } from "@/shared/ui/StateView";
 import { useCheckInScanner } from "@/features/meetings/hooks/useCheckInScanner";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 const FRAME_SIZE = 240;
 

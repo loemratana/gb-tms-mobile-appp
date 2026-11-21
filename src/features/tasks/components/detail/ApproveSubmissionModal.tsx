@@ -2,12 +2,12 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+import { Button } from "@/shared/ui/Button";
+import { TextField } from "@/shared/ui/TextField";
 import { PhraseChips } from "@/features/tasks/components/shared/PhraseChips";
 import { SUBMISSION_LIMITS } from "@/features/tasks/types/submission.types";
 import { APPROVE_COMMENT_PHRASES } from "@/features/tasks/utils/submissionPhrases";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type ApproveSubmissionModalProps = {
   visible: boolean;

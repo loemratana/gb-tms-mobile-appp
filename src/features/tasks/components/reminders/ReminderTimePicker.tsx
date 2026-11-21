@@ -2,8 +2,8 @@ import DateTimePicker, { type DateTimePickerEvent } from "@react-native-communit
 import { useState } from "react";
 import { Platform } from "react-native";
 
-import { ModalSheet } from "@/components/ui/ModalSheet";
-import { colors, isDarkMode } from "@/styles";
+import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { colors, isDarkMode } from "@/shared/ui/theme";
 
 type ReminderTimePickerProps = {
   /** Time being edited ("HH:mm"); undefined when adding a new one. */

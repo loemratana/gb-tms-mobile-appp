@@ -2,9 +2,9 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { Avatar } from "@/features/users/components/Avatar";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { LeaderboardPeriodPicker } from "@/features/team/components/LeaderboardPeriodPicker";
 import { StarRating } from "@/features/team/components/StarRating";
 import { useLeaderboard } from "@/features/team/hooks/useLeaderboard";
@@ -15,7 +15,7 @@ import {
   toLeaderboardParams,
   type LeaderboardSelection,
 } from "@/features/team/utils/leaderboardPeriod";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 const COLLAPSED_COUNT = 5;
 

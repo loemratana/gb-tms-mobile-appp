@@ -1,6 +1,6 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 
 /** Loading placeholder for a single {@link TeamMemberRow}. */
 function TeamMemberRowSkeleton({ hasDivider }: { hasDivider: boolean }) {

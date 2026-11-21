@@ -2,13 +2,13 @@ import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
-import { ScreenHeader } from "@/components/layout/ScreenHeader";
-import { useTabBarInset } from "@/components/navigation/ModernTabBar";
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { StateView } from "@/components/ui/StateView";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
+import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
+import { Button } from "@/shared/ui/Button";
+import { IconButton } from "@/shared/ui/IconButton";
+import { StateView } from "@/shared/ui/StateView";
 import { getSettingsPathForRole } from "@/features/auth/utils/navigation";
 import {
   EditProfileBottomSheet,
@@ -19,7 +19,7 @@ import { SettingsGroup, SettingsRow } from "@/features/profile/components/Settin
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useSignOutConfirmation } from "@/features/profile/hooks/useSignOutConfirmation";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Profile tab for both roles: who you are, your performance, a way into Settings, and sign-out. */
 export default function ProfileScreen() {

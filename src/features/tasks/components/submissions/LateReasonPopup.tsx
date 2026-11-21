@@ -2,15 +2,15 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
-import { TextField } from "@/components/ui/TextField";
+import { Button } from "@/shared/ui/Button";
+import { TextField } from "@/shared/ui/TextField";
 import {
   LATE_REASON_PRESETS,
   OTHER_LATE_REASON_ID,
   composeLateReason,
   splitLateReason,
 } from "@/features/tasks/utils/lateReasons";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type LateReasonPopupProps = {
   visible: boolean;

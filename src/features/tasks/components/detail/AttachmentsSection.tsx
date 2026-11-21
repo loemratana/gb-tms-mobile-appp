@@ -10,7 +10,7 @@ import {
   View,
 } from "react-native";
 
-import { ImageViewerModal } from "@/components/ui/ImageViewerModal";
+import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
 import { AttachmentUploadArea } from "@/features/tasks/components/submissions/AttachmentUploadArea";
 import {
   useDeleteTaskAttachment,
@@ -22,12 +22,12 @@ import {
 } from "@/features/tasks/utils/attachment.utils";
 import type { TaskAttachmentResponse } from "@/features/tasks/types/attachment.types";
 import type { WorkAttachment } from "@/features/tasks/types/workUpdate.types";
-import { getApiErrorMessage } from "@/lib/api";
-import { getRemoteImageSource, getRemoteImageUrl } from "@/lib/remoteImage";
-import { MAX_ATTACHMENT_BYTES } from "@/services/attachments.service";
-import { useAuthStore } from "@/stores/authStore";
-import { colors } from "@/styles";
-import { toast } from "@/stores/toastStore";
+import { getApiErrorMessage } from "@/shared/api";
+import { getRemoteImageSource, getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { MAX_ATTACHMENT_BYTES } from "@/features/tasks/services/attachments.service";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { colors } from "@/shared/ui/theme";
+import { toast } from "@/shared/stores/toastStore";
 
 type AttachmentsSectionProps = {
   taskId: string;

@@ -1,15 +1,15 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { Badge } from "@/components/ui/Badge";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
 import {
   TASK_STATUS_LABELS,
   getTaskTone,
   isTaskOverdue,
 } from "@/features/calendar/utils/calendarTasks";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { colors, priorityTone } from "@/styles";
+import { colors, priorityTone } from "@/shared/ui/theme";
 
 type CalendarEventCardProps = {
   task: TaskResponse;

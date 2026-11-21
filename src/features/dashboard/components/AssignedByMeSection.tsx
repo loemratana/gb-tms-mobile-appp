@@ -1,8 +1,8 @@
 import { View } from "react-native";
 
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { StateView } from "@/components/ui/StateView";
-import { StatsGrid } from "@/components/ui/StatsGrid";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { StateView } from "@/shared/ui/StateView";
+import { StatsGrid } from "@/shared/ui/StatsGrid";
 import { ManagerAnalyticsSection } from "@/features/dashboard/components/analytics/ManagerAnalyticsSection";
 import { ManagerAnalyticsSkeleton } from "@/features/dashboard/components/analytics/ManagerAnalyticsSkeleton";
 import { useManagerAssignedKpi } from "@/features/tasks/hooks/useTasks";

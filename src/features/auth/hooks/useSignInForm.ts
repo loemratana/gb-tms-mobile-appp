@@ -8,7 +8,7 @@ import {
   signInSchema,
   type SignInFormValues,
 } from "@/features/auth/schemas/signIn.schema";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 type SignInForm = {
   control: Control<SignInFormValues>;

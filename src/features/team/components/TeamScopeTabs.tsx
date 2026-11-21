@@ -3,7 +3,7 @@ import type { ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { TeamScope } from "@/features/team/hooks/useTeamRoster";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 export type TeamScopeOption = {
   value: TeamScope;

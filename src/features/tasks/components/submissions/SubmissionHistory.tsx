@@ -4,11 +4,11 @@ import * as WebBrowser from "expo-web-browser";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
-import { ImageViewerModal } from "@/components/ui/ImageViewerModal";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SkeletonBlock, SkeletonCircle } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { Avatar } from "@/features/users/components/Avatar";
+import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import type {
   SubmissionFileResponse,
   TaskSubmissionResponse,
@@ -18,10 +18,10 @@ import {
   SUBMISSION_STATUS_STYLE,
   formatSubmissionDateTime,
 } from "@/features/tasks/utils/submissionStatus";
-import { getRemoteImageSource, getRemoteImageUrl } from "@/lib/remoteImage";
-import { useAuthStore } from "@/stores/authStore";
-import { colors } from "@/styles";
-import { toast } from "@/stores/toastStore";
+import { getRemoteImageSource, getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { useAuthStore } from "@/features/auth/stores/authStore";
+import { colors } from "@/shared/ui/theme";
+import { toast } from "@/shared/stores/toastStore";
 
 async function openFile(file: SubmissionFileResponse) {
   try {

@@ -2,10 +2,10 @@ import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
-import { UncontrolledTextInput } from "@/components/ui/UncontrolledTextInput";
+import { UncontrolledTextInput } from "@/shared/ui/UncontrolledTextInput";
 import type { ConversationViewer } from "@/features/tasks/hooks/useTaskConversation";
-import { getApiErrorMessage } from "@/lib/api";
-import { colors } from "@/styles";
+import { getApiErrorMessage } from "@/shared/api";
+import { colors } from "@/shared/ui/theme";
 
 /** Quick replies fit who's writing: the person doing the task, or the person who handed it out. */
 const QUICK_REPLIES: Record<ConversationViewer, string[]> = {

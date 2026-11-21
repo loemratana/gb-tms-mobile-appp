@@ -10,8 +10,8 @@ import {
   type RequestResetFormValues,
   type ResetPasswordFormValues,
 } from "@/features/auth/schemas/forgotPassword.schema";
-import { getApiErrorMessage } from "@/lib/api";
-import { requestPasswordReset, resetPassword } from "@/services/auth.service";
+import { getApiErrorMessage } from "@/shared/api";
+import { requestPasswordReset, resetPassword } from "@/features/auth/services/auth.service";
 
 export type ForgotPasswordStep = "email" | "reset";
 

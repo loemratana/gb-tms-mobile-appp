@@ -18,7 +18,7 @@ import type { BookingResponse, RoomResponse } from "@/features/meetings/types/me
 import { isPastDay } from "@/features/meetings/utils/meetingTime";
 import { useTaskSchedulePicker } from "@/features/tasks/hooks/useTaskSchedulePicker";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useAuthStore } from "@/stores/authStore";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Everything the Meetings tab needs: schedule, rooms, the date picker and navigation. */
 export function useMeetingsScreen() {

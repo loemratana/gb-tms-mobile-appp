@@ -1,5 +1,5 @@
 import { Linking } from "react-native";
-import { toast } from "@/stores/toastStore";
+import { toast } from "@/shared/stores/toastStore";
 
 async function openContactUrl(url: string, fallbackMessage: string): Promise<void> {
   // No canOpenURL pre-check: on Android 11+ and iOS it returns false unless the scheme is

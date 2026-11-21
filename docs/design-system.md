@@ -9,10 +9,10 @@ colour for primary actions and progress, and status shown as dot + light fill + 
 
 | Layer | File | Use it for |
 |---|---|---|
-| Raw tokens (single source) | `src/styles/tokens.json` | Every colour, size, radius value. Read by both layers below. |
+| Raw tokens (single source) | `src/shared/ui/theme/tokens.json` | Every colour, size, radius value. Read by both layers below. |
 | Tailwind classes | `tailwind.config.js` | `className="bg-surface text-fg rounded-card"` in components |
-| TypeScript tokens | `src/styles` (`colors`, `palette`, `statusColors`, …) | Values you need in JS: icon colours, charts, `style={}` |
-| Components | `src/components/ui` | Button, IconButton, Badge, Card, Avatar, SearchInput, SegmentedControl, ScreenHeader, SectionHeader, ProgressBar, StateView |
+| TypeScript tokens | `src/shared/ui/theme` (`colors`, `palette`, `statusColors`, …) | Values you need in JS: icon colours, charts, `style={}` |
+| Components | `src/shared/ui` | Button, IconButton, Badge, Card, SearchInput, SegmentedControl, ScreenHeader, SectionHeader, ProgressBar, StateView (`Avatar` lives in `src/features/users/components`) |
 
 **Rules:** no hex values in screens or feature components — use a class or a token.
 Need a colour that doesn't exist? Add it to `tokens.json`, not inline.
@@ -41,7 +41,7 @@ Light theme only for now (the app has no dark-mode screens; `darkColors` is rese
 **Primary is blue `#2563EB`** (the brand used to be green `#16A34A`). Green is now only the
 **success / completed** state. Blue doubles as the **In progress** status colour, by design.
 
-### Task status and priority (one mapping, `src/styles/status.ts`)
+### Task status and priority (one mapping, `src/shared/ui/theme/status.ts`)
 
 | Status | Tone | | Priority | Colour |
 |---|---|---|---|---|
@@ -129,11 +129,11 @@ an extra abstraction.
 
 | Area | Status |
 |---|---|
-| Tokens (`tokens.json` → Tailwind + `@/styles`) | ✅ Done |
+| Tokens (`tokens.json` → Tailwind + `@/shared/ui/theme`) | ✅ Done |
 | Hardcoded colour classes (665) and font-size classes (355) in all screens | ✅ Converted to token classes; 0 hex colour classes remain |
 | Hex colours in JS props / inline styles | ✅ 125 converted to `colors.*`; ~28 special cases remain (charts, `#FFFFFF`) |
-| Status / priority colours | ✅ One mapping (`src/styles/status.ts`) used by badges, calendar, task helpers |
-| Primitives in `src/components/ui` | ✅ Button, IconButton, Badge, Card, Avatar, StatCard/StatsGrid, SearchInput, SegmentedControl, SectionHeader, StateView, ProgressBar; `ScreenHeader` in `components/layout` |
+| Status / priority colours | ✅ One mapping (`src/shared/ui/theme/status.ts`) used by badges, calendar, task helpers |
+| Primitives in `src/shared/ui` | ✅ Button, IconButton, Badge, Card, StatCard/StatsGrid, SearchInput, SegmentedControl, SectionHeader, StateView, ProgressBar; `ScreenHeader` in `shared/ui/layout`; `Avatar` in `features/users/components` |
 | Consolidated duplicates | ✅ 3 search inputs → `SearchInput`; calendar toggle → `SegmentedControl`; task-list/team states → `StateView`; Tasks/Team/Calendar headers → `ScreenHeader` |
 | Dashboard (employee + manager) | ✅ Migrated (Overview stats, My work Today/Upcoming/Done, `StateView` errors) |
 | Task list & cards (`TaskCard`, `ManagerTaskCard`) | ✅ Same anatomy, built on `StatusBadge`/`Badge`, `ProgressBar`, `AvatarStack` (on `Avatar`), `DueDateChip`, `ActivityCounts`, `Button` |

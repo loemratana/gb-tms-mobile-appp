@@ -1,5 +1,5 @@
 import type { ManagerAssignedKpiResponse } from "@/features/tasks/types/task.types";
-import { apiTaskStatusTone, toneColors } from "@/styles";
+import { apiTaskStatusTone, toneColors } from "@/shared/ui/theme";
 
 export type TaskStatusDonutDatum = {
   status: string;

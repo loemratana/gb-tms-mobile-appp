@@ -5,20 +5,20 @@ import type { ComponentProps, ReactNode } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Badge } from "@/components/ui/Badge";
-import { Button } from "@/components/ui/Button";
-import { Card } from "@/components/ui/Card";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Badge } from "@/shared/ui/Badge";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { AttendanceCard } from "@/features/meetings/components/detail/AttendanceCard";
 import { useMeetingDetail } from "@/features/meetings/hooks/useMeetingDetail";
 import { getMeetingPlace, openLocationUrl } from "@/features/meetings/utils/meetingLocation";
 import { getMeetingStatus } from "@/features/meetings/utils/meetingStatus";
 import { formatDateKey, formatTimeRange } from "@/features/meetings/utils/meetingTime";
-import { getRemoteImageUrl } from "@/lib/remoteImage";
-import { colors } from "@/styles";
+import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { colors } from "@/shared/ui/theme";
 
 function InfoRow({ icon, children }: { icon: ComponentProps<typeof Ionicons>["name"]; children: ReactNode }) {
   return (

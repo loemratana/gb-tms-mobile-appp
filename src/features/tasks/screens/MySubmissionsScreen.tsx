@@ -3,14 +3,14 @@ import { useState } from "react";
 import { View } from "react-native";
 
 import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Screen } from "@/components/layout/Screen";
-import { ChipRow, type ChipOption } from "@/components/ui/ChipRow";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Screen } from "@/shared/ui/layout/Screen";
+import { ChipRow, type ChipOption } from "@/shared/ui/ChipRow";
 import { SubmissionList } from "@/features/tasks/components/submissions/SubmissionList";
 import { useMySubmissions } from "@/features/tasks/hooks/useSubmissions";
 import type { SubmissionStatus } from "@/features/tasks/types/submission.types";
-import { useRefetchOnFocus } from "@/hooks/useRefetchOnFocus";
-import { useAuthStore } from "@/stores/authStore";
+import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 type StatusFilter = "ALL" | SubmissionStatus;
 

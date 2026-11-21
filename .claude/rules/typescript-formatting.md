@@ -18,8 +18,8 @@ import { useState } from "react";
 import { View } from "react-native";
 
 // 2. Internal aliased imports (@/*)
-import { Button } from "@/components/ui/Button";
-import { useAuthStore } from "@/stores/authStore";
+import { Button } from "@/shared/ui/Button";
+import { useAuthStore } from "@/features/auth/stores/authStore";
 
 // 3. Relative imports (same feature)
 import { TaskCard } from "./TaskCard";

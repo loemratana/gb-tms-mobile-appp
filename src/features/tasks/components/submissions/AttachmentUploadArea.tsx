@@ -5,8 +5,8 @@ import type { ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import { isImageMime, type WorkAttachment } from "@/features/tasks/types/workUpdate.types";
-import { palette } from "@/styles";
-import { toast } from "@/stores/toastStore";
+import { palette } from "@/shared/ui/theme";
+import { toast } from "@/shared/stores/toastStore";
 
 type AttachmentUploadAreaProps = {
   onAdd: (files: WorkAttachment[]) => void;

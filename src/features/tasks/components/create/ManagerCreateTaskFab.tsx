@@ -1,9 +1,9 @@
 import * as Haptics from "expo-haptics";
 import { View } from "react-native";
 
-import { FloatingActionButton } from "@/components/navigation/FloatingActionButton";
-import { FAB_SIZE } from "@/components/navigation/constants";
-import { useTabBarInset } from "@/components/navigation/ModernTabBar";
+import { FloatingActionButton } from "@/shared/ui/navigation/FloatingActionButton";
+import { FAB_SIZE } from "@/shared/ui/navigation/constants";
+import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
 import { useCreateTaskSheet } from "./CreateTaskSheetProvider";
 
 const FAB_GAP = 12;

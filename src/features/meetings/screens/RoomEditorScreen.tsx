@@ -4,20 +4,20 @@ import { Controller } from "react-hook-form";
 import { KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { TextField } from "@/components/ui/TextField";
-import { StackHeader } from "@/components/layout/StackHeader";
-import { Button } from "@/components/ui/Button";
-import { IconButton } from "@/components/ui/IconButton";
-import { SegmentedControl, type SegmentOption } from "@/components/ui/SegmentedControl";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { TextField } from "@/shared/ui/TextField";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { Button } from "@/shared/ui/Button";
+import { IconButton } from "@/shared/ui/IconButton";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { FacilityPicker } from "@/features/meetings/components/admin/FacilityPicker";
 import { RoomPhotoManager } from "@/features/meetings/components/admin/RoomPhotoManager";
 import { useRoom } from "@/features/meetings/hooks/useMeetings";
 import { useRoomEditor } from "@/features/meetings/hooks/useRoomEditor";
 import type { RoomResponse, RoomStatus } from "@/features/meetings/types/meeting.types";
 import { ROOM_STATUS_META, ROOM_STATUSES } from "@/features/meetings/utils/roomStatus";
-import { getApiErrorMessage } from "@/lib/api";
+import { getApiErrorMessage } from "@/shared/api";
 
 const STATUS_OPTIONS: SegmentOption<RoomStatus>[] = ROOM_STATUSES.map((status) => ({
   value: status,

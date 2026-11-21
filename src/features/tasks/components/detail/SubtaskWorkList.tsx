@@ -10,7 +10,7 @@ import {
   getSubtaskWorkProgress,
 } from "@/features/tasks/utils/task.utils";
 import type { Task, TaskSubtaskSummary } from "@/features/tasks/types/taskView.types";
-import { colors, palette } from "@/styles";
+import { colors, palette } from "@/shared/ui/theme";
 
 type SubtaskWorkListProps = {
   subtasks: TaskSubtaskSummary[];

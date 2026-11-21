@@ -5,7 +5,7 @@ import {
   getNotificationPermissionStatus,
   registerForPushNotifications,
   type NotificationPermissionStatus,
-} from "@/lib/pushNotifications";
+} from "@/features/notifications/services/pushNotifications";
 
 type NotificationPermission = {
   /** null until the first check finishes. */

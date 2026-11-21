@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 
-import { ProgressBar } from "@/components/ui/ProgressBar";
-import { SkeletonBlock } from "@/components/ui/Skeleton";
-import { StateView } from "@/components/ui/StateView";
+import { ProgressBar } from "@/shared/ui/ProgressBar";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { LeaderboardPeriodPicker } from "@/features/team/components/LeaderboardPeriodPicker";
 import { StarRating } from "@/features/team/components/StarRating";
 import { useLeaderboard } from "@/features/team/hooks/useLeaderboard";
@@ -14,7 +14,7 @@ import {
   toLeaderboardParams,
   type LeaderboardSelection,
 } from "@/features/team/utils/leaderboardPeriod";
-import type { Tone } from "@/styles";
+import type { Tone } from "@/shared/ui/theme";
 
 type MemberRatingCardProps = {
   userId: string;

@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { Card } from "@/components/ui/Card";
-import { SectionHeader } from "@/components/ui/SectionHeader";
-import { SegmentedControl } from "@/components/ui/SegmentedControl";
-import { StateView } from "@/components/ui/StateView";
+import { Card } from "@/shared/ui/Card";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
+import { SegmentedControl } from "@/shared/ui/SegmentedControl";
+import { StateView } from "@/shared/ui/StateView";
 import { groupMyWork, type MyWorkFilter } from "@/features/dashboard/utils/myWork";
 import { TaskRow } from "@/features/tasks/components/shared/TaskRow";
 import type { Task } from "@/features/tasks/types/taskView.types";

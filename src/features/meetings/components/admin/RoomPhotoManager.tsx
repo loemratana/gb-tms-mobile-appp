@@ -3,10 +3,10 @@ import { Image } from "expo-image";
 import type { ComponentProps } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
-import { Button } from "@/components/ui/Button";
+import { Button } from "@/shared/ui/Button";
 import type { RoomImage } from "@/features/meetings/types/meeting.types";
-import { getRemoteImageUrl } from "@/lib/remoteImage";
-import { colors } from "@/styles";
+import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
+import { colors } from "@/shared/ui/theme";
 
 const THUMB_SIZE = 128;
 

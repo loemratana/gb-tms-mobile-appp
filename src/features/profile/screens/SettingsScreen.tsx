@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { ScrollView, View } from "react-native";
 
-import { StackHeader } from "@/components/layout/StackHeader";
+import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import {
   ChangePasswordBottomSheet,
   type ChangePasswordBottomSheetRef,
@@ -15,7 +15,7 @@ import {
 import { SettingsGroup, SettingsRow } from "@/features/profile/components/SettingsList";
 import { useNotificationPermission } from "@/features/profile/hooks/useNotificationPermission";
 import { useSignOutConfirmation } from "@/features/profile/hooks/useSignOutConfirmation";
-import type { NotificationPermissionStatus } from "@/lib/pushNotifications";
+import type { NotificationPermissionStatus } from "@/features/notifications/services/pushNotifications";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "—";
 

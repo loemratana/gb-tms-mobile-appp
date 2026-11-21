@@ -3,7 +3,7 @@ import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { IconName } from "@/features/profile/utils/profile";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 type SettingsGroupProps = {
   title?: string;

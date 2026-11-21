@@ -3,7 +3,7 @@ import { Pressable, Text, View } from "react-native";
 
 import type { RoomFacility } from "@/features/meetings/types/meeting.types";
 import { ROOM_FACILITY_META } from "@/features/meetings/utils/roomFacilities";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 const ALL_FACILITIES = Object.keys(ROOM_FACILITY_META) as RoomFacility[];
 

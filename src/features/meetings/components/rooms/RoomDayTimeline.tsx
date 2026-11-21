@@ -3,7 +3,7 @@ import { Text, View } from "react-native";
 import type { RoomDaySchedule, RoomStatus } from "@/features/meetings/types/meeting.types";
 import { formatTimeRange } from "@/features/meetings/utils/meetingTime";
 import { describeRoomDay } from "@/features/meetings/utils/roomAvailability";
-import { colors } from "@/styles";
+import { colors } from "@/shared/ui/theme";
 
 const MAX_LISTED = 3;
 

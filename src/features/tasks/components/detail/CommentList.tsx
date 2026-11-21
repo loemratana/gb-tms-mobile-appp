@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Text, View } from "react-native";
 
-import { Avatar } from "@/components/ui/Avatar";
+import { Avatar } from "@/features/users/components/Avatar";
 import type { TaskCommentResponse } from "@/features/tasks/types/task.types";
 
 type CommentListProps = {
