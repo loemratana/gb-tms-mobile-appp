@@ -8,9 +8,9 @@ import { colors } from "@/shared/ui/theme";
 const MAX_LISTED = 3;
 
 const TONE_COLOR = {
-  free: colors.success,
-  busy: colors.danger,
-  closed: colors.textSubtle,
+  get free() { return colors.success; },
+  get busy() { return colors.danger; },
+  get closed() { return colors.textSubtle; },
 } as const;
 
 type RoomDayTimelineProps = {

@@ -137,7 +137,7 @@ export const TaskFilterBottomSheet = forwardRef<
           <FilterSection title="Date">
             <View
               accessibilityRole="radiogroup"
-              className="-ml-1 mb-1 flex-row flex-wrap gap-1"
+              className="mb-1 flex-row flex-wrap gap-2"
             >
               {DATE_PRESETS.map((chip) => (
                 <DatePreset

@@ -1,12 +1,13 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Button } from "@/shared/ui/Button";
 import { ModalSheet } from "@/shared/ui/ModalSheet";
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
-import { colors } from "@/shared/ui/theme";
+import { selectionFeedback } from "@/shared/lib/haptics";
+import { colors, getAndroidRipple, pressFeedback } from "@/shared/ui/theme";
 
 type BaseProps = {
   visible: boolean;
@@ -71,29 +72,41 @@ export function PersonPickerSheet(props: PersonPickerSheetProps) {
       data={people}
       keyExtractor={(item) => item.id}
       style={{ maxHeight: 360 }}
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
       renderItem={({ item }) => {
         const isSelected = draftIds.includes(item.id);
         return (
           <Pressable
-            onPress={() => handlePress(item.id)}
+            onPress={() => {
+              selectionFeedback();
+              handlePress(item.id);
+            }}
+            android_ripple={getAndroidRipple()}
             accessibilityRole={isMultiple ? "checkbox" : "radio"}
             accessibilityState={isMultiple ? { checked: isSelected } : { selected: isSelected }}
             accessibilityLabel={item.name}
-            className="flex-row items-center border-b border-line-soft py-3 active:bg-field"
+            className={`flex-row items-center rounded-xl px-3.5 py-2.5 ${
+              isSelected
+                ? "bg-brand-subtle"
+                : `bg-field ${pressFeedback.showsPressedHighlight ? "active:bg-subtle" : ""}`
+            }`}
           >
             <Avatar name={item.name} imageUrl={item.avatar} size={40} />
-            <Text className="ml-3 flex-1 text-body font-medium text-fg">{item.name}</Text>
-            {isMultiple ? (
-              <View
-                className={`h-6 w-6 items-center justify-center rounded-full border ${
-                  isSelected ? "border-brand bg-brand" : "border-line-strong"
-                }`}
-              >
-                {isSelected ? <Ionicons name="checkmark" size={14} color={colors.textInverse} /> : null}
-              </View>
-            ) : isSelected ? (
-              <Ionicons name="checkmark" size={20} color={colors.brand} />
-            ) : null}
+            <Text
+              className={`ml-3 flex-1 text-body-sm font-semibold ${
+                isSelected ? "text-brand-strong" : "text-fg"
+              }`}
+            >
+              {item.name}
+            </Text>
+            <View
+              className={`h-5 w-5 items-center justify-center rounded-full ${
+                isSelected ? "bg-brand" : "border border-line-strong bg-surface"
+              }`}
+            >
+              {isSelected ? <Icon name="checkmark" size={12} color={colors.textInverse} /> : null}
+            </View>
           </Pressable>
         );
       }}

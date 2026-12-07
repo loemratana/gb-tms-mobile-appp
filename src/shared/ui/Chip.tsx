@@ -1,74 +1,43 @@
 import { Pressable, Text, View } from "react-native";
 
-import { colors, withAlpha } from "@/shared/ui/theme";
+import { colors, getAndroidRipple, layout } from "@/shared/ui/theme";
 
 type ChipProps = {
   label: string;
+  /** Optional dot colour (e.g. a status) when `hasDot` is on. */
   color?: string;
   count?: number;
   isActive?: boolean;
   hasDot?: boolean;
+  /** Kept for existing callers; both render the same quiet style now. */
   selectedVariant?: "soft" | "solid";
   onPress?: () => void;
 };
 
-/** Fallback accent when no `color` is supplied. */
-const FALLBACK_ACCENT = colors.textMuted;
-
-export function Chip({
-  label,
-  color,
-  count,
-  isActive = false,
-  hasDot = false,
-  selectedVariant = "soft",
-  onPress,
-}: ChipProps) {
-  const accent = color ?? FALLBACK_ACCENT;
-  const solid = isActive && selectedVariant === "solid";
-
-  const backgroundColor = solid
-    ? accent
-    : isActive
-      ? withAlpha(accent, 0.12)
-      : "transparent";
-
-  const borderColor = solid
-    ? accent
-    : withAlpha(accent, isActive ? 0.35 : 0.2);
-
-  const textColor = solid ? colors.textInverse : isActive ? accent : colors.textMuted;
-
+/**
+ * A filter pill: white with a fine edge at rest (reads on white and grey grounds), ink when selected (the Linear / Things look). Counts sit in a
+ * muted tone beside the label. Colour stays out of filters so it can mean something elsewhere.
+ */
+export function Chip({ label, color, count, isActive = false, hasDot = false, onPress }: ChipProps) {
   return (
     <Pressable
       onPress={onPress}
+      android_ripple={getAndroidRipple(isActive ? "solid" : "surface")}
       accessibilityRole="button"
       accessibilityState={{ selected: isActive }}
-className="flex-row items-center rounded-lg px-3 py-2 active:opacity-80"      
-style={{ backgroundColor, borderWidth: 1, borderColor }}
+      accessibilityLabel={typeof count === "number" ? `${label}, ${count}` : label}
+      hitSlop={{ top: 6, bottom: 6 }}
+      className={`flex-row items-center overflow-hidden rounded-full border px-3 ${
+        isActive ? "border-fg bg-fg" : "border-line bg-surface active:bg-field"
+      }`}
+      style={{ height: layout.segmentHeight }}
     >
-      {hasDot ? (
-        <View
-          className="mr-1.5 h-1.5 w-1.5 rounded-full"
-          style={{ backgroundColor: solid ? colors.textInverse : accent }}
-        />
-      ) : null}
-
-      <Text
-        className="text-label font-semibold"
-        style={{ color: textColor }}
-        numberOfLines={1}
-      >
+      {hasDot ? <View className="mr-1.5 h-1.5 w-1.5 rounded-full" style={{ backgroundColor: color ?? colors.textMuted }} /> : null}
+      <Text className={`text-caption font-semibold ${isActive ? "text-fg-inverse" : "text-fg-sub"}`} numberOfLines={1}>
         {label}
       </Text>
-
       {typeof count === "number" ? (
-        <Text
-          className="ml-1 text-label font-medium"
-          style={{ color: solid ? withAlpha(colors.textInverse, 0.75) : withAlpha(accent, 0.9) }}
-        >
-          {count}
-        </Text>
+        <Text className={`ml-1 text-caption ${isActive ? "text-fg-faint" : "text-fg-soft"}`}>{count}</Text>
       ) : null}
     </Pressable>
   );

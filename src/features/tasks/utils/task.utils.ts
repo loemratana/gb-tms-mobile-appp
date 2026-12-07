@@ -70,6 +70,20 @@ export function getTaskDisplayProgress(task: { progress: number }): number {
   return clampPercent(task.progress);
 }
 
+/**
+ * Progress bar colour: the status tone (to do amber, in progress blue, review violet, done green).
+ * To do isn't greyed out: a to-do task can already have progress from finished subtasks, and a
+ * faint fill on the grey track looked empty.
+ */
+export function getTaskProgressTone(status: TaskStatus) {
+  return taskStatusTone[status];
+}
+
+/** Subtasks that count toward progress: the server leaves cancelled ones out. */
+export function getCountableSubtasks<T extends { status: TaskStatus }>(subtasks: T[]): T[] {
+  return subtasks.filter((subtask) => subtask.status !== "cancelled");
+}
+
 export function isSubtask(task: Pick<Task, "parentId">): boolean {
   return Boolean(task.parentId);
 }
@@ -126,7 +140,7 @@ export function resolveTaskSubtasks(
 
 /** Average of the subtasks' progress, skipping cancelled ones — the same rule the server uses for a parent. */
 export function getSubtaskCompletionProgress(subtasks: TaskSubtaskSummary[]): number {
-  const countable = subtasks.filter((subtask) => subtask.status !== "cancelled");
+  const countable = getCountableSubtasks(subtasks);
   if (countable.length === 0) return 0;
   const total = countable.reduce(
     (sum, subtask) => sum + getSubtaskWorkProgress(subtask),
@@ -144,4 +158,29 @@ export function getLatestWorkActivity(task: Task): TaskActivity | undefined {
     task.activities?.find((activity) => activity.type === "work_update") ??
     task.activities?.[0]
   );
+}
+
+/** "Due today", "In 3 days", "2 days late" for a YYYY-MM-DD due date (device's local calendar). */
+export function describeDue(dueDate: string | undefined, isFinished: boolean): string | undefined {
+  if (!dueDate || isFinished) return undefined;
+  const [year, month, day] = dueDate.slice(0, 10).split("-").map(Number);
+  if (!year || !month || !day) return undefined;
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const days = Math.round((Date.UTC(year, month - 1, day) - today) / 86_400_000);
+  if (days === 0) return "Due today";
+  if (days === 1) return "Due tomorrow";
+  if (days > 1) return `In ${days} days`;
+  return days === -1 ? "1 day late" : `${-days} days late`;
+}
+
+/** "Nov 17" for a date this year, "Nov 17, 2025" otherwise; "—" when it can't be read. For list rows. */
+export function formatShortDate(dateString: string, today: Date = new Date()): string {
+  const date = parseTaskDate(dateString);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    ...(date.getFullYear() === today.getFullYear() ? {} : { year: "numeric" }),
+  });
 }

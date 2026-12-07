@@ -15,6 +15,7 @@ import {
 import { SettingsGroup, SettingsRow } from "@/features/profile/components/SettingsList";
 import { useNotificationPermission } from "@/features/profile/hooks/useNotificationPermission";
 import { useSignOutConfirmation } from "@/features/profile/hooks/useSignOutConfirmation";
+import { colors } from "@/shared/ui/theme";
 import type { NotificationPermissionStatus } from "@/features/notifications/services/pushNotifications";
 
 const APP_VERSION = Constants.expoConfig?.version ?? "—";
@@ -43,8 +44,8 @@ export default function SettingsScreen() {
 
       <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 40, gap: 24 }} showsVerticalScrollIndicator={false}>
         <SettingsGroup title="Account">
-          <SettingsRow icon="person-outline" label="Edit profile" description="Name, email, phone and photo" onPress={() => editSheetRef.current?.present()} />
-          <SettingsRow icon="lock-closed-outline" label="Change password" onPress={() => passwordSheetRef.current?.present()} />
+          <SettingsRow icon="person-outline" iconBackground={colors.brand} label="Edit profile" description="Name, email, phone and photo" onPress={() => editSheetRef.current?.present()} />
+          <SettingsRow icon="lock-closed-outline" iconBackground={colors.textMuted} label="Change password" onPress={() => passwordSheetRef.current?.present()} />
         </SettingsGroup>
 
         <SettingsGroup
@@ -53,6 +54,7 @@ export default function SettingsScreen() {
         >
           <SettingsRow
             icon="notifications-outline"
+            iconBackground={colors.danger}
             label="Push notifications"
             value={permission?.value ?? "Checking…"}
             valueTone={permission?.tone ?? "default"}
@@ -64,6 +66,7 @@ export default function SettingsScreen() {
         <SettingsGroup title="Security">
           <SettingsRow
             icon="phone-portrait-outline"
+            iconBackground={colors.success}
             label="Sign out of all devices"
             isDestructive
             onPress={() => confirmSignOut({ allDevices: true })}
@@ -71,7 +74,7 @@ export default function SettingsScreen() {
         </SettingsGroup>
 
         <SettingsGroup title="About">
-          <SettingsRow icon="information-circle-outline" label="Version" value={APP_VERSION} />
+          <SettingsRow icon="information-circle-outline" iconBackground={colors.info} label="Version" value={APP_VERSION} />
         </SettingsGroup>
       </ScrollView>
 

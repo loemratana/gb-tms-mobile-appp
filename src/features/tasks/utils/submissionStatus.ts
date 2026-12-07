@@ -6,9 +6,9 @@ export const SUBMISSION_STATUS_STYLE: Record<
   SubmissionStatus,
   { label: string; bg: string; color: string }
 > = {
-  PENDING: { label: "Awaiting review", bg: palette.amber[50], color: palette.amber[600] },
-  APPROVED: { label: "Approved", bg: palette.green[50], color: palette.green[600] },
-  REJECTED: { label: "Rejected", bg: palette.red[50], color: palette.red[600] },
+  PENDING: { label: "Awaiting review", get bg() { return palette.amber[50]; }, get color() { return palette.amber[600]; } },
+  APPROVED: { label: "Approved", get bg() { return palette.green[50]; }, get color() { return palette.green[600]; } },
+  REJECTED: { label: "Rejected", get bg() { return palette.red[50]; }, get color() { return palette.red[600]; } },
 };
 
 export function formatSubmissionDateTime(iso: string): string {

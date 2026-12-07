@@ -1,9 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Children, Fragment, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
 import type { IconName } from "@/features/profile/utils/profile";
-import { colors } from "@/shared/ui/theme";
+import { Icon } from "@/shared/ui/Icon";
+import { colors, componentRadius, getAndroidRipple, iconSize, palette, pressFeedback } from "@/shared/ui/theme";
 
 type SettingsGroupProps = {
   title?: string;
@@ -12,32 +12,37 @@ type SettingsGroupProps = {
   children: ReactNode;
 };
 
-/** A titled block of {@link SettingsRow}s with hairline dividers between them. */
+/** An inset rounded card of {@link SettingsRow}s with hairline dividers between them. */
 export function SettingsGroup({ title, footer, children }: SettingsGroupProps) {
   const rows = Children.toArray(children).filter(Boolean);
 
   return (
     <View>
       {title ? (
-        <Text className="mb-1.5 px-4 text-label font-semibold uppercase tracking-wide text-fg-soft" accessibilityRole="header">
+        <Text className="mb-2 px-5 text-label font-semibold uppercase tracking-wide text-fg-soft" accessibilityRole="header">
           {title}
         </Text>
       ) : null}
-      <View className="bg-surface">
+      <View className="mx-4 overflow-hidden bg-surface" style={{ borderRadius: componentRadius.list }}>
         {rows.map((row, index) => (
           <Fragment key={index}>
-            {index > 0 ? <View className="ml-[60px] h-px bg-line-soft" /> : null}
+            {index > 0 ? <View className="ml-[64px] h-px bg-line-soft" /> : null}
             {row}
           </Fragment>
         ))}
       </View>
-      {footer ? <Text className="mt-1.5 px-4 text-label text-fg-soft">{footer}</Text> : null}
+      {footer ? <Text className="mt-2 px-5 text-label text-fg-soft">{footer}</Text> : null}
     </View>
   );
 }
 
 type SettingsRowProps = {
   icon: IconName;
+  /**
+   * Solid colour of the icon square (iOS Settings style), with the icon in white. Defaults to a
+   * neutral grey; destructive rows are always red.
+   */
+  iconBackground?: string;
   label: string;
   /** Second line under the label. */
   description?: string;
@@ -64,6 +69,7 @@ const VALUE_TONE_CLASS = {
 /** One compact settings / details row. */
 export function SettingsRow({
   icon,
+  iconBackground,
   label,
   description,
   isDescriptionEmpty = false,
@@ -76,8 +82,11 @@ export function SettingsRow({
 }: SettingsRowProps) {
   const content = (
     <>
-      <View className={`h-9 w-9 items-center justify-center rounded-lg ${isDestructive ? "bg-error-subtle" : "bg-subtle"}`}>
-        <Ionicons name={icon} size={18} color={isDestructive ? colors.danger : colors.textSecondary} />
+      <View
+        className="h-9 w-9 items-center justify-center rounded-lg"
+        style={{ backgroundColor: isDestructive ? colors.danger : (iconBackground ?? colors.textMuted) }}
+      >
+        <Icon name={icon} size={iconSize.row} color={palette.white} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className={`text-body font-medium ${isDestructive ? "text-error" : "text-fg"}`} numberOfLines={1}>
@@ -97,7 +106,7 @@ export function SettingsRow({
           {value}
         </Text>
       ) : null}
-      {onPress && !isDestructive ? <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} /> : null}
+      {onPress && !isDestructive ? <Icon name="chevron-forward" size={18} color={colors.textSubtle} /> : null}
     </>
   );
 
@@ -115,7 +124,8 @@ export function SettingsRow({
       accessibilityRole="button"
       accessibilityLabel={[label, value].filter(Boolean).join(", ")}
       accessibilityHint={accessibilityHint}
-      className="min-h-[56px] flex-row items-center gap-3 px-4 py-2.5 active:bg-field"
+      android_ripple={getAndroidRipple()}
+      className={`min-h-[56px] flex-row items-center gap-3 px-4 py-2.5 ${pressFeedback.showsPressedHighlight ? "active:bg-field" : ""}`}
     >
       {content}
     </Pressable>

@@ -1,36 +1,28 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { useLeaderboard } from "@/features/team/hooks/useLeaderboard";
+import { useCurrentLeaderboard } from "@/features/team/hooks/useCurrentLeaderboard";
 import type { LeaderboardEntry } from "@/features/team/types/leaderboard.types";
-import {
-  currentSelection,
-  toLeaderboardParams,
-  type LeaderboardSelection,
-} from "@/features/team/utils/leaderboardPeriod";
+import type { LeaderboardSelection } from "@/features/team/utils/leaderboardPeriod";
 
 type TeamPerformance = {
-  selection: LeaderboardSelection;
-  setSelection: (selection: LeaderboardSelection) => void;
-  /** Each teammate's rank, stars and score for the chosen period, by user id. */
+  /** Each teammate's rank, stars and score for `selection`, by user id. */
   entriesByUserId: ReadonlyMap<string, LeaderboardEntry>;
-  /** Tasks someone needs in the period before they're rated. */
-  minTasksForRating: number | undefined;
+  /** The month shown: this month, or last month while nobody is rated yet this month. */
+  selection: LeaderboardSelection;
+  isLastMonth: boolean;
   isLoading: boolean;
-  /** Showing the previous period while the newly chosen one loads. */
-  isSwitchingPeriod: boolean;
   isError: boolean;
   refetch: () => void;
 };
 
 /**
- * The department leaderboard for a month or quarter, keyed by person so the roster can show each
+ * The viewer's department ranking right now, keyed by person so the roster can show each
  * teammate's performance on their own row. Rankings are per department, so pass `enabled` false for
  * viewers who don't belong to one.
  */
 export function useTeamPerformance(enabled: boolean): TeamPerformance {
-  const [selection, setSelection] = useState<LeaderboardSelection>(() => currentSelection("MONTHLY"));
-  const params = useMemo(() => toLeaderboardParams(selection), [selection]);
-  const { data, isLoading, isError, isPlaceholderData, refetch } = useLeaderboard(params, enabled);
+  const leaderboard = useCurrentLeaderboard(undefined, enabled);
+  const { data } = leaderboard;
 
   const entriesByUserId = useMemo(
     () => new Map((data?.entries ?? []).map((entry) => [entry.userId, entry])),
@@ -38,13 +30,11 @@ export function useTeamPerformance(enabled: boolean): TeamPerformance {
   );
 
   return {
-    selection,
-    setSelection,
     entriesByUserId,
-    minTasksForRating: data?.minTasksForRating,
-    isLoading: enabled && isLoading,
-    isSwitchingPeriod: isPlaceholderData,
-    isError: enabled && isError,
-    refetch: () => void refetch(),
+    selection: leaderboard.selection,
+    isLastMonth: leaderboard.isLastMonth,
+    isLoading: enabled && leaderboard.isLoading,
+    isError: enabled && leaderboard.isError,
+    refetch: leaderboard.refetch,
   };
 }

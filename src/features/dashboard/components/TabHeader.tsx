@@ -8,6 +8,7 @@ import {
   HeaderProfile,
 } from "./Header";
 import { useNotificationSheet } from "@/features/notifications/components/NotificationSheetProvider";
+import { HeaderCelebrationButton } from "@/features/celebrations/components/HeaderCelebrationButton";
 
 type TabHeaderProps =
   | {
@@ -37,12 +38,14 @@ export function TabHeader(props: TabHeaderProps) {
             role={role}
           />
         ) : (
-          <Text className="font-sans text-[20px] font-bold text-fg">
+          <Text className="text-heading font-bold text-fg">
             {props.title}
           </Text>
         )}
 
         <View className="flex-row items-center">
+          <HeaderCelebrationButton />
+
           {props.onAnalyzePress ? (
             <HeaderAnalyzeButton onPress={props.onAnalyzePress} />
           ) : null}

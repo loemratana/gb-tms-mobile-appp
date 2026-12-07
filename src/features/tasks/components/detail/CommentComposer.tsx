@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { UncontrolledTextInput } from "@/shared/ui/UncontrolledTextInput";
 import type { ConversationViewer } from "@/features/tasks/hooks/useTaskConversation";
 import { getApiErrorMessage } from "@/shared/api";
@@ -53,12 +53,8 @@ export function CommentComposer({ onSend, viewer, autoFocus = false }: CommentCo
 
   return (
     <View>
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}
-      >
+      {/* Quick replies wrap onto new rows instead of scrolling sideways. */}
+      <View className="flex-row flex-wrap gap-2 px-4">
         {QUICK_REPLIES[viewer].map((reply) => (
           <Pressable
             key={reply}
@@ -71,7 +67,7 @@ export function CommentComposer({ onSend, viewer, autoFocus = false }: CommentCo
             <Text className="text-label font-medium text-fg-sub">{reply}</Text>
           </Pressable>
         ))}
-      </ScrollView>
+      </View>
 
       <View className="mx-4 mt-2.5 flex-row items-end gap-2 rounded-2xl bg-field px-3 py-2">
         <UncontrolledTextInput
@@ -101,7 +97,7 @@ export function CommentComposer({ onSend, viewer, autoFocus = false }: CommentCo
           {sending ? (
             <ActivityIndicator size="small" color={colors.textInverse} />
           ) : (
-            <Ionicons name="send" size={16} color={colors.textInverse} />
+            <Icon name="send" size={16} color={colors.textInverse} />
           )}
         </Pressable>
       </View>

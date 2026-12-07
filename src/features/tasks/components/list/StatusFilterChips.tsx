@@ -5,13 +5,13 @@ import type { StatusFilter } from "@/features/tasks/types/taskView.types";
 import { palette } from "@/shared/ui/theme";
 
 const STATUS_OPTIONS: ChipOption<StatusFilter>[] = [
-  { key: "all", label: "All", color: palette.gray[700] },
-  { key: "todo", label: "To Do", color: palette.amber[600] },
-  { key: "in_progress", label: "In Progress", color: palette.blue[600] },
-  { key: "review", label: "In Review", color: palette.violet[500] },
-  { key: "done", label: "Done", color: palette.green[600] },
-  { key: "overdue", label: "Overdue", color: palette.red[600] },
-  { key: "cancelled", label: "Cancelled", color: palette.gray[500] },
+  { key: "all", label: "All", get color() { return palette.gray[700]; } },
+  { key: "todo", label: "To Do", get color() { return palette.amber[600]; } },
+  { key: "in_progress", label: "In Progress", get color() { return palette.blue[600]; } },
+  { key: "review", label: "In Review", get color() { return palette.violet[500]; } },
+  { key: "done", label: "Done", get color() { return palette.green[600]; } },
+  { key: "overdue", label: "Overdue", get color() { return palette.red[600]; } },
+  { key: "cancelled", label: "Cancelled", get color() { return palette.gray[500]; } },
 ];
 
 type StatusFilterChipsProps = {
@@ -33,7 +33,7 @@ export function StatusFilterChips({
     : STATUS_OPTIONS;
 
   return (
-    <View className="py-3">
+    <View className="pb-3 pt-0.5">
       <ChipRow
         options={options}
         active={active}

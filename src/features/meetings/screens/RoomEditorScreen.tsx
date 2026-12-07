@@ -8,26 +8,22 @@ import { TextField } from "@/shared/ui/TextField";
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
-import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import { FacilityPicker } from "@/features/meetings/components/admin/FacilityPicker";
 import { RoomPhotoManager } from "@/features/meetings/components/admin/RoomPhotoManager";
+import { RoomStatusSelect } from "@/features/meetings/components/admin/RoomStatusSelect";
 import { useRoom } from "@/features/meetings/hooks/useMeetings";
 import { useRoomEditor } from "@/features/meetings/hooks/useRoomEditor";
-import type { RoomResponse, RoomStatus } from "@/features/meetings/types/meeting.types";
-import { ROOM_STATUS_META, ROOM_STATUSES } from "@/features/meetings/utils/roomStatus";
+import type { RoomResponse } from "@/features/meetings/types/meeting.types";
+import { ROOM_STATUS_META } from "@/features/meetings/utils/roomStatus";
 import { getApiErrorMessage } from "@/shared/api";
 
-const STATUS_OPTIONS: SegmentOption<RoomStatus>[] = ROOM_STATUSES.map((status) => ({
-  value: status,
-  label: ROOM_STATUS_META[status].label,
-}));
 
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <View className="rounded-2xl border border-line bg-surface p-4">
+    <View className="rounded-2xl bg-surface p-4">
       <Text className="mb-3 text-headline font-semibold text-fg" accessibilityRole="header">
         {title}
       </Text>
@@ -182,7 +178,7 @@ function RoomEditor({ room }: { room: RoomResponse | undefined }) {
           </Section>
 
           <Section title="Status">
-            <SegmentedControl options={STATUS_OPTIONS} value={editor.status} onChange={editor.setStatus} />
+            <RoomStatusSelect value={editor.status} onChange={editor.setStatus} />
             <Text className="mt-2 text-label text-fg-soft">{ROOM_STATUS_META[editor.status].hint}</Text>
           </Section>
 

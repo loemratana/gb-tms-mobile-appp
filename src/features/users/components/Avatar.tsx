@@ -6,7 +6,7 @@ import { getRemoteImageSource } from "@/shared/lib/remoteImage";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { colors } from "@/shared/ui/theme";
 
-export type AvatarSize = 24 | 28 | 36 | 40 | 44 | 48 | 52 | 64 | 72 | 88;
+export type AvatarSize = 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 | 64 | 72 | 88;
 
 type AvatarProps = {
   name: string;
@@ -17,6 +17,7 @@ type AvatarProps = {
 const INITIALS_TEXT: Record<AvatarSize, string> = {
   24: "text-micro",
   28: "text-micro",
+  32: "text-label",
   36: "text-caption",
   40: "text-body-sm",
   44: "text-body",

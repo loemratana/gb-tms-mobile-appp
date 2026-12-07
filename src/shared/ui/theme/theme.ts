@@ -70,8 +70,35 @@ export const layout = {
   minimumTouchTarget: 44,
   hitSlop: spacing[2],
 
+  /** Search field (iOS-style, slimmer than a form input). */
+  searchHeight: 38,
+  /** Filter pills and segmented controls. */
+  segmentHeight: 32,
+  /** List rows (task, settings, people). */
+  rowMinHeight: 52,
+  /** Inset of a row's hairline: past the 20pt leading glyph + gaps, so it starts under the text. */
+  rowSeparatorInset: 50,
+
   modalMaxHeight: "90%",
 } as const;
+
+/* =========================================
+   ICONS — four sizes, nothing in between
+========================================= */
+
+export const iconSize = {
+  /** Beside text in a line: metadata, flags, chips. */
+  inline: 16,
+  /** Rows, buttons, inputs. */
+  row: 20,
+  /** Headers and the tab bar. */
+  header: 24,
+  /** Empty and error states. */
+  empty: 32,
+} as const;
+
+/** Avatar sizes in use: rows, headers, people lists, profile. */
+export const avatarSize = { row: 24, header: 32, list: 40, profile: 64 } as const;
 
 /* =========================================
    INTERACTION

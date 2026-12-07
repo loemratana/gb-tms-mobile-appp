@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import { fromTimeValue } from "./ReminderTimePicker";
+import { Icon } from "@/shared/ui/Icon";
 import { palette } from "@/shared/ui/theme";
 
 const QUICK_TIMES = ["09:00", "12:00", "17:00"];
@@ -54,10 +54,10 @@ export function ReminderTimeGrid({
               onPress={() => onEdit(index)}
               accessibilityRole="button"
               accessibilityLabel={`Reminder at ${clock} ${period}. Tap to change.`}
-              className="h-[76px] w-[48.5%] justify-center rounded-2xl border border-line bg-surface px-4 active:bg-field"
+              className="h-[76px] w-[48.5%] justify-center rounded-2xl bg-surface px-4 active:bg-field"
             >
               <View className="flex-row items-baseline gap-1">
-                <Text className="font-sans text-[26px] font-bold tracking-tight text-fg">{clock}</Text>
+                <Text className="text-hero font-bold tracking-tight text-fg">{clock}</Text>
                 <Text className="text-caption font-semibold text-fg-soft">{period}</Text>
               </View>
               <Text className="text-micro text-fg-faint">Every day</Text>
@@ -68,7 +68,7 @@ export function ReminderTimeGrid({
                 accessibilityLabel={`Remove ${clock} ${period} reminder`}
                 className="absolute right-2.5 top-2.5 h-6 w-6 items-center justify-center rounded-full bg-subtle"
               >
-                <Ionicons name="close" size={14} color={palette.gray[500]} />
+                <Icon name="close" size={14} color={palette.gray[500]} />
               </Pressable>
             </Pressable>
           );
@@ -81,7 +81,7 @@ export function ReminderTimeGrid({
             accessibilityLabel="Add reminder time"
             className="h-[76px] w-[48.5%] items-center justify-center gap-1 rounded-2xl border border-dashed border-brand-border bg-brand-subtle active:bg-brand-subtle"
           >
-            <Ionicons name="add" size={22} color={palette.blue[600]} />
+            <Icon name="add" size={22} color={palette.blue[600]} />
             <Text className="text-caption font-semibold text-brand-strong">Add time</Text>
           </Pressable>
         ) : null}

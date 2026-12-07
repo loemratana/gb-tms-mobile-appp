@@ -15,6 +15,12 @@ export type UserResponse = {
   active: boolean;
   lastLoginAt: string | null;
   createdAt: string;
+  /** "yyyy-MM-dd": sent only for yourself, or to admins. Everyone else gets null. */
+  dateOfBirth?: string | null;
+  /** "MM-dd", for everyone; null when not set. */
+  birthday?: string | null;
+  /** Whole years, for everyone; null when not set. */
+  age?: number | null;
   position: UserPositionRef | null;
   department: UserDepartmentRef | null;
   manager: UserManagerRef | null;
@@ -34,7 +40,8 @@ export type UserCreateRequest = {
   phoneNumber?: string;
   positionId?: string;
   managerId?: string;
-  roleId: string;
+  /** Role ids (API field `role`, a set). */
+  role?: string[];
   avatarUrl?: string;
 };
 
@@ -46,11 +53,13 @@ export type UserUpdateRequest = {
   avartarUrl?: string;
   positionId?: string;
   managerId?: string;
-  roleId?: string;
+  /** "yyyy-MM-dd", in the past. */
+  dateOfBirth?: string;
 };
 
+/** PUT /users/{id}/roles: replaces all of the user's roles (at least one). Roles aren't changed by an update. */
 export type AssignRoleRequest = {
-  roleId: string;
+  roleIds: string[];
 };
 
 export type AssignManagerRequest = {
@@ -59,7 +68,7 @@ export type AssignManagerRequest = {
 };
 
 export type AssignOrgRequest = {
-  /** Either field may be omitted to leave it unchanged; at least one must be provided. */
+  /** Replaces both: an omitted field clears it. With only positionId, the department comes from the position. */
   departmentId?: string;
   positionId?: string;
 };

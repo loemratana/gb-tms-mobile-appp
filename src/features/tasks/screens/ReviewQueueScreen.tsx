@@ -20,7 +20,7 @@ export default function ReviewQueueScreen() {
   useRefetchOnFocus(refetch);
 
   return (
-    <Screen header={<StackHeader title="Review queue" onBack={() => router.back()} />}>
+    <Screen header={<StackHeader title="Review queue" onBack={() => router.back()} />} onRefresh={refetch}>
       <View className="mb-4 px-1">
         <Text className="text-caption text-fg-soft">
           Oldest first. Open a submission to see its files and approve or reject it.

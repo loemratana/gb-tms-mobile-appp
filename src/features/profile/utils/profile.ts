@@ -1,10 +1,12 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 
 import type { UserResponse } from "@/features/users/types/user.types";
+import { toDisplayName } from "@/features/users/utils/displayName";
 import { getRoleNames } from "@/features/users/utils/userRoles";
+import { formatBirthday } from "@/features/celebrations/utils/celebration.utils";
+import type { IconName } from "@/shared/ui/Icon";
 
-export type IconName = ComponentProps<typeof Ionicons>["name"];
+export type { IconName };
+
 
 export type ProfileUser = {
   name: string;
@@ -29,7 +31,7 @@ export function formatRoleName(name: string): string {
 export function toProfileUser(user: UserResponse): ProfileUser {
   const [primaryRole] = getRoleNames(user);
   return {
-    name: user.fullName,
+    name: toDisplayName(user.fullName),
     role: primaryRole ? formatRoleName(primaryRole) : "",
     department: user.department?.name ?? "",
     avatarUrl: user.avatarUrl || null,
@@ -46,7 +48,7 @@ export const defaultProfileUser: ProfileUser = {
 };
 
 export type ProfileDetail = {
-  key: "email" | "phone" | "position" | "department" | "manager";
+  key: "email" | "phone" | "birthday" | "position" | "department" | "manager";
   label: string;
   /** null when the account doesn't have this field yet — the row still shows, marked "Not set". */
   value: string | null;
@@ -58,6 +60,7 @@ export function toProfileDetails(user: UserResponse): ProfileDetail[] {
   return [
     { key: "email", label: "Email", value: user.email || null, icon: "mail-outline" },
     { key: "phone", label: "Phone", value: user.phoneNumber || null, icon: "call-outline" },
+    { key: "birthday", label: "Birthday", value: formatBirthday(user.birthday, user.age), icon: "gift-outline" },
     { key: "position", label: "Position", value: user.position?.name || null, icon: "briefcase-outline" },
     { key: "department", label: "Department", value: user.department?.name || null, icon: "business-outline" },
     { key: "manager", label: "Manager", value: user.manager?.name || null, icon: "person-outline" },

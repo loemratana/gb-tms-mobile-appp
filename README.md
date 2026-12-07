@@ -30,16 +30,29 @@ development build — they don't work in Expo Go.
 
 Builds run on EAS (`eas.json`). A preview/production build **must** have
 `EXPO_PUBLIC_API_URL` set (in the build profile's `env` or in EAS environment variables)
-and it must be `https://` — the app refuses to start without it.
+— a release build refuses to start without it. Production must use `https://`. The `preview`
+profile currently points at the office server over plain `http://`, which works only because
+`app.json` enables `usesCleartextTraffic` for Android; remove both once that server has HTTPS.
 
 ## Checks
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
+npm test          # every test runs as iOS and as Android
 ```
 
-CI (`.github/workflows/ci.yml`) runs both on every push and pull request to `main`.
+CI (`.github/workflows/ci.yml`) runs all three on every push and pull request to `main`.
+
+## Documentation
+
+| Doc | Read it for |
+|---|---|
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Folder layout, data flow, state, navigation, dependency rules |
+| [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md) | Tokens, colours, light/dark mode, typography, components |
+| [docs/PLATFORM_GUIDELINES.md](docs/PLATFORM_GUIDELINES.md) | iOS (HIG) vs Android (Material 3) differences and how to add one |
+| [docs/COMPONENT_GUIDELINES.md](docs/COMPONENT_GUIDELINES.md) | Building components, correct vs incorrect examples |
+| [docs/DEVELOPMENT_GUIDE.md](docs/DEVELOPMENT_GUIDE.md) | Setup, scripts, adding a feature, testing, releasing |
 
 ## Project layout
 

@@ -1,6 +1,5 @@
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import {
   ActivityIndicator,
@@ -10,6 +9,7 @@ import {
   View,
 } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
 import { AttachmentUploadArea } from "@/features/tasks/components/submissions/AttachmentUploadArea";
 import {
@@ -116,7 +116,7 @@ export function AttachmentsSection({
         style: "destructive",
         onPress: () =>
           deleteMutation.mutate(file.id, {
-            onError: (error) => Alert.alert("Couldn't delete", getApiErrorMessage(error)),
+            onError: (error) => toast.error("Couldn't delete the attachment", getApiErrorMessage(error)),
           }),
       },
     ]);
@@ -141,9 +141,9 @@ export function AttachmentsSection({
             className="flex-row items-center gap-1 rounded-full bg-brand-subtle px-3 py-1.5"
           >
             {isPickerOpen ? (
-              <Ionicons name="close" size={14} color={colors.brand} />
+              <Icon name="close" size={14} color={colors.brand} />
             ) : (
-              <Ionicons name="attach" size={14} color={colors.brand} />
+              <Icon name="attach" size={14} color={colors.brand} />
             )}
             <Text className="text-label font-semibold text-brand-strong">
               {isPickerOpen ? "Cancel" : "Attach"}
@@ -195,7 +195,7 @@ export function AttachmentsSection({
                   />
                 ) : (
                   <View className="mr-3 h-14 w-14 items-center justify-center rounded-xl bg-brand-subtle">
-                    <Ionicons name="document-text-outline" size={22} color={colors.brand} />
+                    <Icon name="document-text-outline" size={22} color={colors.brand} />
                   </View>
                 )}
 

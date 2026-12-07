@@ -1,11 +1,9 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 import { Linking } from "react-native";
 
+import type { IconName } from "@/shared/ui/Icon";
 import type { BookingResponse, MeetingLocationType } from "@/features/meetings/types/meeting.types";
 import { toast } from "@/shared/stores/toastStore";
 
-type IconName = ComponentProps<typeof Ionicons>["name"];
 
 export type MapPin = { latitude: number; longitude: number; placeId?: string };
 

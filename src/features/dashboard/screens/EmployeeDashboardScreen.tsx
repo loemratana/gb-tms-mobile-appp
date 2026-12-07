@@ -12,7 +12,6 @@ import { AssignedByMeSection } from "@/features/dashboard/components/AssignedByM
 import { DashboardShortcuts } from "@/features/dashboard/components/DashboardShortcuts";
 import { MyWorkSection } from "@/features/dashboard/components/MyWorkSection";
 import { EmployeeDashboardSkeleton } from "@/features/dashboard/components/EmployeeDashboardSkeleton";
-import { TeamPreview } from "@/features/team/components/TeamPreview";
 import { toTaskStatCounts } from "@/features/tasks/utils/taskStats";
 import type { StatusFilter } from "@/features/tasks/types/taskView.types";
 import { useMyWorkTasks } from "@/features/dashboard/hooks/useMyWorkTasks";
@@ -39,10 +38,8 @@ export default function EmployeeDashboardScreen() {
     { assigneeId: currentUser?.id, excludeNestedSubtasks: true },
     Boolean(currentUser?.id),
   );
-  const refetchDashboard = useCallback(() => {
-    refetchTasks();
-    void refetchCounts();
-  }, [refetchTasks, refetchCounts]);
+  // Resolves once both have reloaded, so pull-to-refresh shows its spinner until then.
+  const refetchDashboard = useCallback(() => Promise.all([refetchTasks(), refetchCounts()]), [refetchTasks, refetchCounts]);
   useRefetchOnFocus(refetchDashboard);
 
   // Each card opens My Tasks on the tab that lists exactly the tasks it counted.
@@ -53,14 +50,14 @@ export default function EmployeeDashboardScreen() {
 
   if (isLoadingTasks) {
     return (
-      <Screen header={<TabHeader variant="profile" />} floatingTabBar>
+      <Screen header={<TabHeader variant="profile" />} floatingTabBar onRefresh={refetchDashboard}>
         <EmployeeDashboardSkeleton />
       </Screen>
     );
   }
 
   return (
-    <Screen header={<TabHeader variant="profile" />} floatingTabBar>
+    <Screen header={<TabHeader variant="profile" />} floatingTabBar onRefresh={refetchDashboard}>
       <View className="gap-6">
         {/* A failed load must not read as "0 tasks, nothing due". */}
         {isTasksError || isCountsError ? (
@@ -95,13 +92,6 @@ export default function EmployeeDashboardScreen() {
           onOpenMySubmissions={() => router.push("/(employee)/submissions")}
           onOpenTeam={() => router.push("/(employee)/team")}
           teamSubtitle="Teammates in your department"
-        />
-
-        <TeamPreview
-          onSeeAll={() => router.push("/(employee)/team")}
-          onMemberPress={(member) =>
-            router.push({ pathname: "/(employee)/team/[id]", params: { id: member.id } })
-          }
         />
 
         {isTasksError ? null : (

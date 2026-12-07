@@ -2,7 +2,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert } from "react-native";
 
 import {
   requestResetSchema,
@@ -10,6 +9,7 @@ import {
   type RequestResetFormValues,
   type ResetPasswordFormValues,
 } from "@/features/auth/schemas/forgotPassword.schema";
+import { toast } from "@/shared/stores/toastStore";
 import { getApiErrorMessage } from "@/shared/api";
 import { requestPasswordReset, resetPassword } from "@/features/auth/services/auth.service";
 
@@ -53,9 +53,8 @@ export function useForgotPasswordForm() {
     setIsSubmitting(true);
     try {
       await resetPassword({ email, code: values.code, newPassword: values.newPassword });
-      Alert.alert("Password reset", "Sign in with your new password.", [
-        { text: "Sign in", onPress: () => router.replace("/auth/sign-in") },
-      ]);
+      toast.success("Password reset", "Sign in with your new password.");
+      router.replace("/auth/sign-in");
     } catch (error) {
       setFormError(getApiErrorMessage(error, "Couldn't reset your password. Try again."));
     } finally {

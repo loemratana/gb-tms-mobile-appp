@@ -36,7 +36,7 @@ export default function MySubmissionsScreen() {
   useRefetchOnFocus(refetch);
 
   return (
-    <Screen header={<StackHeader title="My submissions" onBack={() => router.back()} />}>
+    <Screen header={<StackHeader title="My submissions" onBack={() => router.back()} />} onRefresh={refetch}>
       <View className="-mx-4 mb-4">
         <ChipRow options={FILTER_OPTIONS} active={filter} onChange={setFilter} />
       </View>

@@ -14,6 +14,8 @@ export const editProfileSchema = z.object({
     .string()
     .trim()
     .refine((value) => value === "" || PHONE_PATTERN.test(value), "Enter a valid phone number"),
+  /** "yyyy-MM-dd", or empty when not set. */
+  dateOfBirth: z.string(),
   /** Empty when the user has no photo; a local file uri after picking a new one. */
   avatarUrl: z.string(),
 });

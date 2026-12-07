@@ -1,9 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { StatusBar } from "expo-status-bar";
 import { Controller } from "react-hook-form";
 import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useForgotPasswordForm } from "@/features/auth/hooks/useForgotPasswordForm";
@@ -48,18 +48,18 @@ export default function ForgotPasswordScreen() {
             accessibilityLabel="Back to sign in"
             className="h-10 w-10 items-center justify-center rounded-full bg-subtle"
           >
-            <Ionicons name="arrow-back" size={20} color={colors.text} />
+            <Icon name="arrow-back" size={20} color={colors.text} />
           </Pressable>
 
           <View className="mt-8 h-14 w-14 items-center justify-center rounded-2xl bg-brand-subtle">
-            <Ionicons
+            <Icon
               name={isEmailStep ? "key-outline" : "mail-open-outline"}
               size={26}
               color={colors.brand}
             />
           </View>
 
-          <Text className="mt-5 font-sans text-[24px] font-bold text-fg">
+          <Text className="mt-5 text-display font-bold text-fg">
             {isEmailStep ? "Forgot your password?" : "Check your email"}
           </Text>
           <Text className="mt-2 text-body text-fg-soft">
@@ -165,7 +165,7 @@ export default function ForgotPasswordScreen() {
               accessibilityRole="alert"
               className="mt-4 flex-row items-center gap-2.5 rounded-xl border border-error-border bg-error-subtle px-4 py-3"
             >
-              <Ionicons name="alert-circle" size={18} color={colors.danger} />
+              <Icon name="alert-circle" size={18} color={colors.danger} />
               <Text className="flex-1 text-caption font-medium text-error">{formError}</Text>
             </View>
           ) : null}

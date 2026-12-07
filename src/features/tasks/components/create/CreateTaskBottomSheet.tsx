@@ -1,18 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import {
-  BottomSheetModal,
-  BottomSheetScrollView,
-  TouchableOpacity as BottomSheetTouchableOpacity,
-  useBottomSheet,
-} from "@gorhom/bottom-sheet";
-import { forwardRef, useState } from "react";
+import { BottomSheetModal, BottomSheetScrollView } from "@gorhom/bottom-sheet";
+import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { Controller } from "react-hook-form";
-import { Pressable, Text, View } from "react-native";
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedStyle,
-} from "react-native-reanimated";
+import { Platform, Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
@@ -22,16 +11,11 @@ import {
 } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { FormField, FormSection } from "@/shared/ui/FormField";
-import { IconButton } from "@/shared/ui/IconButton";
 import { TextField } from "@/shared/ui/TextField";
-import {
-  OptionPickerSheet,
-  type PickerOption,
-} from "@/features/tasks/components/shared/OptionPickerSheet";
+import { OptionPickerSheet } from "@/features/tasks/components/shared/OptionPickerSheet";
 import { PersonPickerSheet } from "@/features/tasks/components/shared/PersonPickerSheet";
 import {
   useCreateTaskForm,
-  type AssignTarget,
   type CreateTaskBottomSheetRef,
 } from "@/features/tasks/hooks/useCreateTaskForm";
 import { SchedulePickerOverlay } from "@/features/tasks/hooks/useTaskSchedulePicker";
@@ -39,84 +23,15 @@ import {
   TASK_DESCRIPTION_MAX_LENGTH,
   TASK_TITLE_MAX_LENGTH,
 } from "@/features/tasks/schemas/createTask.schema";
-import type { AudienceSummary } from "@/features/tasks/utils/taskAudience";
-import { colors, priorityColors } from "@/shared/ui/theme";
+import { ASSIGN_TARGET_OPTIONS, MODE_OPTIONS, PRIORITY_PICKER_OPTIONS } from "@/features/tasks/utils/createTaskOptions";
 
 import { AssigneePicker } from "./AssigneePicker";
+import { AudienceNotice } from "./AudienceNotice";
+import { CreateTaskSelectField } from "./CreateTaskSelectField";
+import { CreateTaskSheetHeader } from "./CreateTaskSheetHeader";
 import { TaskScheduleFields } from "./TaskScheduleFields";
 
-import type { AssignmentMode, Priority } from "@/features/tasks/types/task.types";
-
-const ASSIGN_TARGET_OPTIONS: PickerOption<AssignTarget>[] = [
-  {
-    value: "PEOPLE",
-    label: "Specific people",
-    description: "Pick one or more people by name.",
-    icon: "person-outline",
-  },
-  {
-    value: "DEPARTMENT",
-    label: "Whole department",
-    description: "Everyone active in the department you choose.",
-    icon: "business-outline",
-  },
-  {
-    value: "POSITION",
-    label: "Everyone in a position",
-    description: "Everyone holding the position you choose, e.g. all accountants.",
-    icon: "briefcase-outline",
-  },
-];
-
-const PRIORITY_PICKER_OPTIONS: PickerOption<Priority>[] = [
-  { value: "LOW", label: "Low", description: "Whenever there's time.", icon: "flag", iconColor: priorityColors.low },
-  { value: "MEDIUM", label: "Medium", description: "Normal work.", icon: "flag", iconColor: priorityColors.medium },
-  { value: "HIGH", label: "High", description: "Do this before normal work.", icon: "flag", iconColor: priorityColors.high },
-  { value: "URGENT", label: "Urgent", description: "Drop other work for this.", icon: "flag", iconColor: priorityColors.urgent },
-];
-
-const MODE_OPTIONS: PickerOption<AssignmentMode>[] = [
-  {
-    value: "INDIVIDUAL",
-    label: "Each person does their own",
-    description:
-      "Everyone gets their own copy to submit. Progress shows who's done, and the task closes when all are approved.",
-    icon: "person-outline",
-  },
-  {
-    value: "SHARED",
-    label: "Shared — one submission",
-    description: "One task for the whole group. Anyone can submit, and one approval completes it for everyone.",
-    icon: "people-outline",
-  },
-];
-
 export type { CreateTaskBottomSheetRef };
-
-function CreateTaskSheetHeader({
-  topInset,
-  onClose,
-}: {
-  topInset: number;
-  onClose: () => void;
-}) {
-  const { animatedIndex } = useBottomSheet();
-
-  const containerStyle = useAnimatedStyle(() => ({
-    paddingTop: interpolate(animatedIndex.value, [0, 1], [0, topInset], Extrapolation.CLAMP),
-  }));
-
-  return (
-    <Animated.View style={containerStyle} className="border-b border-line-soft bg-surface">
-      <View className="h-12 flex-row items-center justify-center px-4">
-        <View className="absolute left-3">
-          <IconButton icon="close" variant="subtle" accessibilityLabel="Close" onPress={onClose} />
-        </View>
-        <Text className="font-sans text-[17px] font-semibold text-fg">New task</Text>
-      </View>
-    </Animated.View>
-  );
-}
 
 export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
   function CreateTaskBottomSheet(_, ref) {
@@ -133,10 +48,16 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
       requestClose,
       startDate,
       dueDate,
+      priority,
+      setPriority,
+      assignmentMode,
+      setAssignmentMode,
+      selectedAssignees,
+      setAssignees,
       assigneeOptions,
       isLoadingAssignees,
       assigneeLoadError,
-      isMultiAssignee,
+      showAssignmentMode,
       canSelectAllAssignees,
       selectAllAssignees,
       selectAllLabel,
@@ -175,9 +96,33 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
     const renderBackdrop = useSheetBackdrop(!isSubmitting, hasChanges ? requestClose : undefined);
 
     // Which select dropdown is open (only one at a time).
-    const [openSelect, setOpenSelect] = useState<"priority" | "assignTo" | "mode" | null>(null);
+    const [openSelect, setOpenSelect] = useState<"priority" | "assignTo" | "mode" | "assignees" | null>(null);
+    const deptTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+    const clearPendingDepartmentPicker = useCallback(() => {
+      if (deptTimerRef.current !== null) {
+        clearTimeout(deptTimerRef.current);
+        deptTimerRef.current = null;
+      }
+    }, []);
+
+    useEffect(() => clearPendingDepartmentPicker, [clearPendingDepartmentPicker]);
+
+    const scheduleOpenDepartmentPicker = useCallback(() => {
+      clearPendingDepartmentPicker();
+      // Give the "Assign to" Modal time to dismiss on UIKit before presenting the department Modal.
+      deptTimerRef.current = setTimeout(
+        () => {
+          deptTimerRef.current = null;
+          openDepartmentPicker();
+        },
+        Platform.OS === "ios" ? 320 : 50,
+      );
+    }, [clearPendingDepartmentPicker, openDepartmentPicker]);
     const assignTargetOption =
       ASSIGN_TARGET_OPTIONS.find((option) => option.value === assignTo) ?? ASSIGN_TARGET_OPTIONS[0];
+    const selectedPriorityOption = PRIORITY_PICKER_OPTIONS.find((option) => option.value === priority);
+    const selectedModeOption = MODE_OPTIONS.find((option) => option.value === assignmentMode);
 
     return (
       <>
@@ -252,35 +197,13 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
                 </FormField>
 
                 <FormField label="Priority" error={errors.priority?.message}>
-                  <Controller
-                    control={control}
-                    name="priority"
-                    render={({ field: { onChange, value } }) => {
-                      const selected = PRIORITY_PICKER_OPTIONS.find((option) => option.value === value);
-                      return (
-                        <>
-                          <SelectField
-                            icon="flag"
-                            iconColor={selected?.iconColor}
-                            value={selected?.label}
-                            placeholder="Choose a priority"
-                            accessibilityLabel={`Priority: ${selected?.label ?? "none selected"}. Change`}
-                            onPress={() => setOpenSelect("priority")}
-                          />
-                          <OptionPickerSheet
-                            visible={openSelect === "priority"}
-                            title="Priority"
-                            options={PRIORITY_PICKER_OPTIONS}
-                            value={value}
-                            onSelect={(priority) => {
-                              onChange(priority);
-                              setOpenSelect(null);
-                            }}
-                            onClose={() => setOpenSelect(null)}
-                          />
-                        </>
-                      );
-                    }}
+                  <CreateTaskSelectField
+                    icon="flag"
+                    iconColor={selectedPriorityOption?.iconColor}
+                    value={selectedPriorityOption?.label}
+                    placeholder="Choose a priority"
+                    accessibilityLabel={`Priority: ${selectedPriorityOption?.label ?? "none selected"}. Change`}
+                    onPress={() => setOpenSelect("priority")}
                   />
                 </FormField>
               </FormSection>
@@ -288,23 +211,12 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
               <FormSection title="Who">
                 {canPickDepartment ? (
                   <FormField label="Assign to">
-                    <SelectField
+                    <CreateTaskSelectField
                       icon={assignTargetOption.icon ?? "people-outline"}
                       value={assignTargetOption.label}
                       placeholder="Choose who gets this task"
                       accessibilityLabel={`Assign to: ${assignTargetOption.label}. Change`}
                       onPress={() => setOpenSelect("assignTo")}
-                    />
-                    <OptionPickerSheet
-                      visible={openSelect === "assignTo"}
-                      title="Assign to"
-                      options={ASSIGN_TARGET_OPTIONS}
-                      value={assignTo}
-                      onSelect={(target) => {
-                        setAssignTo(target);
-                        setOpenSelect(null);
-                      }}
-                      onClose={() => setOpenSelect(null)}
                     />
                   </FormField>
                 ) : null}
@@ -318,7 +230,7 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
                         : undefined
                     }
                   >
-                    <SelectField
+                    <CreateTaskSelectField
                       icon="business-outline"
                       value={departmentName}
                       placeholder="Choose a department"
@@ -330,7 +242,7 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
 
                 {assignTo === "POSITION" ? (
                   <FormField label="Which position?" error={positionError}>
-                    <SelectField
+                    <CreateTaskSelectField
                       icon="briefcase-outline"
                       value={positionName ? `${positionName} · ${positionDepartmentName ?? ""}` : undefined}
                       placeholder="Choose a position"
@@ -354,59 +266,30 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
                       ) : null
                     }
                   >
-                    <Controller
-                      control={control}
-                      name="assignees"
-                      render={({ field: { onChange, value } }) => (
-                        <AssigneePicker
-                          employees={assigneeOptions}
-                          value={value}
-                          onChange={onChange}
-                          isLoading={isLoadingAssignees}
-                          loadError={assigneeLoadError}
-                          title={assigneePickerTitle}
-                        />
-                      )}
+                    <AssigneePicker
+                      employees={assigneeOptions}
+                      value={selectedAssignees}
+                      onChange={setAssignees}
+                      onOpenPicker={() => setOpenSelect("assignees")}
+                      error={errors.assignees?.message}
                     />
                   </FormField>
                 ) : null}
 
-                {isMultiAssignee ? (
+                {showAssignmentMode ? (
                   <FormField label="How should they work on it?" error={errors.assignmentMode?.message}>
-                    <Controller
-                      control={control}
-                      name="assignmentMode"
-                      render={({ field: { onChange, value } }) => {
-                        const selected = MODE_OPTIONS.find((option) => option.value === value);
-                        return (
-                          <>
-                            <SelectField
-                              icon={selected?.icon ?? "person-outline"}
-                              value={selected?.label}
-                              placeholder="Choose how they work on it"
-                              accessibilityLabel={`Work mode: ${selected?.label ?? "none selected"}. Change`}
-                              onPress={() => setOpenSelect("mode")}
-                            />
-                            {selected?.description ? (
-                              <Text className="mt-1.5 px-1 text-label leading-[17px] text-fg-soft">
-                                {selected.description}
-                              </Text>
-                            ) : null}
-                            <OptionPickerSheet
-                              visible={openSelect === "mode"}
-                              title="How should they work on it?"
-                              options={MODE_OPTIONS}
-                              value={value}
-                              onSelect={(mode) => {
-                                onChange(mode);
-                                setOpenSelect(null);
-                              }}
-                              onClose={() => setOpenSelect(null)}
-                            />
-                          </>
-                        );
-                      }}
+                    <CreateTaskSelectField
+                      icon={selectedModeOption?.icon ?? "person-outline"}
+                      value={selectedModeOption?.label}
+                      placeholder="Choose how they work on it"
+                      accessibilityLabel={`Work mode: ${selectedModeOption?.label ?? "none selected"}. Change`}
+                      onPress={() => setOpenSelect("mode")}
                     />
+                    {selectedModeOption?.description ? (
+                      <Text className="mt-1.5 px-1 text-label text-fg-soft">
+                        {selectedModeOption.description}
+                      </Text>
+                    ) : null}
                   </FormField>
                 ) : null}
               </FormSection>
@@ -433,16 +316,17 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
         </BottomSheetModal>
 
         {canPickDepartment ? (
-          <PersonPickerSheet
+          <OptionPickerSheet
             visible={departmentPickerVisible}
-            title="Task department"
-            onClose={closeDepartmentPicker}
-            people={departmentOptions}
+            title="Which department?"
+            options={departmentOptions}
+            value={departmentId}
             isLoading={isLoadingDepartments}
+            loadingText="Loading departments…"
             loadError={departmentLoadError}
-            selectionMode="single"
-            selectedId={departmentId}
+            emptyText="No active departments found."
             onSelect={selectDepartment}
+            onClose={closeDepartmentPicker}
           />
         ) : null}
 
@@ -460,72 +344,64 @@ export const CreateTaskBottomSheet = forwardRef<CreateTaskBottomSheetRef>(
           />
         ) : null}
 
+        <OptionPickerSheet
+          visible={openSelect === "priority"}
+          title="Priority"
+          options={PRIORITY_PICKER_OPTIONS}
+          value={priority}
+          onSelect={(value) => {
+            setPriority(value);
+            setOpenSelect(null);
+          }}
+          onClose={() => setOpenSelect(null)}
+        />
+
+        {canPickDepartment ? (
+          <OptionPickerSheet
+            visible={openSelect === "assignTo"}
+            title="Assign to"
+            options={ASSIGN_TARGET_OPTIONS}
+            value={assignTo}
+            onSelect={(target) => {
+              setAssignTo(target);
+              setOpenSelect(null);
+              if (target === "DEPARTMENT") {
+                scheduleOpenDepartmentPicker();
+              }
+            }}
+            onClose={() => setOpenSelect(null)}
+          />
+        ) : null}
+
+        <OptionPickerSheet
+          visible={openSelect === "mode"}
+          title="How should they work on it?"
+          options={MODE_OPTIONS}
+          value={assignmentMode}
+          onSelect={(mode) => {
+            setAssignmentMode(mode);
+            setOpenSelect(null);
+          }}
+          onClose={() => setOpenSelect(null)}
+        />
+
+        <PersonPickerSheet
+          visible={openSelect === "assignees"}
+          title={assigneePickerTitle}
+          onClose={() => setOpenSelect(null)}
+          people={assigneeOptions}
+          isLoading={isLoadingAssignees}
+          loadError={assigneeLoadError}
+          selectionMode="multiple"
+          selectedIds={selectedAssignees}
+          onConfirm={(ids) => {
+            setAssignees(ids);
+            setOpenSelect(null);
+          }}
+        />
+
         <SchedulePickerOverlay overlayProps={overlayProps} />
       </>
     );
   },
 );
-
-/**
- * A tappable field that opens a picker sheet, showing the current choice. Uses the bottom sheet's
- * own touchable so taps aren't swallowed by the sheet's pan gesture on Android.
- *
- * On Android that touchable comes from react-native-gesture-handler, which NativeWind doesn't style,
- * so the classes live on an inner View (styled on both platforms) and the touchable only handles taps.
- */
-function SelectField({
-  icon,
-  iconColor,
-  value,
-  placeholder,
-  accessibilityLabel,
-  onPress,
-}: {
-  icon: keyof typeof Ionicons.glyphMap;
-  /** Defaults to the muted field colour. */
-  iconColor?: string;
-  value: string | undefined;
-  placeholder: string;
-  accessibilityLabel: string;
-  onPress: () => void;
-}) {
-  return (
-    <BottomSheetTouchableOpacity
-      onPress={onPress}
-      activeOpacity={0.7}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-    >
-      <View className="h-12 flex-row items-center gap-2 rounded-xl border border-line bg-field px-3.5">
-        <Ionicons name={icon} size={18} color={iconColor ?? colors.textMuted} />
-        <Text
-          className={`flex-1 text-body-sm ${value ? "font-semibold text-fg" : "text-fg-soft"}`}
-          numberOfLines={1}
-        >
-          {value ?? placeholder}
-        </Text>
-        <Ionicons name="chevron-down" size={16} color={colors.textMuted} />
-      </View>
-    </BottomSheetTouchableOpacity>
-  );
-}
-
-/** Who a department / position choice reaches, so the admin knows before creating. */
-function AudienceNotice({ summary }: { summary: AudienceSummary }) {
-  const { text, isWarning } = summary;
-  return (
-    <View
-      className={`mt-3 flex-row items-start gap-2 rounded-xl px-3.5 py-3 ${isWarning ? "bg-error-subtle" : "bg-brand-subtle"}`}
-    >
-      <Ionicons
-        name={isWarning ? "alert-circle-outline" : "people-outline"}
-        size={18}
-        color={isWarning ? colors.danger : colors.brand}
-        style={{ marginTop: 1 }}
-      />
-      <Text className={`flex-1 text-label leading-[18px] ${isWarning ? "text-error" : "text-brand-strong"}`}>
-        {text}
-      </Text>
-    </View>
-  );
-}

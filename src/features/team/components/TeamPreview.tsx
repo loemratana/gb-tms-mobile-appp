@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
 import { Avatar } from "@/features/users/components/Avatar";
-import { Badge } from "@/shared/ui/Badge";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 import { useTeamRoster } from "@/features/team/hooks/useTeamRoster";
@@ -13,7 +12,7 @@ type TeamPreviewProps = {
   onMemberPress?: (member: TeamRosterMember) => void;
 };
 
-const CARD_WIDTH = 132;
+const CARD_WIDTH = 112;
 
 function PreviewCard({ member, onPress }: { member: TeamRosterMember; onPress?: (member: TeamRosterMember) => void }) {
   return (
@@ -21,30 +20,30 @@ function PreviewCard({ member, onPress }: { member: TeamRosterMember; onPress?: 
       onPress={() => onPress?.(member)}
       accessibilityRole="button"
       accessibilityLabel={`${member.name}, ${member.role}${member.isManager ? ", manager" : ""}`}
-      className="items-center rounded-2xl bg-field px-3 pb-3 pt-4 active:bg-subtle"
+      className="items-center rounded-2xl bg-field px-2.5 py-3 active:bg-subtle"
       style={{ width: CARD_WIDTH }}
     >
       <Avatar name={member.name} imageUrl={member.avatarUrl} size={48} />
       <Text className="mt-2.5 text-center text-body-sm font-semibold text-fg" numberOfLines={1}>
         {member.name}
       </Text>
-      <Text className="mt-0.5 text-center text-micro text-fg-soft" numberOfLines={1}>
-        {member.role}
+      {/* Managers get a green caption instead of a badge row, so other cards don't carry empty space. */}
+      <Text
+        className={`mt-0.5 text-center text-micro ${member.isManager ? "font-semibold text-success-fg" : "text-fg-soft"}`}
+        numberOfLines={1}
+      >
+        {member.isManager ? "Manager" : member.role}
       </Text>
-      <View className="mt-2 h-6 justify-center">
-        {member.isManager ? <Badge label="Manager" tone="success" /> : null}
-      </View>
     </Pressable>
   );
 }
 
 function PreviewCardSkeleton() {
   return (
-    <View className="items-center rounded-2xl bg-field px-3 pb-3 pt-4" style={{ width: CARD_WIDTH }}>
+    <View className="items-center rounded-2xl bg-field px-2.5 py-3" style={{ width: CARD_WIDTH }}>
       <SkeletonCircle size={48} />
       <SkeletonBlock height={13} className="mt-2.5 w-4/5" />
       <SkeletonBlock height={10} className="mt-1.5 w-1/2" />
-      <View className="mt-2 h-6" />
     </View>
   );
 }

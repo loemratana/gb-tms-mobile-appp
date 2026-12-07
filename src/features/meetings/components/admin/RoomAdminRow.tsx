@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Badge } from "@/shared/ui/Badge";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
 import { ROOM_STATUS_META } from "@/features/meetings/utils/roomStatus";
@@ -22,7 +22,7 @@ export function RoomAdminRow({ room, onPress }: RoomAdminRowProps) {
       onPress={() => onPress(room)}
       accessibilityRole="button"
       accessibilityLabel={`${room.name}, ${status.label}, ${room.capacity} seats`}
-      className="flex-row items-center gap-3 rounded-2xl border border-line bg-surface p-3 active:bg-field"
+      className="flex-row items-center gap-3 rounded-2xl bg-surface p-3 active:bg-field"
     >
       {room.coverImageUrl ? (
         <Image
@@ -32,7 +32,7 @@ export function RoomAdminRow({ room, onPress }: RoomAdminRowProps) {
         />
       ) : (
         <View className="h-16 w-16 items-center justify-center rounded-xl bg-subtle">
-          <Ionicons name="business-outline" size={22} color={colors.textSubtle} />
+          <Icon name="business-outline" size={22} color={colors.textSubtle} />
         </View>
       )}
       <View className="min-w-0 flex-1 gap-1">
@@ -48,7 +48,7 @@ export function RoomAdminRow({ room, onPress }: RoomAdminRowProps) {
         </Text>
         <Badge label={status.label} tone={status.tone} hasDot />
       </View>
-      <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+      <Icon name="chevron-forward" size={18} color={colors.textSubtle} />
     </Pressable>
   );
 }

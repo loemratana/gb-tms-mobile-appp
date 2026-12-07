@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { colors } from "@/shared/ui/theme";
 
 type ManagerAnalyticsHeaderProps = {
@@ -26,7 +26,7 @@ export function ManagerAnalyticsHeader({ onSeeTopPerformers }: ManagerAnalyticsH
           accessibilityLabel="See top performers"
           className="h-9 flex-row items-center gap-1.5 rounded-full bg-warning-subtle px-3.5 active:opacity-70"
         >
-          <Ionicons name="trophy" size={15} color={colors.warning} />
+          <Icon name="trophy" size={15} color={colors.warning} />
           <Text className="text-label font-semibold text-warning-fg">Top performers</Text>
         </Pressable>
       ) : null}

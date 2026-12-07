@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import { PerformanceCard } from "@/features/team/components/PerformanceCard";
@@ -57,9 +57,9 @@ export function PerformanceOverview({ title, userId }: PerformanceOverviewProps)
           accessibilityHint="Choose the dates for these numbers"
           className="flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 active:bg-field"
         >
-          <Ionicons name="calendar-outline" size={14} color={colors.brandStrong} />
+          <Icon name="calendar-outline" size={14} color={colors.brandStrong} />
           <Text className="text-label font-semibold text-brand-strong">{chipLabel}</Text>
-          <Ionicons name="chevron-down" size={14} color={colors.brandStrong} />
+          <Icon name="chevron-down" size={14} color={colors.brandStrong} />
         </Pressable>
       </View>
 

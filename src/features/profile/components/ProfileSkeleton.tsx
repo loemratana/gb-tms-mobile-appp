@@ -1,35 +1,53 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { Badge } from "@/shared/ui/Badge";
+import { Button } from "@/shared/ui/Button";
+import { SkeletonCircle, SkeletonShape, SkeletonText } from "@/shared/ui/Skeleton";
+import { componentRadius } from "@/shared/ui/theme";
 
-/** Loading placeholder shaped like the profile identity block and the details list. */
+const DETAIL_ROW_COUNT = 5;
+
+/** Loading placeholder with ProfileScreen's layout: centred identity, then the Details group. */
 export function ProfileSkeleton() {
   return (
-    <View className="gap-6 pt-5">
-      <View className="gap-4 px-4">
-        <View className="flex-row items-center gap-4">
-          <SkeletonCircle size={72} />
-          <View className="flex-1 gap-2">
-            <SkeletonBlock height={22} className="w-2/3" />
-            <SkeletonBlock width={72} height={22} radius={999} />
-          </View>
+    <View className="gap-6">
+      <View className="items-center bg-surface px-4 pb-6 pt-3">
+        <SkeletonCircle size={88} />
+        <View className="mt-3 w-2/3 items-center">
+          <SkeletonText className="text-display font-bold" />
         </View>
-        <SkeletonBlock height={36} radius={12} className="w-full" />
+        <View className="mt-2">
+          <SkeletonShape radius={999}>
+            <Badge label="Employee" tone="info" />
+          </SkeletonShape>
+        </View>
+        <View className="mt-4">
+          <SkeletonShape radius={999}>
+            <Button label="Edit profile" icon="create-outline" size="sm" isFullWidth={false} />
+          </SkeletonShape>
+        </View>
       </View>
 
-      <View className="gap-1">
-        <View className="mb-1 px-4">
-          <SkeletonBlock height={12} className="w-1/4" />
+      <View>
+        <View className="mb-2 px-5">
+          <SkeletonText className="text-label font-semibold uppercase tracking-wide" width={60} />
         </View>
-        {[0, 1, 2, 3].map((row) => (
-          <View key={row} className="min-h-[56px] flex-row items-center gap-3 px-4 py-2.5">
-            <SkeletonBlock width={36} height={36} radius={8} />
-            <View className="flex-1 gap-1.5">
-              <SkeletonBlock height={14} className="w-1/4" />
-              <SkeletonBlock height={12} className="w-1/2" />
+        <View className="mx-4 overflow-hidden bg-surface" style={{ borderRadius: componentRadius.list }}>
+          {Array.from({ length: DETAIL_ROW_COUNT }).map((_, row) => (
+            <View key={row}>
+              {row > 0 ? <View className="ml-[64px] h-px bg-line-soft" /> : null}
+              <View className="min-h-[56px] flex-row items-center gap-3 px-4 py-2.5">
+                <View className="h-9 w-9 rounded-lg bg-subtle" />
+                <View className="min-w-0 flex-1">
+                  <SkeletonText className="text-body font-medium" width="30%" />
+                  <View className="mt-0.5">
+                    <SkeletonText className="text-caption" width="55%" />
+                  </View>
+                </View>
+              </View>
             </View>
-          </View>
-        ))}
+          ))}
+        </View>
       </View>
     </View>
   );

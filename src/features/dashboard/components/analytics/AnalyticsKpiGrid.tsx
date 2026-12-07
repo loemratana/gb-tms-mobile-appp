@@ -1,12 +1,12 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import type { ManagerAssignedKpiResponse } from "@/features/tasks/types/task.types";
 import { toneColors, type Tone } from "@/shared/ui/theme";
 
 type KpiTileProps = {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   tone: Tone;
   value: string;
   label: string;
@@ -25,7 +25,7 @@ function KpiTile({ icon, tone, value, label, hint, progress }: KpiTileProps) {
       accessibilityLabel={`${label}: ${value}. ${hint}`}
     >
       <View className="flex-row items-center gap-1.5">
-        <Ionicons name={icon} size={14} color={colors.color} />
+        <Icon name={icon} size={14} color={colors.color} />
         <Text className="text-label font-semibold" style={{ color: colors.fg }}>
           {label}
         </Text>

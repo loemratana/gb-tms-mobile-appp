@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   BottomSheetModal,
   BottomSheetSectionList,
@@ -28,6 +27,7 @@ import {
   ExpandableSheetHandle,
   useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
+import { Icon } from "@/shared/ui/Icon";
 import { getMeetingDetailPathForRole, getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
 import { FilterTabs } from "./FilterTabs";
 import {
@@ -46,6 +46,7 @@ import type {
   NotificationFilter,
 } from "@/features/notifications/types/notification.types";
 import { useAuthStore } from "@/features/auth/stores/authStore";
+import { useCelebrationStore } from "@/features/celebrations/stores/celebrationStore";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
 import { colors, palette } from "@/shared/ui/theme";
 
@@ -94,15 +95,16 @@ function HybridSheetHeader({
           <Animated.View style={backStyle}>
             <Pressable
               onPress={onBack}
+              hitSlop={6}
               className="h-9 w-9 items-center justify-center rounded-full bg-subtle"
               accessibilityRole="button"
               accessibilityLabel="Go back"
             >
-              <Ionicons name="chevron-back" size={20} color={colors.text} />
+              <Icon name="chevron-back" size={20} color={colors.text} />
             </Pressable>
           </Animated.View>
 
-          <Text className="font-sans text-[20px] font-bold tracking-tight text-fg">Notifications</Text>
+          <Text className="text-heading font-bold tracking-tight text-fg">Notifications</Text>
           {unreadCount > 0 ? (
             <View className="ml-2 min-w-[22px] items-center rounded-full bg-brand px-1.5 py-0.5">
               <Text className="text-micro font-bold text-white">{unreadCount}</Text>
@@ -118,7 +120,7 @@ function HybridSheetHeader({
             accessibilityLabel="Mark all notifications as read"
             className="flex-row items-center gap-1 rounded-lg px-2 py-1.5 active:bg-subtle"
           >
-            <Ionicons name="checkmark-done" size={16} color={palette.green[600]} />
+            <Icon name="checkmark-done" size={16} color={palette.green[600]} />
             <Text className="text-caption font-semibold text-brand-strong">Mark all read</Text>
           </Pressable>
         ) : null}
@@ -139,7 +141,7 @@ function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   return (
     <View className="items-center px-10 py-20">
       <View className="h-14 w-14 items-center justify-center rounded-full bg-subtle">
-        <Ionicons name="notifications-off-outline" size={26} color={palette.gray[400]} />
+        <Icon name="notifications-off-outline" size={26} color={palette.gray[400]} />
       </View>
       <Text className="mt-4 text-headline font-semibold text-fg">
         {isFiltered ? "Nothing here" : "No notifications yet"}
@@ -222,6 +224,11 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
         sheetRef.current?.dismiss();
 
         if (!userRole) return;
+        if (notification.type === "CELEBRATION") {
+          // Your wishes show on your celebration card.
+          useCelebrationStore.getState().open();
+          return;
+        }
         if (notification.meetingId) {
           router.push(getMeetingDetailPathForRole(userRole, notification.meetingId));
           return;

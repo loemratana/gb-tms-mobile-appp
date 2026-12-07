@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import type { BookingTargets } from "@/features/meetings/types/meeting.types";
 import type { MemberDirectory } from "@/features/meetings/utils/memberDirectory";
@@ -65,7 +65,7 @@ function MemberRow({
           accessibilityLabel={`Remove ${title}`}
           className="mr-1 h-8 w-8 items-center justify-center rounded-full active:bg-subtle"
         >
-          <Ionicons name="close" size={18} color={colors.textMuted} />
+          <Icon name="close" size={18} color={colors.textMuted} />
         </Pressable>
       ) : null}
     </View>
@@ -75,7 +75,7 @@ function MemberRow({
 function GroupIcon({ icon }: { icon: "business-outline" | "briefcase-outline" }) {
   return (
     <View className="h-9 w-9 items-center justify-center rounded-full bg-brand-subtle">
-      <Ionicons name={icon} size={16} color={colors.brandStrong} />
+      <Icon name={icon} size={16} color={colors.brandStrong} />
     </View>
   );
 }
@@ -154,7 +154,7 @@ export function MemberList({ organizer, organizerSubtitle, targets, directory, o
           <Text className="text-body-sm font-semibold text-brand-strong">
             {isExpanded ? "Show less" : `Show all ${rows.length} · ${hiddenCount} more`}
           </Text>
-          <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={16} color={colors.brandStrong} />
+          <Icon name={isExpanded ? "chevron-up" : "chevron-down"} size={16} color={colors.brandStrong} />
         </Pressable>
       ) : null}
     </View>

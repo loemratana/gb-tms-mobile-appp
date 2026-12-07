@@ -22,6 +22,8 @@ import {
 import { meetingKeys } from "@/features/meetings/hooks/useMeetings";
 import { taskKeys } from "@/features/tasks/hooks/useTasks";
 import { awardKeys } from "@/features/team/hooks/usePerformanceAwards";
+import { celebrationKeys } from "@/features/celebrations/hooks/useCelebrations";
+import { useCelebrationStore } from "@/features/celebrations/stores/celebrationStore";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
 import { useReminderAlarmStore } from "@/features/tasks/stores/reminderAlarmStore";
@@ -192,7 +194,7 @@ const NAVIGATION_DEDUPE_MS = 3000;
 let lastNavigation: { target: string; at: number } | null = null;
 
 /** Push types that open something without a referenceId (FCM sends a missing id as ""). */
-const LIST_TARGETS = new Set(["OVERDUE_TASKS", "PERFORMANCE_AWARD"]);
+const LIST_TARGETS = new Set(["OVERDUE_TASKS", "PERFORMANCE_AWARD", "CELEBRATION"]);
 
 function navigateToNotificationTarget(data: NotificationData): void {
   const referenceType = typeof data?.referenceType === "string" ? data.referenceType : "";
@@ -221,6 +223,10 @@ function navigateToNotificationTarget(data: NotificationData): void {
   } else if (referenceType === "PERFORMANCE_AWARD") {
     // The award shows as the top-performers popup, which appears once its pending list refreshes.
     void queryClient.invalidateQueries({ queryKey: awardKeys.pending() });
+  } else if (referenceType === "CELEBRATION") {
+    // A wish to you: open the celebration popup on your own card, with the latest wishes.
+    void queryClient.invalidateQueries({ queryKey: celebrationKeys.today });
+    useCelebrationStore.getState().open();
   }
 }
 
@@ -245,6 +251,7 @@ function refreshAfterPush(): void {
   void queryClient.invalidateQueries({ queryKey: taskKeys.all });
   void queryClient.invalidateQueries({ queryKey: meetingKeys.all });
   void queryClient.invalidateQueries({ queryKey: awardKeys.pending() });
+  void queryClient.invalidateQueries({ queryKey: celebrationKeys.today });
   void useNotificationStore.getState().fetchAll();
 }
 

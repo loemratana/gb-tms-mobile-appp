@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 
 import { useDepartment, useDepartmentMembers } from "@/features/departments/hooks/useDepartments";
 import type { TeamRosterInfo, TeamRosterMember } from "@/features/team/types/team.types";
-import { filterRoster, sortRoster, toRosterMember } from "@/features/team/utils/teamRoster";
+import { filterRoster, sortRoster, toRosterMember, withDepartmentManager } from "@/features/team/utils/teamRoster";
 import { useCurrentUser, useDirectReports } from "@/features/users/hooks/useUsers";
 
 /**
@@ -53,31 +53,21 @@ export function useTeamRoster(scope: TeamScope = "department"): TeamRoster {
   const members = useMemo(() => {
     const roster = isReportsScope
       ? (reportsQuery.data ?? []).filter((member) => member.active).map((member) => toRosterMember(member, undefined))
-      : (membersQuery.data ?? []).map((member) => toRosterMember(member, managerId));
+      : withDepartmentManager(
+          (membersQuery.data ?? []).map((member) => toRosterMember(member, managerId)),
+          department?.manager,
+        );
     return sortRoster(roster);
-  }, [isReportsScope, reportsQuery.data, membersQuery.data, managerId]);
+  }, [isReportsScope, reportsQuery.data, membersQuery.data, managerId, department?.manager]);
 
   const visibleMembers = useMemo(() => filterRoster(members, query), [members, query]);
 
-  const team: TeamRosterInfo = isReportsScope
-    ? {
-        kind: "directReports",
-        title: "Reporting to you",
-        description: department?.name ? `In ${department.name}` : null,
-        memberCount: members.length,
-        leadName: me?.fullName ?? "You",
-        leadAvatarUrl: me?.avatarUrl ?? null,
-        isLeadYou: true,
-      }
-    : {
-        kind: "department",
-        title: department?.name ?? "Your team",
-        description: department?.description ?? null,
-        memberCount: members.length,
-        leadName: department?.manager?.name ?? "Not assigned",
-        leadAvatarUrl: members.find((member) => member.isManager)?.avatarUrl ?? null,
-        isLeadYou: Boolean(managerId && managerId === me?.id),
-      };
+  const team: TeamRosterInfo = {
+    kind: isReportsScope ? "directReports" : "department",
+    // The department name heads the screen in both scopes; direct reports sit in the same department.
+    title: department?.name ?? me?.department?.name ?? "Team",
+    memberCount: members.length,
+  };
 
   let status: TeamRosterStatus = "ready";
   if (meQuery.isLoading) status = "loading";

@@ -45,6 +45,11 @@ export function getTeamMemberPathForRole(role: UserRole, memberId: string): Href
     : `/(employee)/team/${memberId}`;
 }
 
+/** My progress: the signed-in person's on-time streak and weekly recap. */
+export function getMyProgressPathForRole(role: UserRole): Href {
+  return canAccessManagerArea(role) ? "/(manager)/my-progress" : "/(employee)/my-progress";
+}
+
 export function getSettingsPathForRole(role: UserRole): Href {
   return canAccessManagerArea(role) ? "/(manager)/settings" : "/(employee)/settings";
 }

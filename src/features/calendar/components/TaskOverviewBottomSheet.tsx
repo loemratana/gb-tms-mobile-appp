@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   BottomSheetModal,
   BottomSheetScrollView,
@@ -7,6 +6,7 @@ import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "reac
 import { Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Badge } from "@/shared/ui/Badge";
 import {
@@ -17,13 +17,11 @@ import {
 } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { parseDateKey } from "@/features/calendar/utils/calendarDates";
-import {
-  TASK_STATUS_LABELS,
-  getTaskTone,
-  isTaskOverdue,
-} from "@/features/calendar/utils/calendarTasks";
+import { getTaskTone, isTaskOverdue } from "@/features/calendar/utils/calendarTasks";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { colors, priorityTone } from "@/shared/ui/theme";
+import { getPriorityLabel } from "@/features/tasks/utils/task.utils";
+import { REAL_STATUS_LABELS, mapTaskPriority } from "@/features/tasks/utils/taskResponseAdapter";
+import { colors, iconSize, priorityTone } from "@/shared/ui/theme";
 
 export type TaskOverviewBottomSheetRef = {
   present: (task: TaskResponse) => void;
@@ -33,10 +31,6 @@ export type TaskOverviewBottomSheetRef = {
 type TaskOverviewBottomSheetProps = {
   onViewFullDetails: (task: TaskResponse) => void;
 };
-
-function priorityLabel(priority: TaskResponse["priority"]): string {
-  return priority.charAt(0) + priority.slice(1).toLowerCase();
-}
 
 function formatDueDate(dueDate: string | null): string {
   if (!dueDate) return "No due date";
@@ -90,21 +84,21 @@ export const TaskOverviewBottomSheet = forwardRef<
           <SheetHeader title={task.title} onClose={() => sheetRef.current?.dismiss()} />
 
           <View className="-mt-2 mb-4 flex-row flex-wrap items-center gap-1.5">
-            <Badge label={isOverdue ? "Overdue" : TASK_STATUS_LABELS[task.status]} tone={getTaskTone(task)} hasDot />
-            <Badge label={`${priorityLabel(task.priority)} priority`} tone={priorityTone[task.priority]} icon="flag" />
+            <Badge label={isOverdue ? "Overdue" : REAL_STATUS_LABELS[task.status]} tone={getTaskTone(task)} hasDot />
+            <Badge label={`${getPriorityLabel(mapTaskPriority(task.priority))} priority`} tone={priorityTone[task.priority]} icon="flag" />
           </View>
 
           {task.description ? (
             <Text className="mb-4 text-body-sm text-fg-sub">{task.description}</Text>
           ) : null}
 
-          <View className="rounded-xl border border-line px-4">
+          <View className="rounded-xl bg-surface px-4">
             <View className="flex-row items-center gap-3 py-3">
               {task.assignee ? (
                 <Avatar name={task.assignee.name} imageUrl={task.assignee.avatarUrl} size={36} />
               ) : (
                 <View className="h-9 w-9 items-center justify-center rounded-full bg-subtle">
-                  <Ionicons name="person-outline" size={16} color={colors.textSubtle} />
+                  <Icon name="person-outline" size={iconSize.inline} color={colors.textSubtle} />
                 </View>
               )}
               <View className="min-w-0 flex-1">
@@ -117,7 +111,7 @@ export const TaskOverviewBottomSheet = forwardRef<
 
             <View className="flex-row items-center gap-3 border-t border-line-soft py-3">
               <View className="h-9 w-9 items-center justify-center rounded-full bg-subtle">
-                <Ionicons name="calendar-outline" size={16} color={isOverdue ? colors.danger : colors.textMuted} />
+                <Icon name="calendar-outline" size={iconSize.inline} color={isOverdue ? colors.danger : colors.textMuted} />
               </View>
               <View className="min-w-0 flex-1">
                 <Text className="text-label text-fg-faint">Due date</Text>

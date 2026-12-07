@@ -1,12 +1,12 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
-import { Card } from "@/shared/ui/Card";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { StateView } from "@/shared/ui/StateView";
 import { groupMyWork, type MyWorkFilter } from "@/features/dashboard/utils/myWork";
-import { TaskRow } from "@/features/tasks/components/shared/TaskRow";
+import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/TaskRow";
+import { componentRadius } from "@/shared/ui/theme";
 import type { Task } from "@/features/tasks/types/taskView.types";
 
 const MAX_ROWS = 5;
@@ -51,11 +51,16 @@ export function MyWorkSection({ tasks, onTaskPress, onSeeAll }: MyWorkSectionPro
             isCompact
           />
         ) : (
-          <Card isFlush className="overflow-hidden">
-            {visible.map((task, index) => (
-              <TaskRow key={task.id} task={task} onPress={onTaskPress} hasDivider={index > 0} />
-            ))}
-          </Card>
+          <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
+            <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
+              {visible.map((task, index) => (
+                <View key={task.id}>
+                  {index > 0 ? <TaskRowSeparator /> : null}
+                  <TaskRow task={task} onPress={onTaskPress} />
+                </View>
+              ))}
+            </View>
+          </View>
         )}
       </View>
     </View>

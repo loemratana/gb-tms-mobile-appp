@@ -5,8 +5,9 @@ import "@/shared/ui/nativewind-interop";
 import * as Sentry from "@sentry/react-native";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
-import { useEffect, type ReactNode } from "react";
-import { ActivityIndicator, View } from "react-native";
+import * as SplashScreen from "expo-splash-screen";
+import { Fragment, useCallback, useEffect, useState, type ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 
 import { APP_FONTS } from "@/config/fonts";
 import { useRouteGuards } from "@/features/auth/hooks/useRouteGuards";
@@ -17,7 +18,12 @@ import {
 } from "@/features/notifications/services/pushNotifications";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { AppProviders } from "@/shared/providers/AppProviders";
-import { colors } from "@/shared/ui/theme";
+import { DoneMarkSplash } from "@/shared/ui/DoneMarkSplash";
+import { colors, useColorSchemeName } from "@/shared/ui/theme";
+
+// The native launch frame (a blank brand tile) stays up until the in-app splash draws the same
+// picture, so the handoff between them is invisible. See DoneMarkSplash.
+void SplashScreen.preventAutoHideAsync();
 
 function AuthBootstrap({ children }: { children: ReactNode }) {
   const isHydrated = useAuthStore((s) => s.isHydrated);
@@ -41,23 +47,31 @@ function AuthBootstrap({ children }: { children: ReactNode }) {
     }
   }, [isHydrated]);
 
-  if (!isHydrated || !isFontReady) {
-    return (
-      <View
-        style={{
-          flex: 1,
-          alignItems: "center",
-          justifyContent: "center",
-          backgroundColor: colors.mutedBg,
-        }}
-      >
-        <ActivityIndicator size="large" color={colors.brand} />
-      </View>
-    );
-  }
+  const isAppReady = isHydrated && isFontReady;
+  const [isSplashDone, setIsSplashDone] = useState(false);
+  const hideNativeSplash = useCallback(() => {
+    void SplashScreen.hideAsync();
+  }, []);
+  const finishSplash = useCallback(() => setIsSplashDone(true), []);
 
-  return children;
+  return (
+    // Own full-size container: the splash covers it absolutely, and it gives the app a definite size.
+    <View style={styles.bootstrap}>
+      {/* The app mounts underneath while the splash plays, so it's ready the moment it fades. */}
+      {isAppReady ? children : null}
+      {isSplashDone ? null : (
+        <DoneMarkSplash
+          isAppReady={isAppReady}
+          isWordmarkReady={isFontReady}
+          onFirstFrame={hideNativeSplash}
+          onFinish={finishSplash}
+        />
+      )}
+    </View>
+  );
 }
+
+const styles = StyleSheet.create({ bootstrap: { flex: 1 } });
 
 /**
  * Route groups are gated here, so deep links and notification taps can't open
@@ -84,11 +98,17 @@ function GuardedStack() {
 }
 
 function RootLayout() {
+  // Light/dark switch: remount the screens so every colour is read again. Navigation state lives in
+  // the router's container, so the user stays where they were; only unsaved local input resets.
+  const colorScheme = useColorSchemeName();
+
   return (
     <AppProviders>
       <AuthBootstrap>
-        <GuardedStack />
-        <ReminderAlarmPopup />
+        <Fragment key={colorScheme}>
+          <GuardedStack />
+          <ReminderAlarmPopup />
+        </Fragment>
       </AuthBootstrap>
     </AppProviders>
   );

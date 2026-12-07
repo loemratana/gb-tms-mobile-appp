@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Badge } from "@/shared/ui/Badge";
 import { IconButton } from "@/shared/ui/IconButton";
@@ -12,19 +13,21 @@ import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
 import { canViewUserPerformance } from "@/features/auth/utils/permissions";
-import { TaskCard } from "@/features/tasks/components/list/TaskCard";
-import { TaskCardSkeleton } from "@/features/tasks/components/list/TaskCardSkeleton";
+import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/TaskRow";
+import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
+import { componentRadius } from "@/shared/ui/theme";
 import { MemberRatingCard } from "@/features/team/components/MemberRatingCard";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
 import { useTeamMemberDetail } from "@/features/team/hooks/useTeamMemberDetail";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
+import { formatBirthday } from "@/features/celebrations/utils/celebration.utils";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Loading placeholder shaped like the profile section + task list. */
 function MemberDetailSkeleton() {
   return (
-    <View className="gap-6 pt-4">
-      <View className="bg-surface px-4 py-5">
+    <View className="gap-6">
+      <View className="bg-surface px-4 pb-5 pt-3">
         <View className="flex-row items-center gap-4">
           <SkeletonCircle size={72} />
           <View className="flex-1 gap-2">
@@ -36,8 +39,11 @@ function MemberDetailSkeleton() {
       </View>
       <View className="gap-3 px-4">
         <SkeletonBlock height={16} className="w-1/3" />
-        <TaskCardSkeleton />
-        <TaskCardSkeleton />
+        <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
+          <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
+            <TaskListSkeleton count={2} />
+          </View>
+        </View>
       </View>
     </View>
   );
@@ -49,6 +55,7 @@ export default function TeamMemberDetailScreen() {
   const { data: currentUser } = useCurrentUser();
   const viewerRole = useAuthStore((state) => state.user?.role);
   const detail = useTeamMemberDetail(id);
+  const pullToRefresh = usePullToRefresh(detail.refresh);
   const { member } = detail;
   const [isRatingVisible, setIsRatingVisible] = useState(false);
 
@@ -90,6 +97,7 @@ export default function TeamMemberDetailScreen() {
   }
 
   const departmentId = member.department?.id;
+  const birthday = formatBirthday(member.birthday, member.age);
 
   return (
     <View className="flex-1 bg-screen">
@@ -111,10 +119,11 @@ export default function TeamMemberDetailScreen() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 16, paddingBottom: 32 }}
+        contentContainerStyle={{ paddingBottom: 32 }}
+        refreshControl={<RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />}
       >
         {/* Profile */}
-        <View className="bg-surface px-4 pb-5 pt-5">
+        <View className="bg-surface px-4 pb-5 pt-3">
           {/* Header: avatar + identity */}
           <View className="flex-row items-center gap-4">
             <Avatar name={member.fullName} imageUrl={member.avatarUrl} size={72} />
@@ -128,6 +137,7 @@ export default function TeamMemberDetailScreen() {
               <View className="mt-2 flex-row flex-wrap gap-1.5">
                 {detail.isMemberManager ? <Badge label="Manager" tone="success" /> : null}
                 <Badge label={member.department?.name ?? "No department"} icon="business" />
+                {birthday ? <Badge label={`🎂 ${birthday}`} tone="warning" /> : null}
               </View>
             </View>
           </View>
@@ -145,10 +155,10 @@ export default function TeamMemberDetailScreen() {
         <View className="mt-6 px-4">
           <SectionHeader title="Assigned tasks" meta={String(detail.tasks.length)} />
           {detail.isLoadingTasks ? (
-            <View className="gap-3">
-              {Array.from({ length: 3 }).map((_, index) => (
-                <TaskCardSkeleton key={index} />
-              ))}
+            <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
+              <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
+                <TaskListSkeleton count={3} />
+              </View>
             </View>
           ) : detail.tasks.length === 0 ? (
             <StateView
@@ -158,15 +168,16 @@ export default function TeamMemberDetailScreen() {
               isCompact
             />
           ) : (
-            <View className="gap-3">
-              {detail.tasks.map((task) => (
-                <TaskCard
-                  key={task.id}
-                  task={task}
-                  currentUserId={currentUser?.id}
-                  onPress={(pressedTask) => openTask(pressedTask.id)}
-                />
-              ))}
+            // Same rows as the Tasks screen, grouped in one rounded white section.
+            <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
+              <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
+                {detail.tasks.map((task, index) => (
+                  <View key={task.id}>
+                    {index > 0 ? <TaskRowSeparator /> : null}
+                    <TaskRow task={task} currentUserId={currentUser?.id} onPress={(pressedTask) => openTask(pressedTask.id)} />
+                  </View>
+                ))}
+              </View>
             </View>
           )}
         </View>
@@ -175,7 +186,9 @@ export default function TeamMemberDetailScreen() {
       {/* Star rating (header button): their place in their department's monthly / quarterly ranking. */}
       {departmentId ? (
         <ModalSheet visible={isRatingVisible} title="Star rating" onClose={() => setIsRatingVisible(false)}>
-          <MemberRatingCard userId={member.id} departmentId={departmentId} />
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <MemberRatingCard userId={member.id} departmentId={departmentId} />
+          </ScrollView>
         </ModalSheet>
       ) : null}
     </View>

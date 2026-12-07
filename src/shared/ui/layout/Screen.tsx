@@ -1,8 +1,9 @@
 import type { PropsWithChildren, ReactNode } from "react";
-import { ScrollView, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 
 import { Container } from "./Container";
-import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
+import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 
 type ScreenProps = PropsWithChildren<{
   /** Optional fixed header above scroll content (per-tab flexible). */
@@ -11,8 +12,10 @@ type ScreenProps = PropsWithChildren<{
   scrollable?: boolean;
   /** Horizontal padding on body. Default true. */
   padded?: boolean;
-  /** Reserve space for the floating manager tab bar. */
+  /** A tab screen: pads the bottom with `useTabBarInset` instead of the default 24. */
   floatingTabBar?: boolean;
+  /** Enables pull-to-refresh on the scroll body; the spinner shows until the returned promise settles. */
+  onRefresh?: () => Promise<unknown> | unknown;
 }>;
 
 /**
@@ -32,8 +35,10 @@ export function Screen({
   scrollable = true,
   padded = true,
   floatingTabBar = false,
+  onRefresh,
 }: ScreenProps) {
   const tabBarInset = useTabBarInset();
+  const pullToRefresh = usePullToRefresh(onRefresh);
   const bottomPadding = floatingTabBar ? tabBarInset : 24;
 
   return (
@@ -47,6 +52,11 @@ export function Screen({
           keyboardShouldPersistTaps="handled"
           contentInsetAdjustmentBehavior="automatic"
           contentContainerStyle={{ flexGrow: 1, paddingBottom: bottomPadding }}
+          refreshControl={
+            onRefresh ? (
+              <RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />
+            ) : undefined
+          }
         >
           <Container padded={padded} className="pt-2">
             {children}

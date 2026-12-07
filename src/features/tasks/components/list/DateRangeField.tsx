@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { colors } from "@/shared/ui/theme";
 
 type DateRangeFieldProps = {
@@ -45,7 +45,7 @@ export function DateRangeField({
         </Text>
       </Pressable>
 
-      <Ionicons name="arrow-forward" size={14} color={colors.textSubtle} />
+      <Icon name="arrow-forward" size={14} color={colors.textSubtle} />
 
       <Pressable
         onPress={onPressTo}

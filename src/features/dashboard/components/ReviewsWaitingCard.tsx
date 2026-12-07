@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { colors, palette } from "@/shared/ui/theme";
 
 type ReviewsWaitingCardProps = {
@@ -20,10 +20,10 @@ export function ReviewsWaitingCard({ count, onPress }: ReviewsWaitingCardProps) 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${count} ${noun} waiting for your review. Open the review queue`}
-      className="flex-row items-center gap-3 rounded-2xl border border-warning-border bg-warning-subtle p-4 active:opacity-80"
+      className="flex-row items-center gap-3 rounded-2xl bg-warning-subtle p-4 active:opacity-80"
     >
       <View className="h-11 w-11 items-center justify-center rounded-xl bg-surface">
-        <Ionicons name="shield-checkmark" size={22} color={colors.warning} />
+        <Icon name="shield-checkmark" size={22} color={colors.warning} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className="text-body font-bold text-warning-fg">
@@ -33,7 +33,7 @@ export function ReviewsWaitingCard({ count, onPress }: ReviewsWaitingCardProps) 
       </View>
       <View className="flex-row items-center gap-1 rounded-full bg-warning px-3 py-1.5">
         <Text className="text-label font-semibold text-white">Review</Text>
-        <Ionicons name="arrow-forward" size={14} color={palette.white} />
+        <Icon name="arrow-forward" size={14} color={palette.white} />
       </View>
     </Pressable>
   );

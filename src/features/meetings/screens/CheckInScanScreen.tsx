@@ -1,9 +1,10 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { CameraView } from "expo-camera";
+import type { CameraView as ExpoCameraView } from "expo-camera";
+import { requireOptionalNativeModule } from "expo-modules-core";
 import { useRouter } from "expo-router";
 import { ActivityIndicator, Linking, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon } from "@/shared/ui/Icon";
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { Button } from "@/shared/ui/Button";
 import { StateView } from "@/shared/ui/StateView";
@@ -11,6 +12,12 @@ import { useCheckInScanner } from "@/features/meetings/hooks/useCheckInScanner";
 import { colors, palette } from "@/shared/ui/theme";
 
 const FRAME_SIZE = 240;
+
+const CameraViewComponent: typeof ExpoCameraView | null = requireOptionalNativeModule("ExpoCamera")
+  // Deferred require: keep `expo-camera` out of top-level route evaluation when `ExpoCamera` is absent.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ? (require("expo-camera") as typeof import("expo-camera")).CameraView
+  : null;
 
 /** Scan the meeting's QR code (on the organizer's phone or the room's screen) to check in. */
 export default function CheckInScanScreen() {
@@ -40,7 +47,7 @@ export default function CheckInScanScreen() {
           <View
             className={`h-16 w-16 items-center justify-center rounded-full ${isLate ? "bg-warning-subtle" : "bg-success-subtle"}`}
           >
-            <Ionicons name="checkmark-circle" size={40} color={isLate ? colors.warning : colors.success} />
+            <Icon name="checkmark-circle" size={40} color={isLate ? colors.warning : colors.success} />
           </View>
           <Text className="text-title font-semibold text-fg" accessibilityRole="header">
             {state.result.alreadyCheckedIn ? "Already checked in" : isLate ? "Checked in (late)" : "You're checked in"}
@@ -57,7 +64,7 @@ export default function CheckInScanScreen() {
     if (state.kind === "error") {
       return (
         <View className="items-center gap-2">
-          <Ionicons name="alert-circle" size={40} color={colors.danger} />
+          <Icon name="alert-circle" size={40} color={colors.danger} />
           <Text className="text-center text-body font-semibold text-fg">Couldn&apos;t check in</Text>
           <Text className="text-center text-body-sm text-fg-soft">{state.message}</Text>
           <View className="mt-3 w-full">
@@ -84,7 +91,16 @@ export default function CheckInScanScreen() {
   return (
     <View className="flex-1 bg-subtle">
       <StackHeader title="Check in" onBack={() => router.back()} />
-      {scanner.isPermissionLoading ? (
+      {!scanner.isCameraAvailable || !CameraViewComponent ? (
+        <View className="flex-1 justify-center p-6">
+          <StateView
+            variant="empty"
+            icon="camera-outline"
+            title="Camera unavailable in this build"
+            message="Rebuild the development app to scan meeting check-in QR codes."
+          />
+        </View>
+      ) : scanner.isPermissionLoading ? (
         <View className="flex-1 items-center justify-center">
           <ActivityIndicator color={colors.brand} />
         </View>
@@ -93,7 +109,7 @@ export default function CheckInScanScreen() {
       ) : (
         <View className="flex-1">
           <View className="flex-1 overflow-hidden bg-black">
-            <CameraView
+            <CameraViewComponent
               style={StyleSheet.absoluteFill}
               facing="back"
               barcodeScannerSettings={{ barcodeTypes: ["qr"] }}

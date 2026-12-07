@@ -1,8 +1,8 @@
 import { RefreshControl, ScrollView, View } from "react-native";
 
-import { FloatingActionButton } from "@/shared/ui/navigation/FloatingActionButton";
-import { FAB_SIZE } from "@/shared/ui/navigation/constants";
-import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { FAB_GAP, FAB_SIZE } from "@/shared/ui/navigation/constants";
+import { TabScreenFab } from "@/shared/ui/navigation/TabScreenFab";
+import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 import { Button } from "@/shared/ui/Button";
 import { StateView } from "@/shared/ui/StateView";
 import { RoomList } from "@/features/meetings/components/rooms/RoomList";
@@ -14,7 +14,6 @@ import { useMeetingsScreen } from "@/features/meetings/hooks/useMeetingsScreen";
 import { formatDayHeading } from "@/features/meetings/utils/meetingTime";
 import { SchedulePickerOverlay } from "@/features/tasks/hooks/useTaskSchedulePicker";
 
-const FAB_GAP = 12;
 
 /** Meetings tab: the selected day's meetings on a timeline, or the room list. */
 export default function MeetingsScreen() {
@@ -58,7 +57,9 @@ export default function MeetingsScreen() {
               variant="empty"
               icon="calendar-clear-outline"
               title="No meetings this day"
-              message={canBook ? "Tap + to book a room." : "Meetings you're invited to will show up here."}
+              message={canBook ? "Book a room to plan one." : "Meetings you're invited to will show up here."}
+              actionLabel={canBook ? "Book a room" : undefined}
+              onPressAction={canBook ? createMeeting : undefined}
               isCompact
             />
           </View>
@@ -133,18 +134,7 @@ export default function MeetingsScreen() {
       </ScrollView>
 
       {canBook ? (
-        <View
-          pointerEvents="box-none"
-          className="absolute left-0 right-0 items-end px-5"
-          style={{ bottom: tabBarInset + FAB_GAP, zIndex: 50 }}
-        >
-          <FloatingActionButton
-            size={FAB_SIZE}
-            onPress={createMeeting}
-            onLongPress={createMeeting}
-            accessibilityLabel="New meeting"
-          />
-        </View>
+        <TabScreenFab onPress={createMeeting} onLongPress={createMeeting} accessibilityLabel="New meeting" />
       ) : null}
 
       <SchedulePickerOverlay overlayProps={datePickerOverlay} />

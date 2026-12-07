@@ -7,6 +7,7 @@ import {
   getTaskCounts,
   getTaskReminderSettings,
   listTaskComments,
+  searchAllTasks,
   searchTasks,
 } from "@/features/tasks/services/tasks.service";
 import type { PageResponse, TaskResponse, TaskSearchParams } from "@/features/tasks/types/task.types";
@@ -15,6 +16,8 @@ export const taskKeys = {
   all: ["tasks"] as const,
   lists: () => [...taskKeys.all, "list"] as const,
   list: (params: TaskSearchParams) => [...taskKeys.lists(), params] as const,
+  /** Under `lists()` so task mutations refresh it too; holds one merged page. */
+  allPages: (params: TaskSearchParams) => [...taskKeys.lists(), "all-pages", params] as const,
   details: () => [...taskKeys.all, "detail"] as const,
   detail: (id: string) => [...taskKeys.details(), id] as const,
   comments: (id: string) => [...taskKeys.detail(id), "comments"] as const,
@@ -48,6 +51,16 @@ export function useTasks(params: TaskSearchParams = {}, enabled = true) {
   return useQuery({
     queryKey: taskKeys.list(params),
     queryFn: () => searchTasks(params),
+    placeholderData: keepPreviousData,
+    enabled,
+  });
+}
+
+/** Every matching task across all pages — for client-side grouping that can't miss rows (calendar). */
+export function useAllTasks(params: Omit<TaskSearchParams, "page"> = {}, enabled = true) {
+  return useQuery({
+    queryKey: taskKeys.allPages(params),
+    queryFn: () => searchAllTasks(params),
     placeholderData: keepPreviousData,
     enabled,
   });

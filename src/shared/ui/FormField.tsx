@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import type { ReactNode } from "react";
 import { Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { colors } from "@/shared/ui/theme";
 
 type FormFieldProps = {
@@ -30,11 +30,11 @@ export function FormField({ label, isOptional = false, action, hint, error, chil
       {children}
       {error ? (
         <View className="mt-1.5 flex-row items-center gap-1.5 px-1">
-          <Ionicons name="alert-circle" size={14} color={colors.danger} />
+          <Icon name="alert-circle" size={14} color={colors.danger} />
           <Text className="flex-1 text-label font-medium text-error">{error}</Text>
         </View>
       ) : hint ? (
-        <Text className="mt-1.5 px-1 text-label leading-[17px] text-fg-faint">{hint}</Text>
+        <Text className="mt-1.5 px-1 text-label text-fg-faint">{hint}</Text>
       ) : null}
     </View>
   );

@@ -1,9 +1,6 @@
 import { Pressable, Text } from "react-native";
 
-import { colors, withAlpha } from "@/shared/ui/theme";
-
-/** RN styles need rgba, not a hex+alpha helper — tints the primary accent for the selected pill. */
-const ACTIVE_TINT = withAlpha(colors.brand, 0.1);
+import { getAndroidRipple, layout } from "@/shared/ui/theme";
 
 type DatePresetProps = {
   label: string;
@@ -11,23 +8,19 @@ type DatePresetProps = {
   onPress: () => void;
 };
 
-/** A bordered chip — filled + primary border when selected, outlined when idle. */
+/** A date preset pill, styled like the list's filter `Chip`: grey at rest, ink when selected. */
 export function DatePreset({ label, active, onPress }: DatePresetProps) {
   return (
     <Pressable
       onPress={onPress}
+      android_ripple={getAndroidRipple(active ? "solid" : "surface")}
       accessibilityRole="radio"
       accessibilityState={{ checked: active }}
-      className="rounded-full border px-3.5 py-2"
-      style={{
-        backgroundColor: active ? ACTIVE_TINT : colors.card,
-        borderColor: active ? colors.primary : colors.border,
-      }}
+      hitSlop={{ top: 6, bottom: 6 }}
+      className={`items-center justify-center overflow-hidden rounded-full px-3.5 ${active ? "bg-fg" : "bg-subtle active:bg-line"}`}
+      style={{ height: layout.segmentHeight }}
     >
-      <Text
-        className="text-caption font-semibold"
-        style={{ color: active ? colors.primary : colors.textMuted }}
-      >
+      <Text className={`text-caption font-semibold ${active ? "text-fg-inverse" : "text-fg-sub"}`} numberOfLines={1}>
         {label}
       </Text>
     </Pressable>

@@ -1,56 +1,78 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { StatusBadge } from "@/features/tasks/components/shared/StatusBadge";
+import { SkeletonBlock, SkeletonShape, SkeletonText } from "@/shared/ui/Skeleton";
 
-const DETAIL_ROWS = [0, 1, 2, 3, 4];
+/** The facts grid shows these in two columns (status, due, priority, assignee…). */
+const FACT_COUNT = 6;
+
+/** One cell of TaskFactsGrid: icon + uppercase label, value, sub-line. */
+function FactSkeleton({ index }: { index: number }) {
+  const isRightColumn = index % 2 === 1;
+  const isLastRow = index >= FACT_COUNT - 2;
+  return (
+    <View
+      className={`w-1/2 px-3.5 py-3.5 ${isRightColumn ? "border-l border-line-soft" : ""} ${
+        isLastRow ? "" : "border-b border-line-soft"
+      }`}
+    >
+      <View className="flex-row items-center gap-1.5">
+        <SkeletonBlock width={14} height={14} radius={4} />
+        <View className="flex-1">
+          <SkeletonText className="text-micro font-semibold uppercase tracking-wide" width="50%" />
+        </View>
+      </View>
+      <View className="mt-1.5">
+        <SkeletonText className="text-body-sm font-semibold" width="70%" />
+      </View>
+      <View className="mt-0.5">
+        <SkeletonText className="text-label" width="45%" />
+      </View>
+    </View>
+  );
+}
 
 /**
- * Loading placeholder shaped like the task detail body — status/priority badges,
- * title, Details card of property rows, and an activity list. Rendered under
- * `TaskDetailHeader` so the layout doesn't jump when the task arrives.
+ * Loading placeholder with the task detail body's layout — badges, title, description, the facts
+ * grid and the section tabs. Rendered under `TaskDetailHeader` inside the same padding as the
+ * loaded screen, so nothing jumps when the task arrives.
  */
 export function TaskDetailSkeleton() {
   return (
-    <View className="px-4 pt-4">
-      <View>
-        <View className="mb-3 flex-row items-center gap-2">
-          <SkeletonBlock width={84} height={24} radius={999} />
-          <SkeletonBlock width={104} height={24} radius={999} />
+    <View>
+      <View className="bg-surface px-4 pb-5 pt-2">
+        <View className="mb-2.5 flex-row items-center gap-2">
+          <SkeletonShape radius={999}>
+            <StatusBadge status="in_progress" />
+          </SkeletonShape>
         </View>
-        <SkeletonBlock height={24} className="w-4/5" />
-        <SkeletonBlock height={14} className="mt-3 w-full" />
-        <SkeletonBlock height={14} className="mt-1.5 w-2/3" />
+
+        <View className="py-1">
+          <SkeletonText className="text-display font-bold" width="75%" />
+        </View>
+        <View className="mt-2">
+          <SkeletonText className="text-body" lines={2} width="60%" />
+        </View>
       </View>
 
-      <View className="mt-6">
-        <SkeletonBlock height={14} className="mb-3 w-1/4" />
-        <View>
-          {DETAIL_ROWS.map((row) => (
-            <View
-              key={row}
-              className={`min-h-[48px] flex-row items-center gap-3 py-2.5 ${row > 0 ? "border-t border-line-soft" : ""}`}
-            >
-              <SkeletonBlock width={18} height={18} radius={6} />
-              <SkeletonBlock height={12} className="w-20" />
-              <View className="flex-1 items-end">
-                <SkeletonBlock height={13} className="w-1/2" />
-              </View>
-            </View>
+      <View className="mt-4 gap-4 px-4">
+        <View className="flex-row flex-wrap overflow-hidden rounded-2xl bg-surface">
+          {Array.from({ length: FACT_COUNT }).map((_, index) => (
+            <FactSkeleton key={index} index={index} />
           ))}
         </View>
-      </View>
 
-      <View className="mt-6">
-        <SkeletonBlock height={14} className="mb-1 w-1/4" />
-        {[0, 1, 2].map((row) => (
-          <View key={row} className="flex-row items-start gap-3 py-3.5">
-            <SkeletonCircle size={36} />
-            <View className="flex-1 gap-1.5 pt-1">
-              <SkeletonBlock height={13} className="w-3/4" />
-              <SkeletonBlock height={11} className="w-1/3" />
-            </View>
+        <View className="rounded-2xl bg-surface p-4">
+          {/* SegmentedControl: p-1 track around h-9 segments. */}
+          <View className="rounded-xl bg-subtle p-1">
+            <View className="h-9" />
           </View>
-        ))}
+
+          <View className="mt-4 gap-3">
+            <SkeletonText className="text-title font-semibold" width="35%" />
+            <SkeletonBlock height={64} radius={16} />
+          </View>
+        </View>
       </View>
     </View>
   );

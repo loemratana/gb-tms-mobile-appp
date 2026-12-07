@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { colors } from "@/shared/ui/theme";
 
 type StarRatingProps = {
@@ -21,7 +21,7 @@ export function StarRating({ value, size = 14 }: StarRatingProps) {
       {[1, 2, 3, 4, 5].map((position) => {
         const name = value >= position ? "star" : value >= position - 0.5 ? "star-half" : "star-outline";
         return (
-          <Ionicons
+          <Icon
             key={position}
             name={name}
             size={size}

@@ -9,6 +9,8 @@ import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import type { UserResponse, UserUpdateRequest } from "@/features/users/types/user.types";
 import { getApiErrorMessage } from "@/shared/api";
 import { useProfileStore } from "@/features/profile/stores/profileStore";
+import { useQueryClient } from "@tanstack/react-query";
+import { celebrationKeys } from "@/features/celebrations/hooks/useCelebrations";
 
 type EditProfileForm = {
   form: UseFormReturn<EditProfileFormValues>;
@@ -28,6 +30,7 @@ function toFormValues(user: UserResponse | undefined): EditProfileFormValues {
     name: user?.fullName ?? "",
     email: user?.email ?? "",
     phoneNumber: user?.phoneNumber ?? "",
+    dateOfBirth: user?.dateOfBirth ?? "",
     avatarUrl: user?.avatarUrl ?? "",
   };
 }
@@ -36,6 +39,7 @@ function toFormValues(user: UserResponse | undefined): EditProfileFormValues {
 export function useEditProfileForm(): EditProfileForm {
   const { data: currentUser } = useCurrentUser();
   const setProfileUser = useProfileStore((state) => state.setUser);
+  const queryClient = useQueryClient();
   const userId = currentUser?.id ?? "";
   const updateUserMutation = useUpdateUser(userId);
   const uploadAvatarMutation = useUploadUserAvatar(userId);
@@ -84,11 +88,14 @@ export function useEditProfileForm(): EditProfileForm {
       if (name !== currentUser.fullName) changes.fullName = name;
       if (email !== currentUser.email) changes.email = email;
       if (phoneNumber && phoneNumber !== (currentUser.phoneNumber ?? "")) changes.phoneNumber = phoneNumber;
+      if (values.dateOfBirth && values.dateOfBirth !== (currentUser.dateOfBirth ?? "")) changes.dateOfBirth = values.dateOfBirth;
       if (Object.keys(changes).length > 0) {
         latest = await updateUserMutation.mutateAsync(changes);
       }
 
       setProfileUser(toProfileUser(latest));
+      // A birthday set to today should pop up right away.
+      if (changes.dateOfBirth) void queryClient.invalidateQueries({ queryKey: celebrationKeys.today });
       return true;
     } catch (error) {
       setSaveError(getApiErrorMessage(error));

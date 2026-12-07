@@ -4,10 +4,10 @@ import { useCallback, useEffect, useRef, type ReactElement } from "react";
 import { View } from "react-native";
 import type { TextInputInstance } from "react-native";
 
-import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 import { useBackAction } from "@/shared/hooks/useBackAction";
-import { TaskCard } from "@/features/tasks/components/list/TaskCard";
-import { TaskListSkeleton } from "@/features/tasks/components/list/TaskCardSkeleton";
+import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/TaskRow";
+import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
 import { ActiveFiltersBar } from "@/features/tasks/components/list/ActiveFiltersBar";
 import { StatusFilterChips } from "@/features/tasks/components/list/StatusFilterChips";
 import {
@@ -32,6 +32,8 @@ interface TasksScreenProps {
   searchParams?: TaskSearchParams;
   /** Renders below the header and above the status tabs — e.g. a manager's stats overview. */
   statsBar?: ReactElement;
+  /** Next step offered when the list is empty and nothing is filtered, e.g. "Create task". */
+  emptyAction?: { label: string; message: string; onPress: () => void };
 }
 
 export default function TasksScreen({
@@ -40,6 +42,7 @@ export default function TasksScreen({
   renderTaskCard,
   searchParams,
   statsBar,
+  emptyAction,
 }: TasksScreenProps) {
   const router = useRouter();
   const list = useMyTasksList(searchParams);
@@ -48,8 +51,7 @@ export default function TasksScreen({
   const searchRef = useRef<TextInputInstance>(null);
   const filterSheetRef = useRef<TaskFilterBottomSheetRef>(null);
 
-  // The floating tab bar (and, for managers, its FAB) sits below this list —
-  // without this, the last card renders hidden behind it.
+  // Space under the last card. Screens with a FAB pass a larger `listBottomInset`.
   const tabBarInset = useTabBarInset();
 
   const handleTaskPress = useCallback(
@@ -72,7 +74,7 @@ export default function TasksScreen({
       renderTaskCard ? (
         renderTaskCard(item, index)
       ) : (
-        <TaskCard
+        <TaskRow
           task={item}
           currentUserId={currentUserId}
           onPress={handleTaskPress}
@@ -123,14 +125,16 @@ export default function TasksScreen({
           }}
         />
         {statsBar}
-      </View>
-
-      <View>
         <StatusFilterChips
           active={list.statusFilter}
           onChange={list.setStatusFilter}
           counts={list.statusCounts}
         />
+      </View>
+      {/* One hairline under the whole white header block (title, search, pills). */}
+      <View className="h-px bg-line-soft" />
+
+      <View>
         <ActiveFiltersBar
           chips={list.activeFilterChips}
           onRemoveChip={list.removeFilterChip}
@@ -145,27 +149,26 @@ export default function TasksScreen({
         refreshing={list.isRefreshing}
         onRefresh={list.refetch}
         renderItem={renderListItem}
-        ItemSeparatorComponent={TaskSeparator}
-        contentContainerStyle={{
-          paddingHorizontal: 16,
-          paddingTop: 4,
-          paddingBottom: listBottomInset ?? tabBarInset,
-        }}
+        ItemSeparatorComponent={TaskRowSeparator}
+        // Rows run edge to edge on a white surface; the grey ground shows only below the list.
+        contentContainerStyle={{ paddingBottom: listBottomInset ?? tabBarInset }}
         ListEmptyComponent={
           list.isLoading ? (
             <TaskListSkeleton />
           ) : list.isError ? (
-            <TaskListState
-              variant="error"
-              actionLabel="Try again"
-              onPressAction={list.refetch}
-            />
+            <View className="px-4 pt-6">
+              <TaskListState variant="error" actionLabel="Try again" onPressAction={list.refetch} />
+            </View>
           ) : (
-            <TaskListState
-              variant="empty"
-              actionLabel={hasNarrowedList ? "Reset search & filters" : undefined}
-              onPressAction={handleResetList}
-            />
+            <View className="px-4 pt-6">
+              <TaskListState
+                variant="empty"
+                isFiltered={hasNarrowedList}
+                emptyMessage={emptyAction?.message}
+                actionLabel={hasNarrowedList ? "Reset search & filters" : emptyAction?.label}
+                onPressAction={hasNarrowedList ? handleResetList : emptyAction?.onPress}
+              />
+            </View>
           )
         }
         showsVerticalScrollIndicator={false}
@@ -180,8 +183,4 @@ export default function TasksScreen({
       />
     </View>
   );
-}
-
-function TaskSeparator() {
-  return <View className="h-3" />;
 }

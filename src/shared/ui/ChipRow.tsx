@@ -1,5 +1,7 @@
 import { ScrollView } from "react-native";
 
+import { selectionFeedback } from "@/shared/lib/haptics";
+
 import { Chip } from "./Chip";
 
 export type ChipOption<T extends string> = {
@@ -41,7 +43,10 @@ export function ChipRow<T extends string>({
           count={option.count}
           isActive={active === option.key}
           selectedVariant={selectedVariant}
-          onPress={() => onChange(option.key)}
+          onPress={() => {
+            selectionFeedback();
+            onChange(option.key);
+          }}
         />
       ))}
     </ScrollView>

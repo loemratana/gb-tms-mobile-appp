@@ -46,7 +46,7 @@ export function ReminderTimePicker({ initialTime, onConfirm, onCancel }: Reminde
         value={value}
         mode="time"
         display="spinner"
-        themeVariant={isDarkMode ? "dark" : "light"}
+        themeVariant={isDarkMode() ? "dark" : "light"}
         textColor={colors.text}
         accentColor={colors.brand}
         onChange={(_event, date) => {

@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Controller, type Control, type FieldErrors } from "react-hook-form";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { FormField } from "@/shared/ui/FormField";
 import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
 import { TextField } from "@/shared/ui/TextField";
@@ -124,7 +124,7 @@ export function MeetingLocationFields({
                 accessibilityLabel="Find the place in Google Maps"
                 className="flex-row items-center gap-1"
               >
-                <Ionicons name="search-outline" size={14} color={colors.brand} />
+                <Icon name="search-outline" size={14} color={colors.brand} />
                 <Text className="text-body-sm font-semibold text-brand">Find in Maps</Text>
               </Pressable>
             }
@@ -152,7 +152,7 @@ export function MeetingLocationFields({
                 accessibilityLabel="Check the pin in Google Maps"
                 className="mt-2 flex-row items-center gap-2 rounded-2xl bg-brand-subtle px-4 py-2.5 active:opacity-80"
               >
-                <Ionicons name="location" size={16} color={colors.brandStrong} />
+                <Icon name="location" size={16} color={colors.brandStrong} />
                 <Text className="min-w-0 flex-1 text-caption font-medium text-brand-strong" numberOfLines={1}>
                   {formatCoordinates(mapPin)}
                 </Text>

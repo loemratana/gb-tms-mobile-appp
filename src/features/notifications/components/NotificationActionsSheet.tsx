@@ -1,6 +1,5 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
-import { forwardRef, useImperativeHandle, useRef, useState, type ComponentProps } from "react";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -13,6 +12,7 @@ import {
   getNotificationActionText,
   getNotificationContentText,
 } from "@/features/notifications/utils/notification.utils";
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import type { Notification } from "@/features/notifications/types/notification.types";
 import { colors, palette } from "@/shared/ui/theme";
 
@@ -28,7 +28,7 @@ type NotificationActionsSheetProps = {
 };
 
 type ActionRowProps = {
-  icon: ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
   onPress: () => void;
   danger?: boolean;
@@ -45,7 +45,7 @@ function ActionRow({ icon, label, onPress, danger = false }: ActionRowProps) {
       <View
         className={`h-9 w-9 items-center justify-center rounded-lg ${danger ? "bg-error-subtle" : "bg-subtle"}`}
       >
-        <Ionicons name={icon} size={18} color={danger ? palette.red[500] : palette.gray[700]} />
+        <Icon name={icon} size={18} color={danger ? palette.red[500] : palette.gray[700]} />
       </View>
       <Text className={`text-body font-medium ${danger ? "text-error" : "text-fg"}`}>
         {label}

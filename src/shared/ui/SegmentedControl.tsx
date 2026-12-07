@@ -1,4 +1,6 @@
 import { Pressable, Text, View } from "react-native";
+
+import { selectionFeedback } from "@/shared/lib/haptics";
 import { palette } from "@/shared/ui/theme";
 
 export type SegmentOption<T extends string> = { value: T; label: string };
@@ -18,7 +20,10 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
         return (
           <Pressable
             key={option.value}
-            onPress={() => onChange(option.value)}
+            onPress={() => {
+              if (option.value !== value) selectionFeedback();
+              onChange(option.value);
+            }}
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             className={`h-9 flex-1 items-center justify-center rounded-lg ${isActive ? "bg-surface" : ""}`}

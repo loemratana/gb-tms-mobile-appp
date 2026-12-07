@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { SubmissionListItem } from "./SubmissionListItem";
 import type { TaskSubmissionResponse } from "@/features/tasks/types/submission.types";
@@ -61,7 +61,7 @@ export function SubmissionList({
   if (!submissions || submissions.length === 0) {
     return (
       <View className="items-center rounded-2xl bg-surface px-6 py-10">
-        <Ionicons name="file-tray-outline" size={32} color={palette.gray[400]} />
+        <Icon name="file-tray-outline" size={32} color={palette.gray[400]} />
         <Text className="mt-3 text-body font-semibold text-fg">{emptyTitle}</Text>
         <Text className="mt-1 text-center text-caption text-fg-soft">{emptyMessage}</Text>
       </View>

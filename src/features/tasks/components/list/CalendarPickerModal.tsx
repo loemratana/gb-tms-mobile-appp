@@ -70,7 +70,7 @@ export function CalendarPickerModal({
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.overlay,
+    get backgroundColor() { return colors.overlay; },
   },
   centerWrap: {
     flex: 1,
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     borderRadius: componentRadius.card,
-    backgroundColor: colors.card,
+    get backgroundColor() { return colors.card; },
     paddingHorizontal: 12,
     paddingTop: 16,
     paddingBottom: 8,
@@ -98,7 +98,7 @@ const styles = StyleSheet.create({
     fontFamily: APP_FONT_FAMILY,
     fontSize: 15,
     fontWeight: "600",
-    color: colors.text,
+    get color() { return colors.text; },
   },
   calendar: {
     borderRadius: componentRadius.card,

@@ -1,8 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useEffect, useRef } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 
 import { Avatar } from "@/features/users/components/Avatar";
+import { toDisplayName } from "@/features/users/utils/displayName";
+import { Icon } from "@/shared/ui/Icon";
 import { IconButton } from "@/shared/ui/IconButton";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
 import { colors } from "@/shared/ui/theme";
@@ -74,11 +75,11 @@ export function HeaderProfile({
             {greeting}
           </Text>
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <Ionicons name="hand-left" size={16} color={colors.brand} />
+            <Icon name="hand-left" size={16} color={colors.brand} />
           </Animated.View>
         </View>
-        <Text numberOfLines={1} className="font-sans text-[19px] font-bold text-fg">
-          {userName}
+        <Text numberOfLines={1} className="text-heading font-bold text-fg">
+          {toDisplayName(userName)}
         </Text>
       </View>
     </>
@@ -119,7 +120,7 @@ export function HeaderAnalyzeButton({ onPress }: { onPress: () => void }) {
       className="mr-2 h-12 flex-row items-center gap-1.5 rounded-full bg-subtle px-3.5"
       android_ripple={undefined}
     >
-      <Ionicons name="stats-chart" size={16} color={colors.brand} />
+      <Icon name="stats-chart" size={16} color={colors.brand} />
       <Text className="text-caption font-semibold text-brand-strong">Analyze</Text>
     </Pressable>
   );

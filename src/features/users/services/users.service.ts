@@ -59,9 +59,7 @@ export async function assignUserRole(
   id: string,
   input: AssignRoleRequest
 ): Promise<UserResponse> {
-  const { data } = await api.put<ApiEnvelope<UserResponse>>(`/users/${id}/roles`, {
-    roleIds: [input.roleId],
-  });
+  const { data } = await api.put<ApiEnvelope<UserResponse>>(`/users/${id}/roles`, input);
   return data.data;
 }
 

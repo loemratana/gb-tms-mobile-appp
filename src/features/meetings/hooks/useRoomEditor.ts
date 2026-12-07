@@ -109,7 +109,7 @@ export function useRoomEditor(room: RoomResponse | undefined) {
           onPress: () =>
             mutations.remove.mutate(room.id, {
               onSuccess: () => router.back(),
-              onError: (error) => Alert.alert("Couldn't delete the room", getApiErrorMessage(error)),
+              onError: (error) => toast.error("Couldn't delete the room", getApiErrorMessage(error)),
             }),
         },
       ],
@@ -185,7 +185,7 @@ export function useRoomEditor(room: RoomResponse | undefined) {
         onPress: () =>
           mutations.deleteImage.mutate(
             { roomId, imageId },
-            { onError: (error) => Alert.alert("Couldn't delete the photo", getApiErrorMessage(error)) },
+            { onError: (error) => toast.error("Couldn't delete the photo", getApiErrorMessage(error)) },
           ),
       },
     ]);

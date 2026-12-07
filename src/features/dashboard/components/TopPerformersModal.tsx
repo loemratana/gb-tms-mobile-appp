@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
@@ -13,8 +12,10 @@ import {
 } from "react-native";
 import ConfettiCannon from "react-native-confetti-cannon";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar, type AvatarSize } from "@/features/users/components/Avatar";
 import { type TopPerformer } from "@/features/dashboard/utils/topPerformers";
+import { AwardGoldPill, AwardLaurelWreath } from "@/features/team/components/AwardLaurelWreath";
 import { StarRating } from "@/features/team/components/StarRating";
 import { colors, palette } from "@/shared/ui/theme";
 
@@ -43,14 +44,60 @@ type PodiumRank = 1 | 2 | 3;
 
 const SCREEN_WIDTH = Dimensions.get("window").width;
 
-/** Gold, silver, bronze. 1st stands tallest in the middle; the blocks give the podium its shape. */
+const getStageGradient = () => [palette.slate[900], palette.slate[800]] as const;
+
+/** Gold, silver, bronze on the obsidian championship stage. 1st stands tallest in the middle. */
 const PLACE_STYLE: Record<
   PodiumRank,
-  { medal: string; ring: string; avatar: AvatarSize; blockHeight: number; blockClassName: string }
+  {
+    ringColors: readonly [string, string];
+    badgeBg: string;
+    badgeTextColor: string;
+    avatar: AvatarSize;
+    blockHeight: number;
+    blockBg: string;
+    blockBorderColor: string;
+    rankColor: string;
+    scoreBg: string;
+    scoreTextColor: string;
+  }
 > = {
-  1: { medal: "🥇", ring: palette.amber[500], avatar: 64, blockHeight: 88, blockClassName: "bg-white/30" },
-  2: { medal: "🥈", ring: palette.gray[300], avatar: 52, blockHeight: 60, blockClassName: "bg-white/20" },
-  3: { medal: "🥉", ring: palette.amber[600], avatar: 52, blockHeight: 44, blockClassName: "bg-white/15" },
+  1: {
+    ringColors: ["#FDE68A", "#D97706"] as const,
+    badgeBg: "#F59E0B",
+    badgeTextColor: palette.white,
+    avatar: 64,
+    blockHeight: 78,
+    blockBg: "rgba(245, 158, 11, 0.22)",
+    blockBorderColor: "#F59E0B",
+    rankColor: "#FDE68A",
+    scoreBg: "rgba(245, 158, 11, 0.25)",
+    scoreTextColor: "#FDE68A",
+  },
+  2: {
+    ringColors: ["#E5E7EB", "#9CA3AF"] as const,
+    badgeBg: "#E5E7EB",
+    badgeTextColor: palette.slate[900],
+    avatar: 52,
+    blockHeight: 56,
+    blockBg: "rgba(255, 255, 255, 0.12)",
+    blockBorderColor: "rgba(255, 255, 255, 0.35)",
+    rankColor: "rgba(255, 255, 255, 0.9)",
+    scoreBg: "rgba(255, 255, 255, 0.14)",
+    scoreTextColor: palette.white,
+  },
+  3: {
+    ringColors: ["#F59E0B", "#92400E"] as const,
+    badgeBg: "#B45309",
+    badgeTextColor: palette.white,
+    avatar: 52,
+    blockHeight: 42,
+    blockBg: "rgba(255, 255, 255, 0.08)",
+    blockBorderColor: "rgba(217, 119, 6, 0.55)",
+    rankColor: "rgba(255, 255, 255, 0.72)",
+    scoreBg: "rgba(255, 255, 255, 0.10)",
+    scoreTextColor: "rgba(255, 255, 255, 0.88)",
+  },
 };
 
 /** Each place rises in turn — 3rd, then 2nd, then 1st last — as fractions of one animation. */
@@ -60,11 +107,9 @@ const RISE_WINDOW: Record<PodiumRank, [number, number]> = {
   1: [0.45, 1],
 };
 
-const HERO_GRADIENT = [palette.blue[500], palette.blue[700]] as const;
-
 const MODAL_SHADOW = Platform.select({
   ios: {
-    shadowColor: palette.black,
+    get shadowColor() { return palette.black; },
     shadowOffset: { width: 0, height: 16 },
     shadowOpacity: 0.25,
     shadowRadius: 32,
@@ -101,7 +146,6 @@ function PodiumPlace({
 }) {
   const rank = item.rank as PodiumRank;
   const style = PLACE_STYLE[rank];
-  const isFirst = rank === 1;
   const scoreLabel = item.stars !== undefined ? String(item.score) : `${item.score}%`;
 
   const opacity = progress.interpolate({ inputRange: RISE_WINDOW[rank], outputRange: [0, 1], extrapolate: "clamp" });
@@ -120,16 +164,24 @@ function PodiumPlace({
         accessibilityLabel={`${rank === 1 ? "First" : rank === 2 ? "Second" : "Third"} place, ${item.name}, score ${scoreLabel}`}
         className="items-center active:opacity-80"
       >
-        {isFirst ? <Ionicons name="sparkles" size={18} color={palette.amber[500]} style={{ marginBottom: 4 }} /> : null}
-
         <View>
-          <View className="rounded-full p-[3px]" style={{ backgroundColor: style.ring }}>
-            <View className="rounded-full bg-white p-[2px]">
+          <LinearGradient
+            colors={[...style.ringColors]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 999, padding: 2.5 }}
+          >
+            <View className="rounded-full p-[2px]" style={{ backgroundColor: palette.slate[900] }}>
               <Avatar name={item.name} imageUrl={item.avatarUrl} size={style.avatar} />
             </View>
-          </View>
-          <View className="absolute -bottom-2 self-center">
-            <Text className="text-title">{style.medal}</Text>
+          </LinearGradient>
+          <View
+            className="absolute -bottom-2 h-5 min-w-5 items-center justify-center self-center rounded-full px-1.5"
+            style={{ backgroundColor: style.badgeBg, borderWidth: 2, borderColor: palette.slate[900] }}
+          >
+            <Text className="text-micro font-bold" style={{ color: style.badgeTextColor }}>
+              {rank}
+            </Text>
           </View>
         </View>
 
@@ -141,16 +193,25 @@ function PodiumPlace({
             <StarRating value={item.stars} size={10} />
           </View>
         ) : null}
-        <View className="mb-2 mt-1.5 rounded-full bg-white/20 px-2.5 py-0.5">
-          <Text className="text-label font-bold text-white">{scoreLabel}</Text>
+        <View className="mb-2 mt-1.5 rounded-full px-2.5 py-0.5" style={{ backgroundColor: style.scoreBg }}>
+          <Text className="text-micro font-bold" style={{ color: style.scoreTextColor }}>
+            {scoreLabel}
+          </Text>
         </View>
 
         {/* The podium block this person stands on. */}
         <View
-          className={`w-full items-center justify-start rounded-t-2xl pt-2 ${style.blockClassName}`}
-          style={{ height: style.blockHeight }}
+          className="w-full items-center justify-start rounded-t-2xl pt-2"
+          style={{
+            height: style.blockHeight,
+            backgroundColor: style.blockBg,
+            borderTopWidth: 2,
+            borderTopColor: style.blockBorderColor,
+          }}
         >
-          <Text className="text-display font-black text-white/90">{rank}</Text>
+          <Text className="text-headline font-extrabold" style={{ color: style.rankColor }}>
+            {rank}
+          </Text>
         </View>
       </Pressable>
     </RNAnimated.View>
@@ -219,33 +280,38 @@ export function TopPerformersModal<T extends PodiumPerformer>({
           style={{ transform: [{ scale: cardScale }], width: "100%", maxWidth: 360, zIndex: 10, ...MODAL_SHADOW }}
           className="overflow-hidden rounded-3xl bg-surface"
         >
-          <LinearGradient colors={HERO_GRADIENT} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}>
-            <View className="items-center px-5 pt-5">
+          <LinearGradient colors={getStageGradient()} start={{ x: 0, y: 0 }} end={{ x: 0.3, y: 1 }}>
+            <View className="items-center px-4 pt-6">
               <Pressable
                 onPress={onClose}
                 hitSlop={8}
                 accessibilityRole="button"
                 accessibilityLabel="Close"
-                className="absolute right-4 top-4 h-9 w-9 items-center justify-center rounded-full bg-white/20 active:bg-white/30"
+                className="absolute right-4 top-4 h-9 w-9 items-center justify-center rounded-full bg-white/15 active:bg-white/25"
               >
-                <Ionicons name="close" size={20} color={palette.white} />
+                <Icon name="close" size={18} color={palette.white} />
               </Pressable>
 
-              <View className="h-14 w-14 items-center justify-center rounded-full bg-white/20">
-                <Ionicons name="trophy" size={28} color={palette.amber[500]} />
-              </View>
-              <Text className="mt-3 text-center text-title font-bold text-white" accessibilityRole="header">
-                {title}
-              </Text>
-              <Text className="mt-0.5 text-center text-label text-white/80" numberOfLines={2}>
-                {subtitle}
-              </Text>
+              <AwardLaurelWreath wreathHeight={128} tone="gold">
+                <AwardGoldPill label="GOLD" />
+                <Text
+                  className="mt-2.5 text-center text-headline font-extrabold uppercase tracking-wider text-white"
+                  accessibilityRole="header"
+                  numberOfLines={2}
+                >
+                  {title}
+                </Text>
+                <View className="my-2 h-px w-20 bg-white/20" />
+                <Text className="text-center text-caption font-medium text-white/75" numberOfLines={2}>
+                  {subtitle}
+                </Text>
+              </AwardLaurelWreath>
             </View>
 
             {podiumOrder.length === 0 ? (
               <View className="items-center px-6 pb-8 pt-6">
-                <Ionicons name="podium-outline" size={30} color={palette.white} style={{ opacity: 0.7 }} />
-                <Text className="mt-2 text-center text-caption text-white/80">Nobody ranked yet for this period.</Text>
+                <Icon name="podium-outline" size={30} color={palette.white} style={{ opacity: 0.7 }} />
+                <Text className="mt-2 text-center text-caption text-white/75">Nobody ranked yet for this period.</Text>
               </View>
             ) : (
               <View className="mt-5 flex-row items-end gap-2 px-4">

@@ -1,6 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { selectionFeedback } from "@/shared/lib/haptics";
+import { Icon } from "@/shared/ui/Icon";
 import { colors, palette } from "@/shared/ui/theme";
 
 type PhraseChipsProps = {
@@ -11,30 +12,28 @@ type PhraseChipsProps = {
   isDisabled?: boolean;
 };
 
-/** A swipeable row of ready-made phrases; tapping one hands it to the form. */
+/** Ready-made phrases that wrap onto new rows; tapping one hands it to the form. */
 export function PhraseChips({ phrases, onPick, selectedPhrase, isDisabled = false }: PhraseChipsProps) {
   return (
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      keyboardShouldPersistTaps="handled"
-      contentContainerStyle={{ gap: 8, paddingRight: 4 }}
-    >
+    <View className="flex-row flex-wrap gap-2">
       {phrases.map((phrase) => {
         const isSelected = phrase === selectedPhrase;
         return (
           <Pressable
             key={phrase}
-            onPress={() => onPick(phrase)}
+            onPress={() => {
+              selectionFeedback();
+              onPick(phrase);
+            }}
             disabled={isDisabled}
             accessibilityRole="button"
             accessibilityState={{ selected: isSelected, disabled: isDisabled }}
             accessibilityLabel={phrase}
-            className={`max-w-[260px] flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${
+            className={`max-w-full flex-row items-center gap-1.5 rounded-full px-3.5 py-2 ${
               isSelected ? "bg-brand" : "bg-brand-subtle active:opacity-70"
             } ${isDisabled ? "opacity-50" : ""}`}
           >
-            <Ionicons
+            <Icon
               name={isSelected ? "checkmark" : "add"}
               size={14}
               color={isSelected ? palette.white : colors.brandStrong}
@@ -51,6 +50,6 @@ export function PhraseChips({ phrases, onPick, selectedPhrase, isDisabled = fals
           </Pressable>
         );
       })}
-    </ScrollView>
+    </View>
   );
 }

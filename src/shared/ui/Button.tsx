@@ -1,8 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 import { ActivityIndicator, Pressable, Text, View, type PressableProps } from "react-native";
 
-import { colors } from "@/shared/ui/theme";
+import { Icon, type IconName } from "@/shared/ui/Icon";
+import { colors, controlShape, getAndroidRipple, pressFeedback, type RippleSurface } from "@/shared/ui/theme";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive" | "success";
 export type ButtonSize = "md" | "sm";
@@ -13,7 +12,7 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   size?: ButtonSize;
   /** Shows a spinner and blocks presses. The label stays for screen readers. */
   isLoading?: boolean;
-  icon?: ComponentProps<typeof Ionicons>["name"];
+  icon?: IconName;
   isFullWidth?: boolean;
 };
 
@@ -26,16 +25,29 @@ const VARIANT_CLASSES: Record<ButtonVariant, { container: string; text: string; 
   success: { container: "bg-success", text: "text-white", pressed: "bg-success-fg" },
 };
 
-const SPINNER_COLOR: Record<ButtonVariant, string> = {
-  primary: colors.textInverse,
-  secondary: colors.text,
-  outline: colors.text,
-  ghost: colors.brandStrong,
-  destructive: colors.textInverse,
-  success: colors.textInverse,
+/** Filled variants get a light ripple; tonal and text variants a dark one. */
+const RIPPLE_SURFACE: Record<ButtonVariant, RippleSurface> = {
+  primary: "solid",
+  secondary: "surface",
+  outline: "surface",
+  ghost: "surface",
+  destructive: "solid",
+  success: "solid",
 };
 
-/** The app's one button. Variants and sizes are documented in docs/design-system.md. */
+const SPINNER_COLOR: Record<ButtonVariant, string> = {
+  get primary() { return colors.textInverse; },
+  get secondary() { return colors.text; },
+  get outline() { return colors.text; },
+  get ghost() { return colors.brandStrong; },
+  get destructive() { return colors.textInverse; },
+  get success() { return colors.textInverse; },
+};
+
+/**
+ * The app's one button. Variants and sizes are documented in docs/DESIGN_SYSTEM.md.
+ * Android: Material 3 pill with a ripple. iOS: rounded rectangle that darkens while pressed.
+ */
 export function Button({
   label,
   variant = "primary",
@@ -58,12 +70,15 @@ export function Button({
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled, busy: isLoading }}
+      android_ripple={getAndroidRipple(RIPPLE_SURFACE[variant])}
       className={isFullWidth ? "w-full" : "self-start"}
+      // Clips the Android ripple to the button's shape.
+      style={{ borderRadius: controlShape.buttonRadius, overflow: "hidden" }}
     >
       {({ pressed }) => (
         <View
-          className={`flex-row items-center justify-center rounded-xl ${sizeClass} ${
-            pressed && !isDisabled ? classes.pressed : classes.container
+          className={`flex-row items-center justify-center ${controlShape.buttonRadiusClass} ${sizeClass} ${
+            pressed && !isDisabled && pressFeedback.showsPressedHighlight ? classes.pressed : classes.container
           }`}
           style={{ opacity: isDisabled && !isLoading ? 0.5 : 1 }}
         >
@@ -72,7 +87,7 @@ export function Button({
           ) : (
             <>
               {icon ? (
-                <Ionicons
+                <Icon
                   name={icon}
                   size={size === "md" ? 18 : 16}
                   color={SPINNER_COLOR[variant]}

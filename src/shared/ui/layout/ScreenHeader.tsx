@@ -16,19 +16,19 @@ type ScreenHeaderProps = {
   onBack?: () => void;
 };
 
-/** Header for tab screens: safe-area aware, white, hairline bottom border. */
+/** Header for tab screens: safe-area aware, white, large title (iOS style), no bottom border. */
 export function ScreenHeader({ title, subtitle, actions, children, onBack }: ScreenHeaderProps) {
   return (
-    <SafeAreaView edges={["top"]} className="border-b border-line bg-surface">
+    <SafeAreaView edges={["top"]} className="bg-surface">
       <View className="px-4 pb-3 pt-2">
         <View className="min-h-[44px] flex-row items-center justify-between gap-3">
           {onBack ? (
             <View className="-ml-1">
-              <IconButton icon="chevron-back" variant="ghost" accessibilityLabel="Go back" onPress={onBack} />
+              <IconButton icon="arrow-back" variant="ghost" accessibilityLabel="Go back" onPress={onBack} />
             </View>
           ) : null}
           <View className="min-w-0 flex-1">
-            <Text className="text-display font-bold tracking-tight text-fg" accessibilityRole="header" numberOfLines={1}>
+            <Text className="text-hero font-bold tracking-tight text-fg" accessibilityRole="header" numberOfLines={1}>
               {title}
             </Text>
             {typeof subtitle === "string" ? (

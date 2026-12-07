@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import * as Haptics from "expo-haptics";
 import { useEffect, type ReactNode } from "react";
 import { Platform, Pressable, Text, View } from "react-native";
@@ -6,18 +5,26 @@ import Animated, { FadeInUp, FadeOutUp } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { FullWindowOverlay } from "react-native-screens";
 
+import { DoneMark } from "@/shared/ui/DoneMark";
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { useToastStore, type ToastType } from "@/shared/stores/toastStore";
 import { colors, palette, shadows, toneColors, type Tone } from "@/shared/ui/theme";
 
 /** Errors stay a little longer: they're the ones people need to read. */
 const DURATION_MS: Record<ToastType, number> = { success: 3000, info: 3500, warning: 4500, error: 5000 };
 
-const STYLE: Record<ToastType, { tone: Tone; icon: keyof typeof Ionicons.glyphMap }> = {
+const STYLE: Record<ToastType, { tone: Tone; icon: IconName }> = {
   success: { tone: "success", icon: "checkmark" },
   error: { tone: "error", icon: "close" },
   warning: { tone: "warning", icon: "alert" },
   info: { tone: "info", icon: "information" },
 };
+
+/** Toast icons use the brand mark's tile shape (corner radius ≈ 26 % of the tile). */
+const ICON_SIZE = 36;
+const ICON_RADIUS = Math.round(ICON_SIZE * 0.26);
+/** The success mark plays its story faster here than on launch: about half a second. */
+const SUCCESS_MARK_TIME_SCALE = 0.6;
 
 const HAPTIC: Record<ToastType, Haptics.NotificationFeedbackType | null> = {
   success: Haptics.NotificationFeedbackType.Success,
@@ -64,9 +71,17 @@ export function ToastHost() {
           accessibilityHint="Tap to dismiss"
           className="flex-row items-center gap-3 rounded-2xl border border-line-soft bg-surface px-3.5 py-3"
         >
-          <View className="h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: tone.color }}>
-            <Ionicons name={style.icon} size={20} color={palette.white} />
-          </View>
+          {current.type === "success" ? (
+            // The launch mark, replayed: a list of tasks folds into a tick. Keyed so every success plays it.
+            <DoneMark key={current.id} size={ICON_SIZE} timeScale={SUCCESS_MARK_TIME_SCALE} />
+          ) : (
+            <View
+              className="items-center justify-center"
+              style={{ width: ICON_SIZE, height: ICON_SIZE, borderRadius: ICON_RADIUS, backgroundColor: tone.color }}
+            >
+              <Icon name={style.icon} size={20} color={palette.white} />
+            </View>
+          )}
           <View className="min-w-0 flex-1">
             <Text className="text-body-sm font-semibold text-fg" numberOfLines={2}>
               {current.title}
@@ -77,7 +92,7 @@ export function ToastHost() {
               </Text>
             ) : null}
           </View>
-          <Ionicons name="close" size={18} color={colors.textSubtle} />
+          <Icon name="close" size={18} color={colors.textSubtle} />
         </Pressable>
       </Animated.View>
     </View>

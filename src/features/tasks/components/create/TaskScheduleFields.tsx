@@ -1,7 +1,6 @@
-import { TouchableOpacity } from "@gorhom/bottom-sheet";
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { FormField } from "@/shared/ui/FormField";
 import type { PickerTarget } from "@/features/tasks/hooks/useTaskSchedulePicker";
 import { colors } from "@/shared/ui/theme";
@@ -40,12 +39,11 @@ function DateFieldButton({
 }) {
   return (
     <View style={{ flex: 1 }}>
-      <TouchableOpacity
-        activeOpacity={0.75}
+      <Pressable
         onPress={onPress}
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${value}`}
-        style={{
+        style={({ pressed }) => ({
           minHeight: 48,
           flexDirection: "row",
           alignItems: "center",
@@ -54,16 +52,17 @@ function DateFieldButton({
           borderColor: hasError ? colors.danger : colors.border,
           backgroundColor: colors.inputBg,
           paddingHorizontal: 12,
-        }}
+          opacity: pressed ? 0.75 : 1,
+        })}
       >
-        <Ionicons name="calendar-outline" size={16} color={colors.textMuted} />
+        <Icon name="calendar-outline" size={16} color={colors.textMuted} />
         <View style={{ marginLeft: 8, flex: 1, minWidth: 0 }}>
           <Text className="text-micro font-medium text-fg-faint">{label}</Text>
           <Text className="text-caption text-fg" numberOfLines={1}>
             {value}
           </Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     </View>
   );
 }
@@ -81,7 +80,7 @@ export function TaskScheduleFields({ values, onOpenPicker, errors }: TaskSchedul
           hasError={Boolean(errors?.startDate)}
           onPress={() => onOpenPicker("startDate")}
         />
-        <Ionicons name="arrow-forward" size={16} color={colors.textSubtle} />
+        <Icon name="arrow-forward" size={16} color={colors.textSubtle} />
         <DateFieldButton
           label="Due"
           value={formatDate(values.dueDate)}

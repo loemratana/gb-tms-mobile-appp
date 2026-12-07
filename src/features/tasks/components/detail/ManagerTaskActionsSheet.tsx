@@ -3,14 +3,11 @@ import {
   BottomSheetView,
   useBottomSheetSpringConfigs,
 } from "@gorhom/bottom-sheet";
-import Ionicons from "@expo/vector-icons/Ionicons";
 import {
   forwardRef,
   useCallback,
   useImperativeHandle,
-  useMemo,
   useRef,
-  type ComponentProps,
 } from "react";
 import { Pressable, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +18,9 @@ import {
   SheetHeader,
   useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
-import { colors } from "@/shared/ui/theme";
+import { Icon, type IconName } from "@/shared/ui/Icon";
+import { selectionFeedback } from "@/shared/lib/haptics";
+import { colors, getAndroidRipple, pressFeedback, toneColors, type Tone } from "@/shared/ui/theme";
 
 export type ManagerTaskActionsSheetRef = {
   present: () => void;
@@ -38,34 +37,39 @@ type ManagerTaskActionsSheetProps = {
   canDelete?: boolean;
 };
 
-type ActionKey =
-  | "reassign"
-  | "change_priority"
-  | "delete";
+type ActionKey = "reassign" | "change_priority" | "delete";
 
-const ACTIONS: {
+type ActionItem = {
   key: ActionKey;
   title: string;
-  icon: ComponentProps<typeof Ionicons>["name"];
-  color: string;
-}[] = [
+  subtitle: string;
+  icon: IconName;
+  tone: Tone;
+  isDestructive?: boolean;
+};
+
+const ACTIONS: ActionItem[] = [
   {
     key: "reassign",
-    title: "Reassign Task",
+    title: "Reassign task",
+    subtitle: "Change who is responsible for this task",
     icon: "person-add-outline",
-    color: colors.brand,
+    tone: "info",
   },
   {
     key: "change_priority",
-    title: "Change Priority",
+    title: "Change priority",
+    subtitle: "Update urgency level from Low to Urgent",
     icon: "flag-outline",
-    color: colors.warning,
+    tone: "warning",
   },
   {
     key: "delete",
-    title: "Delete Task",
+    title: "Delete task",
+    subtitle: "Permanently remove this task and its subtasks",
     icon: "trash-outline",
-    color: colors.danger,
+    tone: "error",
+    isDestructive: true,
   },
 ];
 
@@ -85,7 +89,6 @@ export const ManagerTaskActionsSheet = forwardRef<
   const sheetRef = useRef<BottomSheetModal>(null);
   const pendingActionRef = useRef<ActionKey | null>(null);
   const insets = useSafeAreaInsets();
-  const snapPoints = useMemo(() => [canDelete ? "50%" : "42%"], [canDelete]);
 
   const animationConfigs = useBottomSheetSpringConfigs({
     damping: 80,
@@ -112,22 +115,21 @@ export const ManagerTaskActionsSheet = forwardRef<
   }, [onReassign, onChangePriority, onDelete]);
 
   const handleAction = (key: ActionKey) => {
+    selectionFeedback();
     pendingActionRef.current = key;
     sheetRef.current?.dismiss();
   };
 
-  const visibleActions = ACTIONS.filter((action) => {
+  const primaryActions = ACTIONS.filter((action) => {
+    if (action.isDestructive) return false;
     if (action.key === "reassign") return canReassign;
-    if (action.key === "delete") return canDelete && Boolean(onDelete);
     return true;
   });
+  const deleteAction = canDelete && Boolean(onDelete) ? ACTIONS.find((action) => action.isDestructive) : undefined;
 
   return (
     <BottomSheetModal
       ref={sheetRef}
-      index={0}
-      snapPoints={snapPoints}
-      enableDynamicSizing={false}
       enablePanDownToClose
       animateOnMount
       animationConfigs={animationConfigs}
@@ -144,51 +146,71 @@ export const ManagerTaskActionsSheet = forwardRef<
         }}
       >
         <SheetHeader
-          title="Task Actions"
-          subtitle="Manage this task"
+          title="Task actions"
+          subtitle="Manage assignees, priority, or remove this task"
           onClose={() => sheetRef.current?.dismiss()}
         />
 
-        <View className="overflow-hidden rounded-2xl border border-line bg-surface">
-          {visibleActions.map((action, index) => {
-            const isLast = index === visibleActions.length - 1;
-
+        <View className="gap-2">
+          {primaryActions.map((action) => {
+            const tone = toneColors[action.tone];
             return (
               <Pressable
                 key={action.key}
                 onPress={() => handleAction(action.key)}
+                android_ripple={getAndroidRipple()}
                 accessibilityRole="button"
                 accessibilityLabel={action.title}
-                className={`flex-row items-center px-3.5 py-3.5 ${
-                  isLast ? "" : "border-b border-line-soft"
+                accessibilityHint={action.subtitle}
+                className={`flex-row items-center gap-3 rounded-xl bg-field px-3.5 py-3 ${
+                  pressFeedback.showsPressedHighlight ? "active:bg-subtle" : ""
                 }`}
-                style={({ pressed }) => [{ opacity: pressed ? 0.7 : 1 }]}
               >
                 <View
-                  className="mr-3 h-10 w-10 items-center justify-center rounded-xl"
-                  style={{ backgroundColor: action.color }}
+                  className="h-10 w-10 items-center justify-center rounded-xl"
+                  style={{ backgroundColor: tone.subtle }}
                 >
-                  <Ionicons name={action.icon} size={18} color={colors.textInverse} />
+                  <Icon name={action.icon} size={18} color={tone.color} />
                 </View>
 
-                <Text className="flex-1 text-body font-semibold text-fg">
-                  {action.title}
-                </Text>
+                <View className="min-w-0 flex-1">
+                  <Text className="text-body-sm font-semibold text-fg">{action.title}</Text>
+                  <Text className="mt-0.5 text-caption text-fg-soft" numberOfLines={1}>
+                    {action.subtitle}
+                  </Text>
+                </View>
 
-                <Ionicons name="chevron-forward" size={18} color={colors.textSubtle} />
+                <Icon name="chevron-forward" size={16} color={colors.textSubtle} />
               </Pressable>
             );
           })}
         </View>
 
-        <Pressable
-          onPress={() => sheetRef.current?.dismiss()}
-          accessibilityRole="button"
-          accessibilityLabel="Cancel"
-          className="mt-3 items-center rounded-2xl bg-subtle py-3.5"
-        >
-          <Text className="text-body font-semibold text-fg-sub">Cancel</Text>
-        </Pressable>
+        {deleteAction ? (
+          <View className="mt-3 border-t border-line-soft pt-3">
+            <Pressable
+              onPress={() => handleAction(deleteAction.key)}
+              android_ripple={getAndroidRipple()}
+              accessibilityRole="button"
+              accessibilityLabel={deleteAction.title}
+              accessibilityHint={deleteAction.subtitle}
+              className={`flex-row items-center gap-3 rounded-xl bg-error-subtle px-3.5 py-3 ${
+                pressFeedback.showsPressedHighlight ? "active:opacity-80" : ""
+              }`}
+            >
+              <View className="h-10 w-10 items-center justify-center rounded-xl bg-surface">
+                <Icon name={deleteAction.icon} size={18} color={toneColors.error.color} />
+              </View>
+
+              <View className="min-w-0 flex-1">
+                <Text className="text-body-sm font-semibold text-error-fg">{deleteAction.title}</Text>
+                <Text className="mt-0.5 text-caption text-error-fg" style={{ opacity: 0.85 }} numberOfLines={1}>
+                  {deleteAction.subtitle}
+                </Text>
+              </View>
+            </Pressable>
+          </View>
+        ) : null}
       </BottomSheetView>
     </BottomSheetModal>
   );

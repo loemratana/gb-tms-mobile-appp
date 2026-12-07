@@ -1,6 +1,5 @@
-import type Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 
+import type { IconName } from "@/shared/ui/Icon";
 import { StateView, type StateViewVariant } from "@/shared/ui/StateView";
 import type { TeamRosterStatus } from "@/features/team/hooks/useTeamRoster";
 
@@ -13,7 +12,7 @@ type TeamStateProps = {
 
 const CONTENT: Record<
   TeamStateVariant,
-  { kind: StateViewVariant; icon: ComponentProps<typeof Ionicons>["name"]; title: string; message: string; canRetry: boolean }
+  { kind: StateViewVariant; icon: IconName; title: string; message: string; canRetry: boolean }
 > = {
   profileError: {
     kind: "error",

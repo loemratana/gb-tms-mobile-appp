@@ -1,1 +1,1 @@
-export { default } from "@/features/team/screens/ManagerTeamScreen";
+export { default } from "@/features/team/screens/TeamScreen";

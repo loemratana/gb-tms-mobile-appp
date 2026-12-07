@@ -1,13 +1,13 @@
 export type LeaderboardPeriod = "MONTHLY" | "QUARTERLY";
 
-/** GET /performance/leaderboard query. `month` is used for MONTHLY, `quarter` for QUARTERLY. */
+/** GET /performance/leaderboard query: a date range, both ends inclusive. */
 export type LeaderboardParams = {
   /** Omit for the caller's own department. */
   departmentId?: string;
-  period: LeaderboardPeriod;
-  year: number;
-  month?: number;
-  quarter?: number;
+  /** yyyy-MM-dd */
+  from: string;
+  /** yyyy-MM-dd */
+  to: string;
   limit?: number;
 };
 
@@ -49,7 +49,8 @@ export type LeaderboardEntry = {
 export type LeaderboardResponse = {
   departmentId: string;
   departmentName: string;
-  period: LeaderboardPeriod;
+  /** null: the ranking was asked for by date range (which is how the app asks). */
+  period: LeaderboardPeriod | null;
   /** "YYYY-MM-DD", inclusive. */
   from: string;
   to: string;

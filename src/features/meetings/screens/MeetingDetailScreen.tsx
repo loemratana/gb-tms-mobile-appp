@@ -1,10 +1,10 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
@@ -20,11 +20,11 @@ import { formatDateKey, formatTimeRange } from "@/features/meetings/utils/meetin
 import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
 import { colors } from "@/shared/ui/theme";
 
-function InfoRow({ icon, children }: { icon: ComponentProps<typeof Ionicons>["name"]; children: ReactNode }) {
+function InfoRow({ icon, children }: { icon: IconName; children: ReactNode }) {
   return (
     <View className="flex-row items-start gap-3">
       <View className="h-9 w-9 items-center justify-center rounded-full bg-brand-subtle">
-        <Ionicons name={icon} size={17} color={colors.brandStrong} />
+        <Icon name={icon} size={17} color={colors.brandStrong} />
       </View>
       <View className="min-w-0 flex-1 justify-center" style={{ minHeight: 36 }}>
         {children}

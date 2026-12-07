@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { ActivityIndicator, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import type { BookingPreviewResponse } from "@/features/meetings/types/meeting.types";
 import { colors, toneColors, type Tone } from "@/shared/ui/theme";
 
@@ -12,7 +12,7 @@ type BookingPreviewNoticeProps = {
 function Line({ tone, icon, text }: { tone: Tone; icon: "people-outline" | "alert-circle-outline" | "time-outline"; text: string }) {
   return (
     <View className="flex-row items-start gap-2">
-      <Ionicons name={icon} size={16} color={toneColors[tone].color} style={{ marginTop: 1 }} />
+      <Icon name={icon} size={16} color={toneColors[tone].color} style={{ marginTop: 1 }} />
       <Text className="min-w-0 flex-1 text-caption" style={{ color: toneColors[tone].fg }}>
         {text}
       </Text>

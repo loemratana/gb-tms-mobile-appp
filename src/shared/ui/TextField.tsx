@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { forwardRef, useState, type ComponentProps } from "react";
+import { forwardRef, useState } from "react";
 import { Pressable, Text, View, type TextInputInstance } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { colors, fontSize } from "@/shared/ui/theme";
 
 import { UncontrolledTextInput, type UncontrolledTextInputProps } from "./UncontrolledTextInput";
@@ -13,7 +13,7 @@ type TextFieldProps = Omit<UncontrolledTextInputProps, "style" | "className" | "
   error?: string;
   /** Red border without a message, for forms that show errors in their own row. */
   isInvalid?: boolean;
-  icon?: ComponentProps<typeof Ionicons>["name"];
+  icon?: IconName;
   /** Hides the text, with a show/hide toggle. */
   isPassword?: boolean;
 };
@@ -45,7 +45,7 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
       >
         {icon ? (
           <View className={multiline ? "mr-2.5 mt-0.5" : "mr-2.5"}>
-            <Ionicons name={icon} size={18} color={iconColor} />
+            <Icon name={icon} size={18} color={iconColor} />
           </View>
         ) : null}
 
@@ -86,14 +86,14 @@ export const TextField = forwardRef<TextInputInstance, TextFieldProps>(function 
             accessibilityLabel={isPasswordVisible ? "Hide password" : "Show password"}
             className="ml-2 h-8 w-8 items-center justify-center rounded-lg active:bg-subtle"
           >
-            <Ionicons name={isPasswordVisible ? "eye-off-outline" : "eye-outline"} size={19} color={colors.textMuted} />
+            <Icon name={isPasswordVisible ? "eye-off-outline" : "eye-outline"} size={19} color={colors.textMuted} />
           </Pressable>
         ) : null}
       </View>
 
       {error ? (
         <View className="mt-1.5 flex-row items-center gap-1.5 px-1">
-          <Ionicons name="alert-circle" size={14} color={colors.danger} />
+          <Icon name="alert-circle" size={14} color={colors.danger} />
           <Text className="flex-1 text-label font-medium text-error">{error}</Text>
         </View>
       ) : null}

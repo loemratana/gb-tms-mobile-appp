@@ -3,13 +3,13 @@ import { useRef } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 
 import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
-import { useTabBarInset } from "@/shared/ui/navigation/ModernTabBar";
+import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StateView } from "@/shared/ui/StateView";
-import { getSettingsPathForRole } from "@/features/auth/utils/navigation";
+import { getMyProgressPathForRole, getSettingsPathForRole } from "@/features/auth/utils/navigation";
 import {
   EditProfileBottomSheet,
   type EditProfileBottomSheetRef,
@@ -20,6 +20,18 @@ import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useSignOutConfirmation } from "@/features/profile/hooks/useSignOutConfirmation";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
 import { useAuthStore } from "@/features/auth/stores/authStore";
+import type { ProfileDetail } from "@/features/profile/utils/profile";
+import { colors, toneColors } from "@/shared/ui/theme";
+
+/** Icon square colour per detail, iOS Settings style. Functions: read on render so they follow light/dark. */
+const DETAIL_ICON_BACKGROUND: Record<ProfileDetail["key"], () => string> = {
+  email: () => colors.brand,
+  phone: () => colors.success,
+  birthday: () => toneColors.error.color,
+  position: () => colors.warning,
+  department: () => toneColors.violet.color,
+  manager: () => colors.info,
+};
 
 /** Profile tab for both roles: who you are, your performance, a way into Settings, and sign-out. */
 export default function ProfileScreen() {
@@ -75,11 +87,11 @@ export default function ProfileScreen() {
       <ScrollView
         className="flex-1"
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingTop: 20, paddingBottom: tabBarInset + 24, gap: 24 }}
+        contentContainerStyle={{ paddingBottom: tabBarInset + 24, gap: 24 }}
         refreshControl={<RefreshControl refreshing={profile.isRefreshing} onRefresh={profile.refetch} />}
       >
         {/* Identity */}
-        <View className="items-center px-4">
+        <View className="items-center bg-surface px-4 pb-6 pt-3">
           <Avatar name={user.name || "?"} imageUrl={user.avatarUrl} size={88} />
           <Text
             className="mt-3 text-display font-bold text-fg text-center"
@@ -111,6 +123,7 @@ export default function ProfileScreen() {
               <SettingsRow
                 key={detail.key}
                 icon={detail.icon}
+                iconBackground={DETAIL_ICON_BACKGROUND[detail.key]()}
                 label={detail.label}
                 description={detail.value ?? "Not set"}
                 isDescriptionEmpty={detail.value === null}
@@ -119,6 +132,17 @@ export default function ProfileScreen() {
             ))}
           </SettingsGroup>
         ) : null}
+
+        {/* Streak and weekly recap live on their own screen so Profile stays short. */}
+        <SettingsGroup>
+          <SettingsRow
+            icon="flame"
+            iconBackground={toneColors.warning.color}
+            label="My progress"
+            description="On-time streak and weekly recap"
+            onPress={role ? () => router.push(getMyProgressPathForRole(role)) : undefined}
+          />
+        </SettingsGroup>
 
         {/* Performance */}
         <View className="px-4">

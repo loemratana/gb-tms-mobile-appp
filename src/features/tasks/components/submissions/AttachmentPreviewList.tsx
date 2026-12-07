@@ -1,8 +1,8 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
 import {
   formatFileSize,
@@ -27,7 +27,7 @@ function RemoveButton({ label, onPress }: { label: string; onPress: () => void }
       accessibilityLabel={`Remove ${label}`}
       className="h-6 w-6 items-center justify-center rounded-full bg-black/60"
     >
-      <Ionicons name="close" size={14} color={palette.white} />
+      <Icon name="close" size={14} color={palette.white} />
     </Pressable>
   );
 }
@@ -72,38 +72,40 @@ export function AttachmentPreviewList({ attachments, onRemove }: AttachmentPrevi
       ) : null}
 
       {documents.length > 0 ? (
-        <View className="overflow-hidden rounded-xl border border-line">
-          {documents.map((item, index) => (
-            <View
-              key={item.id}
-              className={`flex-row items-center gap-3 bg-surface px-3 py-2.5 ${
-                index > 0 ? "border-t border-line-soft" : ""
-              }`}
-            >
-              <View className="h-9 w-9 items-center justify-center rounded-lg bg-subtle">
-                <Ionicons
-                  name={getDocumentIcon(item.mimeType, item.name)}
-                  size={18}
-                  color={palette.gray[600]}
-                />
-              </View>
-              <View className="min-w-0 flex-1">
-                <Text className="text-caption font-medium text-fg" numberOfLines={1}>
-                  {item.name}
-                </Text>
-                <Text className="text-micro text-fg-faint">{formatFileSize(item.size)}</Text>
-              </View>
-              <Pressable
-                onPress={() => onRemove(item.id)}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${item.name}`}
-                className="h-8 w-8 items-center justify-center rounded-full active:bg-subtle"
+        <View className="rounded-xl bg-surface">
+          <View className="overflow-hidden rounded-xl">
+            {documents.map((item, index) => (
+              <View
+                key={item.id}
+                className={`flex-row items-center gap-3 bg-surface px-3 py-2.5 ${
+                  index > 0 ? "border-t border-line-soft" : ""
+                }`}
               >
-                <Ionicons name="close" size={18} color={palette.gray[500]} />
-              </Pressable>
-            </View>
-          ))}
+                <View className="h-9 w-9 items-center justify-center rounded-lg bg-subtle">
+                  <Icon
+                    name={getDocumentIcon(item.mimeType, item.name)}
+                    size={18}
+                    color={palette.gray[600]}
+                  />
+                </View>
+                <View className="min-w-0 flex-1">
+                  <Text className="text-caption font-medium text-fg" numberOfLines={1}>
+                    {item.name}
+                  </Text>
+                  <Text className="text-micro text-fg-faint">{formatFileSize(item.size)}</Text>
+                </View>
+                <Pressable
+                  onPress={() => onRemove(item.id)}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Remove ${item.name}`}
+                  className="h-8 w-8 items-center justify-center rounded-full active:bg-subtle"
+                >
+                  <Icon name="close" size={18} color={palette.gray[500]} />
+                </Pressable>
+              </View>
+            ))}
+          </View>
         </View>
       ) : null}
 

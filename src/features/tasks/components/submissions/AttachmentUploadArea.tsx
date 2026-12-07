@@ -1,9 +1,8 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import * as DocumentPicker from "expo-document-picker";
 import * as ImagePicker from "expo-image-picker";
-import type { ComponentProps } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { isImageMime, type WorkAttachment } from "@/features/tasks/types/workUpdate.types";
 import { palette } from "@/shared/ui/theme";
 import { toast } from "@/shared/stores/toastStore";
@@ -36,7 +35,7 @@ function toAttachment(asset: {
 }
 
 type SourceButtonProps = {
-  icon: ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
   isDisabled: boolean;
   onPress: () => void;
@@ -53,7 +52,7 @@ function SourceButton({ icon, label, isDisabled, onPress }: SourceButtonProps) {
       className="h-[72px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-dashed border-line-strong bg-field active:bg-subtle"
       style={{ opacity: isDisabled ? 0.5 : 1 }}
     >
-      <Ionicons name={icon} size={20} color={palette.gray[700]} />
+      <Icon name={icon} size={20} color={palette.gray[700]} />
       <Text className="text-label font-semibold text-fg-sub">{label}</Text>
     </Pressable>
   );

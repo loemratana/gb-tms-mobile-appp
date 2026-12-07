@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { BottomSheetModal, BottomSheetScrollView } from "@gorhom/bottom-sheet";
 import {
   forwardRef,
@@ -11,6 +10,7 @@ import {
 import { Pressable, Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import {
   SheetHeader,
@@ -130,7 +130,7 @@ function ReminderSheetContent({
             </View>
           ) : form.isError ? (
             <View className="items-center rounded-2xl border border-line bg-field px-6 py-8">
-              <Ionicons
+              <Icon
                 name="cloud-offline-outline"
                 size={24}
                 color={palette.gray[400]}
@@ -166,7 +166,7 @@ function ReminderSheetContent({
                       : palette.gray[200],
                   }}
                 >
-                  <Ionicons
+                  <Icon
                     name={form.isEnabled ? "alarm" : "alarm-outline"}
                     size={22}
                     color={
@@ -178,7 +178,7 @@ function ReminderSheetContent({
                   <Text className="text-body font-semibold text-fg">
                     Alarm reminders
                   </Text>
-                  <Text className="mt-0.5 text-label leading-[17px] text-fg-soft">
+                  <Text className="mt-0.5 text-label text-fg-soft">
                     {form.isEnabled
                       ? "Rings every day at the times below while the task is open."
                       : "Off — you won't be reminded about this task."}

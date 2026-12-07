@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 
 import { NotificationSheetProvider } from "@/features/notifications/components/NotificationSheetProvider";
 import { CreateTaskSheetProvider } from "@/features/tasks/components/create/CreateTaskSheetProvider";
+import { CelebrationPopup } from "@/features/celebrations/components/CelebrationPopup";
 import { PerformanceAwardPopup } from "@/features/team/components/PerformanceAwardPopup";
 
 export default function ManagerLayout() {
@@ -95,6 +96,13 @@ export default function ManagerLayout() {
             }}
           />
           <Stack.Screen
+            name="my-progress"
+            options={{
+              animation: "slide_from_right",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
             name="settings"
             options={{
               animation: "slide_from_right",
@@ -117,6 +125,7 @@ export default function ManagerLayout() {
           />
         </Stack>
         <PerformanceAwardPopup />
+        <CelebrationPopup />
       </CreateTaskSheetProvider>
     </NotificationSheetProvider>
   );

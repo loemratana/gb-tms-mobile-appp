@@ -1,7 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 import { Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import { colors } from "@/shared/ui/theme";
 
@@ -11,14 +10,14 @@ type StateViewProps = {
   variant: StateViewVariant;
   title: string;
   message?: string;
-  icon?: ComponentProps<typeof Ionicons>["name"];
+  icon?: IconName;
   actionLabel?: string;
   onPressAction?: () => void;
   /** Inside a card/list area (padded panel) vs. filling a screen region. */
   isCompact?: boolean;
 };
 
-const DEFAULT_ICON: Record<StateViewVariant, ComponentProps<typeof Ionicons>["name"]> = {
+const DEFAULT_ICON: Record<StateViewVariant, IconName> = {
   empty: "file-tray-outline",
   error: "cloud-offline-outline",
 };
@@ -43,7 +42,7 @@ export function StateView({
           variant === "error" ? "bg-error-subtle" : "bg-subtle"
         }`}
       >
-        <Ionicons
+        <Icon
           name={icon ?? DEFAULT_ICON[variant]}
           size={24}
           color={variant === "error" ? colors.danger : colors.textSubtle}

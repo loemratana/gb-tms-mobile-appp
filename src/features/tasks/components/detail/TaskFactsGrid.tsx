@@ -1,10 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
-import { colors } from "@/shared/ui/theme";
+import { Icon, type IconName } from "@/shared/ui/Icon";
+import { colors, getAndroidRipple, pressFeedback } from "@/shared/ui/theme";
 
-type IconName = ComponentProps<typeof Ionicons>["name"];
 
 export type TaskFact = {
   key: string;
@@ -34,11 +33,11 @@ export function TaskFactsGrid({ facts }: { facts: TaskFact[] }) {
         const body = (
           <>
             <View className="flex-row items-center gap-1.5">
-              <Ionicons name={fact.icon} size={14} color={colors.textSubtle} />
+              <Icon name={fact.icon} size={14} color={colors.textSubtle} />
               <Text className="flex-1 text-micro font-semibold uppercase tracking-wide text-fg-faint">
                 {fact.label}
               </Text>
-              {fact.onPress ? <Ionicons name="chevron-forward" size={14} color={colors.textSubtle} /> : null}
+              {fact.onPress ? <Icon name="chevron-forward" size={14} color={colors.textSubtle} /> : null}
             </View>
             <View className="mt-1.5">
               {typeof fact.value === "string" ? (
@@ -63,7 +62,7 @@ export function TaskFactsGrid({ facts }: { facts: TaskFact[] }) {
           </>
         );
 
-        const className = `w-1/2 py-3 ${isRightColumn ? "border-l border-line-soft pl-3.5" : "pr-3.5"} ${
+        const className = `w-1/2 px-3.5 py-3.5 ${isRightColumn ? "border-l border-line-soft" : ""} ${
           isLastRow ? "" : "border-b border-line-soft"
         }`;
 
@@ -71,9 +70,10 @@ export function TaskFactsGrid({ facts }: { facts: TaskFact[] }) {
           <Pressable
             key={fact.key}
             onPress={fact.onPress}
+            android_ripple={getAndroidRipple()}
             accessibilityRole="button"
             accessibilityLabel={fact.accessibilityLabel}
-            className={`${className} active:bg-field`}
+            className={`${className} ${pressFeedback.showsPressedHighlight ? "active:bg-field" : ""}`}
           >
             {body}
           </Pressable>

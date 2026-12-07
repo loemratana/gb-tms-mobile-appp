@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import {
@@ -31,7 +31,7 @@ function ReasonOption({
   onPress,
 }: {
   label: string;
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   isSelected: boolean;
   onPress: () => void;
 }) {
@@ -48,13 +48,13 @@ function ReasonOption({
       <View
         className={`h-9 w-9 items-center justify-center rounded-full ${isSelected ? "bg-brand" : "bg-surface"}`}
       >
-        <Ionicons name={icon} size={17} color={isSelected ? palette.white : colors.textMuted} />
+        <Icon name={icon} size={17} color={isSelected ? palette.white : colors.textMuted} />
       </View>
       {/* No fixed line height: Khmer stacks vowels and subscripts above and below the line. */}
       <Text className={`flex-1 py-0.5 text-body-sm ${isSelected ? "font-semibold text-brand-strong" : "text-fg"}`}>
         {label}
       </Text>
-      <Ionicons
+      <Icon
         name={isSelected ? "checkmark-circle" : "ellipse-outline"}
         size={22}
         color={isSelected ? colors.brand : colors.textSubtle}
@@ -109,7 +109,7 @@ export function LateReasonPopup({
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View className="items-center px-5 pt-6">
                 <View className="h-14 w-14 items-center justify-center rounded-full bg-warning-subtle">
-                  <Ionicons name="time" size={28} color={colors.warning} />
+                  <Icon name="time" size={28} color={colors.warning} />
                 </View>
                 <Text className="mt-3 py-1 text-center text-title font-bold text-fg" accessibilityRole="header">
                   ហេតុអ្វីបានជាដាក់ស្នើយឺត?

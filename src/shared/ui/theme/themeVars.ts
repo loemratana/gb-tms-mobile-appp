@@ -29,7 +29,10 @@ function toVariables(tree: TokenTree, prefix = "--color"): Record<string, string
 }
 
 /**
- * Colour-class variables for the active scheme. Applied once on a View at the app root, so every
- * `bg-surface`, `text-fg`… below it resolves to the light or dark token set.
+ * Colour-class variables for the active scheme. Applied on a View at the app root (see
+ * `AppProviders`), so every `bg-surface`, `text-fg`… below it resolves to the light or dark set.
+ * Call it on render: the result changes when the phone switches appearance.
  */
-export const themeVars = vars(toVariables(themeTokens));
+export function getThemeVars(): ReturnType<typeof vars> {
+  return vars(toVariables(themeTokens));
+}

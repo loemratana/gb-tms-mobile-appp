@@ -44,7 +44,7 @@ export default function CheckInCodeScreen() {
             onPressAction={() => void code.refetch()}
           />
         ) : (
-          <View className="w-full items-center rounded-3xl border border-line bg-surface p-6">
+          <View className="w-full items-center rounded-3xl bg-surface p-6">
             <Text className="text-center text-title font-semibold text-fg" accessibilityRole="header">
               {code.data.title}
             </Text>

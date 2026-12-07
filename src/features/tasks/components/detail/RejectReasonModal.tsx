@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useState } from "react";
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { SUBMISSION_LIMITS } from "@/features/tasks/types/submission.types";
@@ -65,7 +65,7 @@ export function RejectReasonModal({
             <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
               <View className="items-center px-5 pt-6">
                 <View className="h-14 w-14 items-center justify-center rounded-full bg-error-subtle">
-                  <Ionicons name="arrow-undo" size={26} color={colors.danger} />
+                  <Icon name="arrow-undo" size={26} color={colors.danger} />
                 </View>
                 <Text className="mt-3 text-center text-title font-bold text-fg" accessibilityRole="header">
                   Reject submission

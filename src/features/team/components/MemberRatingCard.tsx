@@ -6,10 +6,10 @@ import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import { LeaderboardPeriodPicker } from "@/features/team/components/LeaderboardPeriodPicker";
 import { StarRating } from "@/features/team/components/StarRating";
+import { useCurrentLeaderboard } from "@/features/team/hooks/useCurrentLeaderboard";
 import { useLeaderboard } from "@/features/team/hooks/useLeaderboard";
 import type { LeaderboardComponents } from "@/features/team/types/leaderboard.types";
 import {
-  currentSelection,
   formatScore,
   toLeaderboardParams,
   type LeaderboardSelection,
@@ -39,15 +39,18 @@ function toneFor(value: number): Tone {
 
 /** One person's stars, rank and score breakdown for a month or quarter (from the department leaderboard). */
 export function MemberRatingCard({ userId, departmentId }: MemberRatingCardProps) {
-  const [selection, setSelection] = useState<LeaderboardSelection>(() => currentSelection("MONTHLY"));
+  // Until the viewer picks a period, show "now": this month, or last month while nobody is rated yet.
+  const now = useCurrentLeaderboard(departmentId);
+  const [pickedSelection, setSelection] = useState<LeaderboardSelection | null>(null);
+  const selection = pickedSelection ?? now.selection;
   const params = useMemo(() => toLeaderboardParams(selection, departmentId), [selection, departmentId]);
-  const leaderboardQuery = useLeaderboard(params);
+  const leaderboardQuery = useLeaderboard(params, !now.isLoading);
   const leaderboard = leaderboardQuery.data;
   const entry = leaderboard?.entries.find((candidate) => candidate.userId === userId);
   const ratedCount = leaderboard?.entries.filter((candidate) => candidate.rated).length ?? 0;
 
   const renderBody = () => {
-    if (leaderboardQuery.isLoading) return <SkeletonBlock height={180} radius={12} className="w-full" />;
+    if (now.isLoading || leaderboardQuery.isLoading) return <SkeletonBlock height={180} radius={12} className="w-full" />;
     if (leaderboardQuery.isError || !leaderboard) {
       return (
         <StateView
@@ -66,9 +69,11 @@ export function MemberRatingCard({ userId, departmentId }: MemberRatingCardProps
       return (
         <View className="items-center py-3">
           <StarRating value={0} size={20} />
-          <Text className="mt-2 text-body-sm font-semibold text-fg">Not rated yet</Text>
+          <Text className="mt-2 text-body-sm font-semibold text-fg">{tasks === 0 ? "No tasks yet" : "Not rated yet"}</Text>
           <Text className="mt-1 text-center text-caption text-fg-soft">
-            {tasks} of {leaderboard.minTasksForRating} tasks needed in this period.
+            {tasks === 0
+              ? "Stars appear once they deliver a task, or one passes its due date, in this period."
+              : `${tasks} of ${leaderboard.minTasksForRating} tasks needed in this period.`}
           </Text>
         </View>
       );
@@ -122,7 +127,7 @@ export function MemberRatingCard({ userId, departmentId }: MemberRatingCardProps
     );
   };
 
-  // Shown in the member page's "Star rating" sheet, which supplies the title.
+  // Shown in the member page's "Star rating" section, which supplies the title and card.
   return (
     <View>
       <LeaderboardPeriodPicker value={selection} onChange={setSelection} />

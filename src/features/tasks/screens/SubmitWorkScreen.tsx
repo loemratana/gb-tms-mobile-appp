@@ -1,9 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { FormField } from "@/shared/ui/FormField";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
@@ -19,7 +19,7 @@ import { WORK_NOTE_PHRASES } from "@/features/tasks/utils/submissionPhrases";
 import { colors, palette } from "@/shared/ui/theme";
 
 const FLOATING_SHADOW = Platform.select({
-  ios: { shadowColor: palette.blue[700], shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12 },
+  ios: { get shadowColor() { return palette.blue[700]; }, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12 },
   android: { elevation: 4 },
 });
 
@@ -35,7 +35,7 @@ function Notice({
   tone,
   children,
 }: {
-  icon: keyof typeof Ionicons.glyphMap;
+  icon: IconName;
   tone: "info" | "error" | "neutral";
   children: ReactNode;
 }) {
@@ -46,7 +46,7 @@ function Notice({
   }[tone];
   return (
     <View className={`mt-3 flex-row items-start gap-2 rounded-xl px-3 py-2.5 ${style.bg}`}>
-      <Ionicons name={icon} size={18} color={style.color} style={{ marginTop: 1 }} />
+      <Icon name={icon} size={18} color={style.color} style={{ marginTop: 1 }} />
       <View className="min-w-0 flex-1">{children}</View>
     </View>
   );
@@ -201,7 +201,7 @@ export default function SubmitWorkScreen() {
               <ActivityIndicator size="small" color={palette.white} />
             ) : (
               <>
-                <Ionicons name="paper-plane" size={17} color={form.canSubmit ? palette.white : palette.gray[400]} />
+                <Icon name="paper-plane" size={17} color={form.canSubmit ? palette.white : palette.gray[400]} />
                 <Text className={`text-body font-semibold ${form.canSubmit ? "text-white" : "text-fg-faint"}`}>
                   Submit for review
                 </Text>

@@ -180,7 +180,7 @@ function PickerSpinner({
         value={value}
         mode={mode}
         display={Platform.OS === "ios" ? "spinner" : "default"}
-        themeVariant={isDarkMode ? "dark" : "light"}
+        themeVariant={isDarkMode() ? "dark" : "light"}
         textColor={colors.text}
         accentColor={colors.brand}
         minimumDate={minimumDate}

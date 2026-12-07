@@ -1,9 +1,9 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import * as WebBrowser from "expo-web-browser";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { ImageViewerModal } from "@/shared/ui/ImageViewerModal";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
@@ -68,7 +68,7 @@ function SubmissionContent({
     <View className="gap-3 pt-3">
       {submission.late ? (
         <View className="flex-row items-start gap-2">
-          <Ionicons name="alert-circle" size={15} color={colors.danger} style={{ marginTop: 2 }} />
+          <Icon name="alert-circle" size={15} color={colors.danger} style={{ marginTop: 2 }} />
           <Text className="flex-1 text-caption text-error-fg">
             <Text className="font-semibold">Submitted late</Text>
             {submission.lateReason ? ` — ${submission.lateReason}` : ""}
@@ -113,7 +113,7 @@ function SubmissionContent({
               }`}
             >
               <View className="h-9 w-9 items-center justify-center rounded-lg bg-subtle">
-                <Ionicons name={getDocumentIcon(file.contentType, file.originalName)} size={18} color={colors.textMuted} />
+                <Icon name={getDocumentIcon(file.contentType, file.originalName)} size={18} color={colors.textMuted} />
               </View>
               <View className="min-w-0 flex-1">
                 <Text className="text-caption font-medium text-fg" numberOfLines={1}>
@@ -121,7 +121,7 @@ function SubmissionContent({
                 </Text>
                 <Text className="text-micro text-fg-faint">{formatFileSize(file.size)}</Text>
               </View>
-              <Ionicons name="open-outline" size={16} color={colors.textSubtle} />
+              <Icon name="open-outline" size={16} color={colors.textSubtle} />
             </Pressable>
           ))}
         </View>
@@ -135,7 +135,7 @@ function ReviewFooter({ submission }: { submission: TaskSubmissionResponse }) {
   if (submission.status === "PENDING") {
     return (
       <View className="mt-3 flex-row items-center gap-2">
-        <Ionicons name="time-outline" size={16} color={colors.warning} />
+        <Icon name="time-outline" size={16} color={colors.warning} />
         <Text className="text-label text-fg-soft">Waiting for a reviewer</Text>
       </View>
     );
@@ -147,7 +147,7 @@ function ReviewFooter({ submission }: { submission: TaskSubmissionResponse }) {
   return (
     <View className="mt-3 rounded-xl bg-field px-3 py-2.5">
       <View className="flex-row items-center gap-2">
-        <Ionicons
+        <Icon
           name={isApproved ? "checkmark-circle" : "close-circle"}
           size={16}
           color={isApproved ? colors.success : colors.danger}
@@ -228,7 +228,7 @@ function EarlierSubmission({
         <SubmissionHeader
           submission={submission}
           trailing={
-            <Ionicons name={isExpanded ? "chevron-up" : "chevron-down"} size={16} color={colors.textSubtle} />
+            <Icon name={isExpanded ? "chevron-up" : "chevron-down"} size={16} color={colors.textSubtle} />
           }
         />
       </Pressable>

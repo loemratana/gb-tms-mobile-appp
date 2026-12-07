@@ -17,6 +17,10 @@ export const componentRadius = {
   button: radius.md,
   input: radius.md,
   card: radius.lg,
+  /** Grouped list sections (rows on a white surface). */
+  list: 14,
+  /** Search field. */
+  search: 10,
   chip: radius.full,
   avatar: radius.full,
   sheet: radius["2xl"],

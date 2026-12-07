@@ -30,6 +30,7 @@ import {
   useDepartments,
   useDepartmentTree,
 } from "@/features/departments/hooks/useDepartments";
+import type { PickerOption } from "@/features/tasks/components/shared/OptionPickerSheet";
 import type { DepartmentTreeNode } from "@/features/departments/types/department.types";
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
 import type { CreateTaskRequest } from "@/features/tasks/types/task.types";
@@ -110,30 +111,45 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
   const [pickedDepartmentId, setPickedDepartmentId] = useState<string | undefined>();
   const [departmentPickerVisible, setDepartmentPickerVisible] = useState(false);
   const [positionPickerVisible, setPositionPickerVisible] = useState(false);
-  const departmentsQuery = useDepartments(canPickDepartment);
-  const departmentOptions = useMemo<AssigneeOption[]>(
-    () =>
-      (departmentsQuery.data ?? [])
-        .filter((department) => department.active)
-        .map((department) => ({ id: department.id, name: department.name, avatar: department.avatar }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
-    [departmentsQuery.data],
-  );
-  const departmentId = (canPickDepartment ? pickedDepartmentId : undefined) ?? currentUser?.department?.id;
-  const hasOwnDepartment = Boolean(currentUser?.department?.id);
-  const departmentName =
-    departmentOptions.find((option) => option.id === departmentId)?.name ??
-    (departmentId === currentUser?.department?.id ? currentUser?.department?.name : undefined);
-
-  // An admin's "select all" means everyone in the chosen department, not the whole company.
-  const { data: pickedDepartmentMembers } = useDepartmentMembers(canPickDepartment ? departmentId : undefined);
-
   // Department → positions → members, to list positions and show how many people a choice reaches.
   const treeQuery = useDepartmentTree(canPickDepartment);
   const audiences = useMemo(
     () => buildAudiences(treeQuery.data, currentUser?.id),
     [treeQuery.data, currentUser?.id],
   );
+  const departmentsQuery = useDepartments(canPickDepartment);
+  const departmentOptions = useMemo<PickerOption<string>[]>(
+    () =>
+      (departmentsQuery.data ?? [])
+        .filter((department) => department.active)
+        .map((department) => {
+          const count = audiences.departments.get(department.id)?.memberIds.length;
+          const memberSummary =
+            count === undefined
+              ? undefined
+              : count === 0
+                ? "No active members to assign"
+                : count === 1
+                  ? "1 active member"
+                  : `${count} active members`;
+          return {
+            value: department.id,
+            label: department.name,
+            description: memberSummary ?? department.description ?? undefined,
+            icon: "business-outline" as const,
+          };
+        })
+        .sort((a, b) => a.label.localeCompare(b.label)),
+    [departmentsQuery.data, audiences],
+  );
+  const departmentId = (canPickDepartment ? pickedDepartmentId : undefined) ?? currentUser?.department?.id;
+  const hasOwnDepartment = Boolean(currentUser?.department?.id);
+  const departmentName =
+    departmentOptions.find((option) => option.value === departmentId)?.label ??
+    (departmentId === currentUser?.department?.id ? currentUser?.department?.name : undefined);
+
+  // An admin's "select all" means everyone in the chosen department, not the whole company.
+  const { data: pickedDepartmentMembers } = useDepartmentMembers(canPickDepartment ? departmentId : undefined);
   const positionOptions = useMemo<AssigneeOption[]>(
     () =>
       [...audiences.positions.entries()]
@@ -173,6 +189,8 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
   const hasChanges = isDirty || pickedDepartmentId !== undefined;
 
   const startDate = useWatch({ control, name: "startDate" }) ?? "";
+  const priority = useWatch({ control, name: "priority" }) ?? "MEDIUM";
+  const assignmentMode = useWatch({ control, name: "assignmentMode" }) ?? "INDIVIDUAL";
   const selectedAssignees = useWatch({ control, name: "assignees" }) ?? [];
   const watchedAssignTo = useWatch({ control, name: "assignTo" }) ?? "PEOPLE";
   const assignTo: AssignTarget = canPickDepartment ? watchedAssignTo : "PEOPLE";
@@ -192,6 +210,8 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
         : undefined;
   const audienceCount = assignTo === "PEOPLE" ? selectedAssignees.length : (groupMemberIds?.length ?? 0);
   const isMultiAssignee = audienceCount > 1;
+  // Whole-department assignments always expose "How should they work on it?" as an option select.
+  const showAssignmentMode = assignTo === "DEPARTMENT" || isMultiAssignee;
 
   const isLoadingTree = treeQuery.isLoading;
   const isTreeError = treeQuery.isError;
@@ -251,6 +271,7 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     present: () => {
       reset(emptyTaskForm());
       setPickedDepartmentId(undefined);
+      setDepartmentPickerVisible(false);
       setPositionPickerVisible(false);
       sheetRef.current?.present();
     },
@@ -324,6 +345,13 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     })();
   }, [handleSubmit, taskDepartmentId, groupMemberIds, canPickDepartment, createTaskMutation, reset, sheetRef]);
 
+  const openDepartmentPicker = useCallback(() => setDepartmentPickerVisible(true), []);
+  const closeDepartmentPicker = useCallback(() => setDepartmentPickerVisible(false), []);
+  const selectDepartment = useCallback((id: string) => {
+    setPickedDepartmentId(id);
+    setDepartmentPickerVisible(false);
+  }, []);
+
   const dismissSheet = useCallback(() => sheetRef.current?.dismiss(), []);
   const requestClose = useDiscardGuard(hasChanges && !isSubmitting, dismissSheet, {
     title: "Discard this task?",
@@ -342,11 +370,21 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     requestClose,
     startDate,
     dueDate,
+    priority,
+    setPriority: (value: CreateTaskFormValues["priority"]) =>
+      setValue("priority", value, { shouldDirty: true, shouldValidate: true }),
+    assignmentMode,
+    setAssignmentMode: (value: CreateTaskFormValues["assignmentMode"]) =>
+      setValue("assignmentMode", value, { shouldDirty: true, shouldValidate: true }),
+    selectedAssignees,
+    setAssignees: (ids: string[]) =>
+      setValue("assignees", ids, { shouldDirty: true, shouldValidate: true }),
     departmentId,
     assigneeOptions,
     isLoadingAssignees,
     assigneeLoadError,
     isMultiAssignee,
+    showAssignmentMode,
     canSelectAllAssignees:
       assignTo === "PEOPLE" &&
       allAssigneeIds.length > 1 &&
@@ -368,12 +406,9 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     isLoadingDepartments: departmentsQuery.isLoading,
     departmentLoadError: departmentsQuery.isError ? "Couldn't load departments." : undefined,
     departmentPickerVisible,
-    openDepartmentPicker: () => setDepartmentPickerVisible(true),
-    closeDepartmentPicker: () => setDepartmentPickerVisible(false),
-    selectDepartment: (id: string) => {
-      setPickedDepartmentId(id);
-      setDepartmentPickerVisible(false);
-    },
+    openDepartmentPicker,
+    closeDepartmentPicker,
+    selectDepartment,
     assignTo,
     setAssignTo: (target: AssignTarget) => {
       // "Specific people" files the task under your own department (its picker is hidden), so a

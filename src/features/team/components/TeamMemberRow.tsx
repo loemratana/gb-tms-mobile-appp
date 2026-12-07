@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { memo } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Badge } from "@/shared/ui/Badge";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
@@ -27,7 +27,8 @@ type TeamMemberRowProps = {
 
 function PerformanceLine({ performance }: { performance: LeaderboardEntry | undefined }) {
   if (!performance?.rated || performance.stars === null) {
-    return <Text className="text-label text-fg-faint">Not rated yet</Text>;
+    const hasTasks = (performance?.counts.tasks ?? 0) > 0;
+    return <Text className="text-label text-fg-faint">{hasTasks ? "Not rated yet" : "No tasks yet"}</Text>;
   }
   return (
     <View className="flex-row items-center gap-1.5">
@@ -102,7 +103,7 @@ export const TeamMemberRow = memo(function TeamMemberRow({
         accessibilityHint={member.email}
         className="h-9 w-9 items-center justify-center rounded-full bg-brand active:opacity-80"
       >
-        <Ionicons name="mail" size={16} color={palette.white} />
+        <Icon name="mail" size={16} color={palette.white} />
       </Pressable>
 
       <Pressable
@@ -122,7 +123,7 @@ export const TeamMemberRow = memo(function TeamMemberRow({
         accessibilityState={{ disabled: !phoneNumber }}
         className={`h-9 w-9 items-center justify-center rounded-full ${phoneNumber ? "bg-success active:opacity-80" : "bg-subtle"}`}
       >
-        <Ionicons name="call" size={16} color={phoneNumber ? palette.white : colors.textSubtle} />
+        <Icon name="call" size={16} color={phoneNumber ? palette.white : colors.textSubtle} />
       </Pressable>
     </Pressable>
   );

@@ -1,7 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { FlatList, Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { ModalSheet } from "@/shared/ui/ModalSheet";
 import { StateView } from "@/shared/ui/StateView";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
@@ -69,7 +69,7 @@ export function RoomPickerModal({
                   />
                 ) : (
                   <View className="h-12 w-12 items-center justify-center rounded-xl bg-subtle">
-                    <Ionicons name="business-outline" size={20} color={colors.textSubtle} />
+                    <Icon name="business-outline" size={20} color={colors.textSubtle} />
                   </View>
                 )}
                 <View className="min-w-0 flex-1">
@@ -90,7 +90,7 @@ export function RoomPickerModal({
                     isSelected ? "border-brand bg-brand" : "border-line-strong"
                   }`}
                 >
-                  {isSelected ? <Ionicons name="checkmark" size={14} color={colors.textInverse} /> : null}
+                  {isSelected ? <Icon name="checkmark" size={14} color={colors.textInverse} /> : null}
                 </View>
               </Pressable>
             );

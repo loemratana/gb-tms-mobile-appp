@@ -1,9 +1,10 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import type { TaskCommentResponse } from "@/features/tasks/types/task.types";
 import { colors } from "@/shared/ui/theme";
 import { CommentList } from "./CommentList";
+import { CommentListSkeleton } from "./CommentListSkeleton";
 
 /** How many of the latest messages the task screen shows before "View all". */
 const PREVIEW_COUNT = 3;
@@ -60,15 +61,13 @@ export function CommentsPreview({
             className="flex-row items-center gap-0.5"
           >
             <Text className="text-label font-semibold text-brand-strong">View all</Text>
-            <Ionicons name="chevron-forward" size={14} color={colors.brandStrong} />
+            <Icon name="chevron-forward" size={14} color={colors.brandStrong} />
           </Pressable>
         ) : null}
       </View>
 
       {isLoading ? (
-        <View className="mb-4 items-center py-3">
-          <ActivityIndicator size="small" color={colors.textSubtle} />
-        </View>
+        <CommentListSkeleton count={2} />
       ) : (
         <>
           {hidden > 0 ? (
@@ -89,10 +88,10 @@ export function CommentsPreview({
         accessibilityLabel="Write a message"
         className="flex-row items-center gap-2 rounded-2xl bg-field px-3.5 py-3 active:bg-subtle"
       >
-        <Ionicons name="chatbubble-ellipses-outline" size={18} color={colors.textSubtle} />
+        <Icon name="chatbubble-ellipses-outline" size={18} color={colors.textSubtle} />
         <Text className="flex-1 text-body-sm text-fg-faint">Write a message…</Text>
         <View className="h-8 w-8 items-center justify-center rounded-full bg-brand">
-          <Ionicons name="send" size={14} color={colors.textInverse} />
+          <Icon name="send" size={14} color={colors.textInverse} />
         </View>
       </Pressable>
     </View>

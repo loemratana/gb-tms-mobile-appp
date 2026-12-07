@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Badge } from "@/shared/ui/Badge";
 import { PerformanceChart } from "@/features/team/components/PerformanceChart";
 import { RATING_DISPLAY, formatAvgDays, getAssignedSlices } from "@/features/team/utils/performanceDisplay";
@@ -17,8 +17,8 @@ export function PerformanceCard({ performance }: PerformanceCardProps) {
 
   if (tasks.total === 0) {
     return (
-      <View className="items-center rounded-2xl border border-line bg-surface px-4 py-6">
-        <Ionicons name="analytics-outline" size={28} color={colors.textSubtle} />
+      <View className="items-center rounded-2xl bg-surface px-4 py-6">
+        <Icon name="analytics-outline" size={28} color={colors.textSubtle} />
         <Text className="mt-2 text-body-sm font-semibold text-fg">No tasks in this period</Text>
         <Text className="mt-1 text-center text-caption text-fg-soft">Choose a wider date range to see performance.</Text>
       </View>
@@ -30,7 +30,7 @@ export function PerformanceCard({ performance }: PerformanceCardProps) {
   const slices = getAssignedSlices(performance);
 
   return (
-    <View className="rounded-2xl border border-line bg-surface p-4">
+    <View className="rounded-2xl bg-surface p-4">
       <View className="mb-4 flex-row items-center justify-between">
         <Badge label={rating.label} tone={rating.tone} hasDot />
         <Text className="text-caption text-fg-soft" accessibilityLabel={`Performance score ${score} out of 100`}>

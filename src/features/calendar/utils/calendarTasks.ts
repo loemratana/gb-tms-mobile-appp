@@ -4,36 +4,42 @@ import { apiTaskStatusTone, toneColors, type Tone } from "@/shared/ui/theme";
 
 import { addDays, formatWeekDividerLabel, isInMonth, parseDateKey, toDateKey } from "./calendarDates";
 
-export const TASK_STATUS_COLORS = Object.fromEntries(
-  Object.entries(apiTaskStatusTone).map(([status, tone]) => [status, toneColors[tone].color]),
-) as Record<TaskStatus, string>;
+const CLOSED_STATUSES: readonly TaskStatus[] = ["DONE", "APPROVED", "CANCELLED"];
 
-export const TASK_STATUS_LABELS: Record<TaskStatus, string> = {
-  TODO: "To Do",
-  IN_PROGRESS: "In Progress",
-  IN_REVIEW: "In Review",
-  APPROVED: "Approved",
-  REJECTED: "Rejected",
-  DONE: "Done",
-  BLOCKED: "Blocked",
-  CANCELLED: "Cancelled",
-};
-
-const OPEN_STATUSES: TaskStatus[] = ["TODO", "IN_PROGRESS", "IN_REVIEW", "REJECTED"];
-
+/**
+ * Same rule as the Tasks screens (`isTaskOverdue` in task.utils): the server's `overdue` flag wins,
+ * since it uses the business timezone; otherwise an open task whose due date has passed.
+ */
 export function isTaskOverdue(task: TaskResponse): boolean {
-  if (!task.dueDate || !OPEN_STATUSES.includes(task.status)) return false;
+  if (task.overdue !== undefined) return task.overdue;
+  if (!task.dueDate || CLOSED_STATUSES.includes(task.status)) return false;
   return task.dueDate < toDateKey(new Date());
-}
-
-/** Overdue open tasks render red regardless of status, matching the old mock's "overdue" treatment. */
-export function getTaskColor(task: TaskResponse): string {
-  return isTaskOverdue(task) ? toneColors.error.color : TASK_STATUS_COLORS[task.status];
 }
 
 /** Badge tone for a task: overdue open tasks read as an error whatever their status. */
 export function getTaskTone(task: TaskResponse): Tone {
   return isTaskOverdue(task) ? "error" : apiTaskStatusTone[task.status];
+}
+
+/** A task's status colour (overdue open tasks are red). Read on render so it follows light/dark. */
+export function getTaskColor(task: TaskResponse): string {
+  return toneColors[getTaskTone(task)].color;
+}
+
+/**
+ * Which status colours a day in the month grid when it has several tasks: the one that needs
+ * attention first. Overdue, then not started, in progress, waiting for review, done, cancelled.
+ */
+const DAY_TONE_PRIORITY: readonly Tone[] = ["error", "warning", "info", "violet", "success", "neutral"];
+
+/** The tone a calendar day shows for its tasks, or null when nothing is due that day. */
+export function getDayStatusTone(tasks: readonly TaskResponse[]): Tone | null {
+  let best: Tone | null = null;
+  for (const task of tasks) {
+    const tone = getTaskTone(task);
+    if (best === null || DAY_TONE_PRIORITY.indexOf(tone) < DAY_TONE_PRIORITY.indexOf(best)) best = tone;
+  }
+  return best;
 }
 
 export type MonthSummary = { total: number; overdue: number; done: number; meetings: number };

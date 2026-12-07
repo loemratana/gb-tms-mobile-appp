@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  lint-and-typecheck:
+  checks:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,4 +27,7 @@ jobs:
         run: npm run lint
 
       - name: Typecheck
-        run: npx tsc --noEmit
+        run: npm run typecheck
+
+      - name: Unit tests (iOS + Android)
+        run: npm test -- --ci

@@ -64,6 +64,6 @@ Prioritize:
 
 Read when needed:
 
-* references/design-system.md
+* references/DESIGN_SYSTEM.md
 * references/ux-rules.md
 * references/screen-patterns.md

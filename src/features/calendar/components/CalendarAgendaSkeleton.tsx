@@ -1,27 +1,26 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { SkeletonBlock, SkeletonCircle, SkeletonText } from "@/shared/ui/Skeleton";
+import { avatarSize } from "@/shared/ui/theme";
 
-/** Loading placeholder shaped like a row of {@link CalendarEventCard}s. */
-export function CalendarAgendaSkeleton({ count = 4 }: { count?: number }) {
+/** Placeholder for calendar day cards (meetings and tasks). */
+export function CalendarAgendaSkeleton({ count = 3 }: { count?: number }) {
   return (
-    <View>
+    <View className="gap-2.5" accessibilityLabel="Loading schedule">
       {Array.from({ length: count }).map((_, index) => (
-        <View
-          key={index}
-          className="mb-3 flex-row items-center gap-3 rounded-xl border border-line bg-surface py-3 pl-4 pr-3"
-        >
-          <View className="flex-1 gap-2">
-            <View className="flex-row gap-1.5">
-              <SkeletonBlock width={72} height={18} radius={999} />
-              <SkeletonBlock width={56} height={18} radius={999} />
+        <View key={index} className="rounded-xl bg-surface">
+          <View className="flex-row overflow-hidden rounded-xl">
+            <View className="w-1 bg-subtle" />
+            <View className="min-w-0 flex-1 gap-2.5 px-3.5 py-3">
+              <View className="flex-row items-center gap-2.5">
+                <SkeletonCircle size={18} />
+                <SkeletonText className="text-body-sm font-semibold" width="68%" />
+              </View>
+              <View className="flex-row items-center justify-between pl-[28px]">
+                <SkeletonBlock width={76} height={22} radius={999} />
+                <SkeletonCircle size={avatarSize.row} />
+              </View>
             </View>
-            <SkeletonBlock height={15} className="w-4/5" />
-            <SkeletonBlock height={12} className="w-1/2" />
-          </View>
-          <View className="w-16 items-center gap-1.5">
-            <SkeletonCircle size={48} />
-            <SkeletonBlock width={40} height={10} />
           </View>
         </View>
       ))}

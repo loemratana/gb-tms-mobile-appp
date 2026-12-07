@@ -53,12 +53,27 @@ export function formatSelectionHint(selection: LeaderboardSelection): string | n
   return selection.period === "QUARTERLY" ? QUARTER_RANGES[selection.number - 1] : null;
 }
 
+/** yyyy-MM-dd for a calendar date (month is 1-12). */
+function toIsoDate(year: number, month: number, day: number): string {
+  return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+}
+
+/** First and last day of the month or quarter, as yyyy-MM-dd. */
+export function selectionDates(selection: LeaderboardSelection): { from: string; to: string } {
+  const firstMonth = selection.period === "QUARTERLY" ? (selection.number - 1) * 3 + 1 : selection.number;
+  const lastMonth = selection.period === "QUARTERLY" ? firstMonth + 2 : firstMonth;
+  // Day 0 of the next month is the last day of this one (JS months are 0-based, so `lastMonth` is "next").
+  const lastDay = new Date(selection.year, lastMonth, 0).getDate();
+  return {
+    from: toIsoDate(selection.year, firstMonth, 1),
+    to: toIsoDate(selection.year, lastMonth, lastDay),
+  };
+}
+
 export function toLeaderboardParams(selection: LeaderboardSelection, departmentId?: string): LeaderboardParams {
   return {
     ...(departmentId ? { departmentId } : {}),
-    period: selection.period,
-    year: selection.year,
-    ...(selection.period === "QUARTERLY" ? { quarter: selection.number } : { month: selection.number }),
+    ...selectionDates(selection),
   };
 }
 

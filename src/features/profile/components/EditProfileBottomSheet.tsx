@@ -13,6 +13,7 @@ import {
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { AvatarPickerField } from "./AvatarPickerField";
+import { BirthdayField } from "./BirthdayField";
 import { useEditProfileForm } from "@/features/profile/hooks/useEditProfileForm";
 import { toast } from "@/shared/stores/toastStore";
 
@@ -70,7 +71,7 @@ export const EditProfileBottomSheet = forwardRef<EditProfileBottomSheetRef>(func
       >
         <SheetHeader
           title="Edit profile"
-          subtitle="Update your name, contact details and photo"
+          subtitle="Update your name, contact details, birthday and photo"
           onClose={isSaving ? undefined : () => sheetRef.current?.dismiss()}
         />
 
@@ -137,6 +138,16 @@ export const EditProfileBottomSheet = forwardRef<EditProfileBottomSheetRef>(func
                 autoCapitalize="none"
                 isInBottomSheet
               />
+            </View>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="dateOfBirth"
+          render={({ field: { value, onChange } }) => (
+            <View className="mb-4">
+              <BirthdayField value={value} onChange={onChange} />
             </View>
           )}
         />

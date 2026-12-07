@@ -1,10 +1,9 @@
 import { forwardRef } from "react";
-import { Text, View } from "react-native";
+import { Text } from "react-native";
 import type { TextInputInstance } from "react-native";
 
-import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
-import { Badge } from "@/shared/ui/Badge";
 import { IconButton } from "@/shared/ui/IconButton";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
 import { SearchInput } from "@/shared/ui/SearchInput";
 
 type TasksHeaderProps = {
@@ -19,7 +18,7 @@ type TasksHeaderProps = {
   onBack?: () => void;
 };
 
-/** Title, at-a-glance workload summary, and the search + filter row. */
+/** Large title, a one-line workload summary, a plain filter action and the search field. */
 export const TasksHeader = forwardRef<TextInputInstance, TasksHeaderProps>(function TasksHeader(
   {
     title = "My Tasks",
@@ -37,33 +36,30 @@ export const TasksHeader = forwardRef<TextInputInstance, TasksHeaderProps>(funct
     <ScreenHeader
       title={title}
       onBack={onBack}
+      // The status pills continue the header below; the screen draws one hairline under both.
       subtitle={
-        <View className="mt-1 flex-row items-center gap-2">
-          <Text className="text-caption text-fg-soft">
-            {activeCount} active {activeCount === 1 ? "task" : "tasks"}
-          </Text>
-          {overdueCount > 0 ? <Badge label={`${overdueCount} overdue`} tone="error" icon="alert-circle" /> : null}
-        </View>
+        <Text className="mt-0.5 text-caption text-fg-soft" numberOfLines={1}>
+          {activeCount} open
+          {overdueCount > 0 ? <Text className="font-semibold text-error">{` · ${overdueCount} overdue`}</Text> : null}
+        </Text>
       }
-    >
-      <View className="flex-row items-center gap-2">
-        <View className="flex-1">
-          <SearchInput
-            ref={searchRef}
-            value={query}
-            onChangeText={onChangeQuery}
-            placeholder="Search tasks"
-            accessibilityLabel="Search tasks"
-          />
-        </View>
+      actions={
         <IconButton
           icon="options-outline"
-          variant={hasActiveFilters ? "brand" : "subtle"}
+          variant="ghost"
           hasIndicator={hasActiveFilters}
           accessibilityLabel={hasActiveFilters ? "Filter tasks, filters applied" : "Filter tasks"}
           onPress={onPressFilter}
         />
-      </View>
+      }
+    >
+      <SearchInput
+        ref={searchRef}
+        value={query}
+        onChangeText={onChangeQuery}
+        placeholder="Search tasks"
+        accessibilityLabel="Search tasks"
+      />
     </ScreenHeader>
   );
 });

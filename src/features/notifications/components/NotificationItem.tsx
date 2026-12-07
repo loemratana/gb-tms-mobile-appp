@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
 import {
@@ -7,20 +6,26 @@ import {
   getNotificationContentText,
   getSenderAvatarUrl,
 } from "@/features/notifications/utils/notification.utils";
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import type { Notification, NotificationType } from "@/features/notifications/types/notification.types";
-import { colors, palette, withAlpha } from "@/shared/ui/theme";
+import { colors, getAndroidRipple, palette, pressFeedback, withAlpha } from "@/shared/ui/theme";
 
-const AVATAR_SIZE = 44 as const;
+const AVATAR_SIZE = 40 as const;
 
 const TYPE_ACCENT: Record<NotificationType, string> = {
-  TASK_ASSIGNED: colors.brand,
-  TASK_APPROVED: colors.brand,
-  TASK_REJECTED: colors.danger,
-  COMMENT: palette.blue[500],
-  STATUS_UPDATE: palette.violet[500],
-  TASK_REMINDER: colors.warning,
-  MEETING: colors.success,
+  get TASK_ASSIGNED() { return colors.brand; },
+  get TASK_APPROVED() { return colors.brand; },
+  get TASK_REJECTED() { return colors.danger; },
+  get COMMENT() { return palette.blue[500]; },
+  get STATUS_UPDATE() { return palette.violet[500]; },
+  get TASK_REMINDER() { return colors.warning; },
+  get MEETING() { return colors.success; },
+  get REVIEW_REQUEST() { return palette.violet[500]; },
+  get MENTION() { return palette.blue[500]; },
+  get AWARD() { return colors.warning; },
+  get CELEBRATION() { return palette.violet[500]; },
+  get SYSTEM() { return colors.textMuted; },
 };
 
 /** Small white glyph shown on the avatar's type badge. */
@@ -29,17 +34,27 @@ function TypeGlyph({ type }: { type: NotificationType }) {
   switch (type) {
     case "TASK_ASSIGNED":
     case "TASK_APPROVED":
-      return <Ionicons name="checkmark-circle-outline" {...props} />;
+      return <Icon name="checkmark-circle-outline" {...props} />;
     case "TASK_REJECTED":
-      return <Ionicons name="close-circle" {...props} />;
+      return <Icon name="close-circle" {...props} />;
     case "COMMENT":
-      return <Ionicons name="chatbubble" {...props} />;
+      return <Icon name="chatbubble" {...props} />;
     case "TASK_REMINDER":
-      return <Ionicons name="notifications" {...props} />;
+      return <Icon name="notifications" {...props} />;
     case "MEETING":
-      return <Ionicons name="calendar" {...props} />;
+      return <Icon name="calendar" {...props} />;
+    case "REVIEW_REQUEST":
+      return <Icon name="document-text" {...props} />;
+    case "MENTION":
+      return <Icon name="at" {...props} />;
+    case "AWARD":
+      return <Icon name="trophy" {...props} />;
+    case "CELEBRATION":
+      return <Icon name="gift" {...props} />;
+    case "SYSTEM":
+      return <Icon name="megaphone" {...props} />;
     default:
-      return <Ionicons name="refresh" {...props} />;
+      return <Icon name="refresh" {...props} />;
   }
 }
 
@@ -65,7 +80,8 @@ export function NotificationItem({ notification, onPress, onLongPress }: Notific
       accessibilityRole="button"
       accessibilityLabel={`${isUnread ? "Unread. " : ""}${notification.sender} ${actionText}. ${contentText}`}
       accessibilityHint="Opens the task. Long press for more options."
-      className="flex-row gap-3 px-5 py-3.5 active:bg-subtle"
+      android_ripple={getAndroidRipple()}
+      className={`flex-row gap-3 px-4 py-3 ${pressFeedback.showsPressedHighlight ? "active:bg-subtle" : ""}`}
       style={{ backgroundColor: isUnread ? withAlpha(colors.brand, 0.06) : colors.card }}
     >
       <View>

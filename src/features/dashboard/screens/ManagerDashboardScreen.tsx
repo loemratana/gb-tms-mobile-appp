@@ -3,10 +3,9 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { Screen } from "@/shared/ui/layout/Screen";
-import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { StateView } from "@/shared/ui/StateView";
 import { TabHeader } from "@/features/dashboard/components/TabHeader";
-import { TeamPreview } from "@/features/team/components/TeamPreview";
+import { SectionHeader } from "@/shared/ui/SectionHeader";
 import {
   ManagerAnalyticsBottomSheet,
   type ManagerAnalyticsBottomSheetRef,
@@ -56,11 +55,11 @@ export default function ManagerDashboardScreen() {
   // Managers get tasks too; their Tasks tab only lists what they handed out.
   const myWork = useMyWorkTasks(currentUser?.id);
   const { refetch: refetchMyWork } = myWork;
-  const refetchDashboard = useCallback(() => {
-    void refetchCounts();
-    refetchPendingReviews();
-    refetchMyWork();
-  }, [refetchCounts, refetchPendingReviews, refetchMyWork]);
+  // Resolves once everything has reloaded, so pull-to-refresh shows its spinner until then.
+  const refetchDashboard = useCallback(
+    () => Promise.all([refetchCounts(), refetchPendingReviews(), refetchMyWork()]),
+    [refetchCounts, refetchPendingReviews, refetchMyWork],
+  );
   useRefetchOnFocus(refetchDashboard);
   const statusCounts = useMemo(() => toTaskStatusCounts(taskCounts), [taskCounts]);
 
@@ -69,13 +68,6 @@ export default function ManagerDashboardScreen() {
     router.push({
       pathname: "/(manager)/team/[id]",
       params: { id: performer.id },
-    });
-  };
-
-  const openTeamMember = (member: { id: string }) => {
-    router.push({
-      pathname: "/(manager)/team/[id]",
-      params: { id: member.id },
     });
   };
 
@@ -101,6 +93,7 @@ export default function ManagerDashboardScreen() {
   return (
     <>
       <Screen
+        onRefresh={refetchDashboard}
         floatingTabBar
         header={
           <TabHeader
@@ -137,10 +130,6 @@ export default function ManagerDashboardScreen() {
               onOpenMySubmissions={() => router.push("/(manager)/submissions")}
               onOpenTeam={openTeamScreen}
               teamSubtitle="Your direct reports and department"
-            />
-            <TeamPreview
-              onSeeAll={openTeamScreen}
-              onMemberPress={openTeamMember}
             />
             {myWork.isError ? (
               <StateView

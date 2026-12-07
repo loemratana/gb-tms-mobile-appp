@@ -1,5 +1,6 @@
-import { useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import type { BarcodeScanningResult, PermissionResponse } from "expo-camera";
 import * as Haptics from "expo-haptics";
+import { PermissionStatus, requireOptionalNativeModule } from "expo-modules-core";
 import { useCallback, useRef, useState } from "react";
 
 import { useCheckIn } from "@/features/meetings/hooks/useAttendance";
@@ -7,6 +8,24 @@ import type { CheckInResult } from "@/features/meetings/types/meeting.types";
 import { getApiErrorMessage } from "@/shared/api";
 
 const CHECK_IN_PREFIX = "tms-checkin:";
+
+type CameraPermissionHook = typeof import("expo-camera").useCameraPermissions;
+
+const isCameraNativeModuleAvailable = Boolean(requireOptionalNativeModule("ExpoCamera"));
+
+const fallbackDeniedPermission = async (): Promise<PermissionResponse> => ({
+  granted: false,
+  canAskAgain: false,
+  expires: "never",
+  status: PermissionStatus.DENIED,
+});
+
+const useOptionalCameraPermissions: CameraPermissionHook = isCameraNativeModuleAvailable
+  // Deferred require: `expo-camera` calls `requireNativeModule('ExpoCamera')` at import time, which
+  // would crash Expo Router route registration at startup if the running binary lacks it.
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  ? (require("expo-camera") as typeof import("expo-camera")).useCameraPermissions
+  : () => [null, fallbackDeniedPermission, fallbackDeniedPermission];
 
 export type ScannerState =
   | { kind: "scanning" }
@@ -16,7 +35,7 @@ export type ScannerState =
 
 /** Camera permission, one scan at a time, and the check-in call. */
 export function useCheckInScanner() {
-  const [permission, requestPermission] = useCameraPermissions();
+  const [permission, requestPermission] = useOptionalCameraPermissions();
   const [state, setState] = useState<ScannerState>({ kind: "scanning" });
   // The camera fires many events per second for the same code; only the first one counts.
   const isLocked = useRef(false);
@@ -54,9 +73,10 @@ export function useCheckInScanner() {
   }, []);
 
   return {
+    isCameraAvailable: isCameraNativeModuleAvailable,
     hasPermission: Boolean(permission?.granted),
     canAskPermission: permission?.canAskAgain ?? true,
-    isPermissionLoading: permission === null,
+    isPermissionLoading: isCameraNativeModuleAvailable && permission === null,
     requestPermission: () => void requestPermission(),
     state,
     isScanning: state.kind === "scanning",

@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import type { RoomFacility } from "@/features/meetings/types/meeting.types";
 import { ROOM_FACILITY_META } from "@/features/meetings/utils/roomFacilities";
 import { colors } from "@/shared/ui/theme";
@@ -30,7 +30,7 @@ export function FacilityPicker({ value, onToggle }: FacilityPickerProps) {
               isSelected ? "border-brand bg-brand-subtle" : "border-line bg-surface active:bg-field"
             }`}
           >
-            <Ionicons name={meta.icon} size={15} color={isSelected ? colors.brandStrong : colors.textMuted} />
+            <Icon name={meta.icon} size={15} color={isSelected ? colors.brandStrong : colors.textMuted} />
             <Text className={`text-caption ${isSelected ? "font-semibold text-brand-strong" : "font-medium text-fg-sub"}`}>
               {meta.label}
             </Text>

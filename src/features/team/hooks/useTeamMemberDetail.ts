@@ -16,6 +16,8 @@ type TeamMemberDetail = {
   isLoadingMember: boolean;
   isMemberError: boolean;
   refetchMember: () => void;
+  /** Reloads the profile and the task list; resolves when both are done. */
+  refresh: () => Promise<unknown>;
   tasks: Task[];
   isLoadingTasks: boolean;
 };
@@ -37,6 +39,7 @@ export function useTeamMemberDetail(id: string | undefined): TeamMemberDetail {
     isLoadingMember: memberQuery.isLoading,
     isMemberError: memberQuery.isError,
     refetchMember: () => void memberQuery.refetch(),
+    refresh: () => Promise.all([memberQuery.refetch(), tasksQuery.refetch()]),
     tasks,
     isLoadingTasks: tasksQuery.isLoading,
   };

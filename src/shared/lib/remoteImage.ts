@@ -1,27 +1,10 @@
-import Constants from "expo-constants";
 import type { ImageSource } from "expo-image";
 
-import { env } from "@/config/env";
+import { env, resolveLoopbackForDevice } from "@/config/env";
 
-const LOOPBACK_HOSTNAMES = new Set(["localhost", "127.0.0.1", "0.0.0.0"]);
-
-function getDevelopmentHostname(): string | null {
-  const hostUri =
-    Constants.expoConfig?.hostUri ?? Constants.expoGoConfig?.debuggerHost;
-
-  return hostUri?.split(":")[0] || null;
-}
-
+/** Resolves a (possibly relative) file URL against the API, with `localhost` swapped as for API calls. */
 function resolveRemoteUrl(uri: string): URL {
-  const remoteUrl = new URL(uri, env.apiUrl);
-  const isLoopbackUrl = LOOPBACK_HOSTNAMES.has(remoteUrl.hostname);
-  const developmentHostname = __DEV__ ? getDevelopmentHostname() : null;
-
-  if (isLoopbackUrl && developmentHostname) {
-    remoteUrl.hostname = developmentHostname;
-  }
-
-  return remoteUrl;
+  return new URL(resolveLoopbackForDevice(new URL(uri, env.apiUrl).toString()));
 }
 
 export function getRemoteImageUrl(uri: string): string {

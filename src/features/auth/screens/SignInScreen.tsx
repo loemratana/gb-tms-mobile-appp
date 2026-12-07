@@ -1,4 +1,3 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
@@ -13,6 +12,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Icon } from "@/shared/ui/Icon";
 import { TextField } from "@/shared/ui/TextField";
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
 import { colors, palette } from "@/shared/ui/theme/colors";
@@ -72,7 +72,7 @@ export default function SignInScreen() {
                 />
               </View>
 
-              <Text className="font-sans text-[28px] font-bold tracking-tight text-white">
+              <Text className="text-hero font-bold tracking-tight text-white">
                 Welcome back
               </Text>
               <Text className="mt-1.5 text-center text-body text-white/85">
@@ -87,12 +87,12 @@ export default function SignInScreen() {
             style={{ paddingBottom: insets.bottom + 24 }}
           >
             <View className="mb-1 flex-row items-center gap-2">
-              <Ionicons name="log-in-outline" size={16} color={colors.brand} />
+              <Icon name="log-in-outline" size={16} color={colors.brand} />
               <Text className="text-label font-semibold uppercase tracking-[1.5px] text-fg-soft">
                 Account login
               </Text>
             </View>
-            <Text className="mb-6 font-sans text-[20px] font-bold text-fg">
+            <Text className="mb-6 text-heading font-bold text-fg">
               Sign in to your workspace
             </Text>
 
@@ -159,7 +159,7 @@ export default function SignInScreen() {
                 accessibilityRole="alert"
                 className="mt-4 flex-row items-center gap-2.5 rounded-xl border border-error-border bg-error-subtle px-4 py-3"
               >
-                <Ionicons name="alert-circle" size={18} color={colors.danger} />
+                <Icon name="alert-circle" size={18} color={colors.danger} />
                 <Text className="flex-1 text-caption font-medium text-error">
                   {formError}
                 </Text>
@@ -190,7 +190,7 @@ export default function SignInScreen() {
                   <Text className="text-headline font-semibold text-white">
                     Sign In
                   </Text>
-                  <Ionicons
+                  <Icon
                     name="arrow-forward"
                     size={18}
                     color={colors.textInverse}
@@ -202,7 +202,7 @@ export default function SignInScreen() {
             {/* Footer */}
             <View className="mt-auto items-center pt-10">
               <View className="flex-row items-center gap-1.5 rounded-full bg-field px-3.5 py-2">
-                <Ionicons
+                <Icon
                   name="shield-checkmark-outline"
                   size={14}
                   color={palette.gray[500]}

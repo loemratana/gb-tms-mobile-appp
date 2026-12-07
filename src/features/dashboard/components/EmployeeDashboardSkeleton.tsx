@@ -1,44 +1,46 @@
 import { View } from "react-native";
 
+import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
+import { SkeletonText } from "@/shared/ui/Skeleton";
 import { StatCardSkeleton } from "@/shared/ui/StatCard";
-import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { componentRadius } from "@/shared/ui/theme";
 
-function TaskRowSkeleton() {
+/** Section title, sized like SectionHeader. */
+function SectionTitleSkeleton({ width }: { width: `${number}%` }) {
   return (
-    <View className="flex-row items-center gap-3 px-4 py-3">
-      <SkeletonCircle size={10} />
-      <View className="flex-1 gap-1.5">
-        <SkeletonBlock height={14} className="w-3/4" />
-        <SkeletonBlock height={11} className="w-1/2" />
-      </View>
-      <SkeletonCircle size={28} />
+    <View className="mb-3">
+      <SkeletonText className="text-title font-semibold" width={width} />
     </View>
   );
 }
 
-/** Loading placeholder shaped like {@link EmployeeDashboardScreen}: overview grid + My work list. */
+/** Loading placeholder with the dashboard's layout: Overview cards, then My work (tabs and rows). */
 export function EmployeeDashboardSkeleton() {
   return (
     <View className="gap-6">
-      <View className="gap-3">
-        <SkeletonBlock height={18} className="w-1/3" />
-        <View className="flex-row gap-3">
-          <StatCardSkeleton />
-          <StatCardSkeleton />
-        </View>
-        <View className="flex-row gap-3">
-          <StatCardSkeleton />
-          <StatCardSkeleton />
+      <View>
+        <SectionTitleSkeleton width="30%" />
+        <View className="gap-3">
+          <View className="flex-row gap-3">
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </View>
+          <View className="flex-row gap-3">
+            <StatCardSkeleton />
+            <StatCardSkeleton />
+          </View>
         </View>
       </View>
-
-      <View className="gap-3">
-        <SkeletonBlock height={18} className="w-1/4" />
-        <SkeletonBlock height={44} radius={12} className="w-full" />
-        <View className="overflow-hidden rounded-2xl border border-line bg-surface">
-          <TaskRowSkeleton />
-          <TaskRowSkeleton />
-          <TaskRowSkeleton />
+      <View>
+        <SectionTitleSkeleton width="25%" />
+        {/* SegmentedControl: p-1 track around h-9 segments. */}
+        <View className="rounded-xl bg-subtle p-1">
+          <View className="h-9" />
+        </View>
+        <View className="mt-3 bg-surface" style={{ borderRadius: componentRadius.list }}>
+          <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
+            <TaskListSkeleton count={3} />
+          </View>
         </View>
       </View>
     </View>

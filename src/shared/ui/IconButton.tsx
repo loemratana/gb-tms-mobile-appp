@@ -1,13 +1,13 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps, ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
 
-import { colors, palette } from "@/shared/ui/theme";
+import { Icon, type IconName } from "@/shared/ui/Icon";
+import { colors, getAndroidRipple, palette, pressFeedback } from "@/shared/ui/theme";
 
 export type IconButtonVariant = "ghost" | "subtle" | "brand" | "success" | "danger" | "overlay";
 
 type IconButtonProps = {
-  icon: ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   /** Required: icon-only buttons need a spoken label. */
   accessibilityLabel: string;
   onPress?: () => void;
@@ -20,15 +20,15 @@ type IconButtonProps = {
 };
 
 const VARIANTS: Record<IconButtonVariant, { idle: string; pressed: string; icon: string }> = {
-  ghost: { idle: "bg-transparent", pressed: "bg-subtle", icon: colors.text },
-  subtle: { idle: "bg-subtle", pressed: "bg-line", icon: colors.text },
-  brand: { idle: "bg-brand-subtle", pressed: "bg-brand-border", icon: colors.brandStrong },
+  ghost: { idle: "bg-transparent", pressed: "bg-subtle", get icon() { return colors.text; } },
+  subtle: { idle: "bg-subtle", pressed: "bg-line", get icon() { return colors.text; } },
+  brand: { idle: "bg-brand-subtle", pressed: "bg-brand-border", get icon() { return colors.brandStrong; } },
   /** Solid fill for a primary quick action, e.g. calling someone. */
-  success: { idle: "bg-success", pressed: "bg-success-fg", icon: colors.textInverse },
+  success: { idle: "bg-success", pressed: "bg-success-fg", get icon() { return colors.textInverse; } },
   /** Destructive actions, e.g. deleting a record from its header. */
-  danger: { idle: "bg-error-subtle", pressed: "bg-error-subtle opacity-70", icon: colors.danger },
+  danger: { idle: "bg-error-subtle", pressed: "bg-error-subtle opacity-70", get icon() { return colors.danger; } },
   /** On photos and dark full-screen viewers: stays white in both themes. */
-  overlay: { idle: "bg-white/15", pressed: "bg-white/25", icon: palette.white },
+  overlay: { idle: "bg-white/15", pressed: "bg-white/25", get icon() { return palette.white; } },
 };
 
 /** 40px round icon action (44px touch target via hitSlop) for headers and toolbars. */
@@ -51,13 +51,14 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: isDisabled }}
+      android_ripple={getAndroidRipple(variant === "success" || variant === "overlay" ? "solid" : "surface", { isBorderless: true, radius: 22 })}
     >
       {({ pressed }) => (
         <View
-          className={`h-10 w-10 items-center justify-center rounded-full ${pressed ? style.pressed : style.idle}`}
+          className={`h-10 w-10 items-center justify-center rounded-full ${pressed && pressFeedback.showsPressedHighlight ? style.pressed : style.idle}`}
           style={{ opacity: isDisabled ? 0.4 : 1 }}
         >
-          <Ionicons name={icon} size={20} color={style.icon} />
+          <Icon name={icon} size={20} color={style.icon} />
           {badge ?? (hasIndicator ? (
             <View className="absolute right-2 top-2 h-2 w-2 rounded-full border border-surface bg-brand" />
           ) : null)}

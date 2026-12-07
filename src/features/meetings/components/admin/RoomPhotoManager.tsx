@@ -1,8 +1,7 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Image } from "expo-image";
-import type { ComponentProps } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import type { RoomImage } from "@/features/meetings/types/meeting.types";
 import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
@@ -27,7 +26,7 @@ function PhotoAction({
   disabled,
   onPress,
 }: {
-  icon: ComponentProps<typeof Ionicons>["name"];
+  icon: IconName;
   label: string;
   disabled?: boolean;
   onPress: () => void;
@@ -43,7 +42,7 @@ function PhotoAction({
       className="h-8 w-8 items-center justify-center rounded-full bg-subtle active:bg-line"
       style={{ opacity: disabled ? 0.35 : 1 }}
     >
-      <Ionicons name={icon} size={16} color={colors.text} />
+      <Icon name={icon} size={16} color={colors.text} />
     </Pressable>
   );
 }
@@ -73,7 +72,7 @@ export function RoomPhotoManager({
               />
               {image.cover ? (
                 <View className="absolute left-2 top-2 flex-row items-center gap-1 rounded-full bg-brand px-2 py-0.5">
-                  <Ionicons name="star" size={10} color={colors.textInverse} />
+                  <Icon name="star" size={10} color={colors.textInverse} />
                   <Text className="text-micro font-bold text-white">Cover</Text>
                 </View>
               ) : null}
@@ -115,7 +114,7 @@ export function RoomPhotoManager({
               <ActivityIndicator color={colors.brand} />
             ) : (
               <>
-                <Ionicons name="images-outline" size={24} color={colors.brand} />
+                <Icon name="images-outline" size={24} color={colors.brand} />
                 <Text className="mt-1 text-label font-semibold text-brand-strong">Add photos</Text>
               </>
             )}

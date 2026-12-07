@@ -1,5 +1,6 @@
 import { Pressable, Text, View } from "react-native";
 
+import { selectionFeedback } from "@/shared/lib/haptics";
 import { IconButton } from "@/shared/ui/IconButton";
 import { addDays, isSameDay } from "@/features/calendar/utils/calendarDates";
 
@@ -29,7 +30,10 @@ export function WeekStrip({ weekDays, selectedDate, onSelectDate }: WeekStripPro
           return (
             <Pressable
               key={day.toISOString()}
-              onPress={() => onSelectDate(day)}
+              onPress={() => {
+                selectionFeedback();
+                onSelectDate(day);
+              }}
               accessibilityRole="button"
               accessibilityState={{ selected: isSelected }}
               accessibilityLabel={day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}

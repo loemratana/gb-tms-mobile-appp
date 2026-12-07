@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 
+import { toast } from "@/shared/stores/toastStore";
 import { getMeetingFormPathForRole } from "@/features/auth/utils/navigation";
 import { useCancelBooking, useMeeting } from "@/features/meetings/hooks/useMeetings";
 import { getApiErrorMessage } from "@/shared/api";
@@ -36,7 +37,7 @@ export function useMeetingDetail(id: string | undefined) {
               { id: meeting.id },
               {
                 onSuccess: () => router.back(),
-                onError: (error) => Alert.alert("Couldn't cancel the meeting", getApiErrorMessage(error)),
+                onError: (error) => toast.error("Couldn't cancel the meeting", getApiErrorMessage(error)),
               },
             );
           },

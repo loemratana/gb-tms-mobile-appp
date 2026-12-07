@@ -58,14 +58,14 @@ export function useSheetBackdrop(closeOnPress = true, onPress?: () => void) {
 }
 
 export const sheetBackgroundStyle: ViewStyle = {
-  backgroundColor: colors.card,
+  get backgroundColor() { return colors.card; },
   borderTopLeftRadius: componentRadius.sheet,
   borderTopRightRadius: componentRadius.sheet,
   ...Platform.select(shadows.xl),
 };
 
 export const sheetHandleIndicatorStyle: ViewStyle = {
-  backgroundColor: palette.gray[300],
+  get backgroundColor() { return palette.gray[300]; },
   width: 40,
   height: 4,
 };
@@ -167,15 +167,15 @@ const styles = StyleSheet.create({
   },
   title: {
     fontFamily: APP_FONT_FAMILY,
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: "700",
-    color: colors.text,
+    get color() { return colors.text; },
   },
   subtitle: {
     marginTop: 2,
     fontFamily: APP_FONT_FAMILY,
     fontSize: 12,
-    color: colors.textMuted,
+    get color() { return colors.textMuted; },
   },
   expandableHandleWrap: {
     alignItems: "center",
@@ -185,6 +185,6 @@ const styles = StyleSheet.create({
     height: 4,
     width: 40,
     borderRadius: componentRadius.sheetHandle,
-    backgroundColor: palette.gray[300],
+    get backgroundColor() { return palette.gray[300]; },
   },
 });

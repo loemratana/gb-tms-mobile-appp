@@ -44,6 +44,27 @@ export async function searchTasks(
   return data.data;
 }
 
+/** Safety cap for `searchAllTasks`: 20 pages of 200 is far more than any one person's calendar holds. */
+const MAX_PAGES = 20;
+
+/**
+ * Every task matching `params`, fetched page by page. For screens that must not silently drop rows
+ * past the first page (the calendar groups by due date client-side). Returns one merged page so it
+ * sits in the task-list cache next to ordinary pages.
+ */
+export async function searchAllTasks(
+  params: Omit<TaskSearchParams, "page"> = {}
+): Promise<PageResponse<TaskResponse>> {
+  const first = await searchTasks({ ...params, page: 0 });
+  const content = [...first.content];
+  let last = first;
+  for (let page = 1; !last.last && page < Math.min(first.totalPages, MAX_PAGES); page += 1) {
+    last = await searchTasks({ ...params, page });
+    content.push(...last.content);
+  }
+  return { ...first, content, page: 0, size: content.length, totalPages: 1, first: true, last: true, empty: content.length === 0 };
+}
+
 export async function getTaskById(id: string): Promise<TaskResponse> {
   const { data } = await api.get<ApiEnvelope<TaskResponse>>(`/tasks/${id}`);
   return data.data;

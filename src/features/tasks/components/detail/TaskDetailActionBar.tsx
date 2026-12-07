@@ -1,7 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
-import type { ComponentProps } from "react";
 import { Text, View } from "react-native";
 
+import { Icon, type IconName } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import type { TaskStatus } from "@/features/tasks/types/taskView.types";
 import { toneColors, type Tone } from "@/shared/ui/theme";
@@ -13,7 +12,7 @@ type TaskDetailActionBarProps = {
   onSubmitWork: () => void;
 };
 
-function Notice({ icon, tone, label }: { icon: ComponentProps<typeof Ionicons>["name"]; tone: Tone; label: string }) {
+function Notice({ icon, tone, label }: { icon: IconName; tone: Tone; label: string }) {
   const colors = toneColors[tone];
   return (
     <View
@@ -22,7 +21,7 @@ function Notice({ icon, tone, label }: { icon: ComponentProps<typeof Ionicons>["
       accessible
       accessibilityLabel={label}
     >
-      <Ionicons name={icon} size={18} color={colors.color} />
+      <Icon name={icon} size={18} color={colors.color} />
       <Text className="text-body-sm font-semibold" style={{ color: colors.fg }}>
         {label}
       </Text>

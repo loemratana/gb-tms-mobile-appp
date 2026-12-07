@@ -7,7 +7,7 @@ type CalendarMeetings = {
   meetings: BookingResponse[];
   isLoading: boolean;
   isError: boolean;
-  refetch: () => void;
+  refetch: () => Promise<unknown>;
 };
 
 /** The current user's confirmed meetings in the month containing `monthDate`. */
@@ -19,6 +19,6 @@ export function useCalendarMeetings(monthDate: Date): CalendarMeetings {
     meetings: query.data ?? [],
     isLoading: query.isLoading,
     isError: query.isError,
-    refetch: () => void query.refetch(),
+    refetch: () => query.refetch(),
   };
 }

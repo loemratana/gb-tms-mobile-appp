@@ -1,5 +1,3 @@
-import MaterialCommunityIcons from "@expo/vector-icons/MaterialCommunityIcons";
-import { SymbolView } from "expo-symbols";
 import { useCallback, useRef } from "react";
 import { Platform, useWindowDimensions, View } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -10,7 +8,8 @@ import Animated, {
   withSpring,
 } from "react-native-reanimated";
 
-import { colors } from "@/shared/ui/theme";
+import { Icon } from "@/shared/ui/Icon";
+import { colors, controlShape } from "@/shared/ui/theme";
 
 const springConfig = { damping: 14, stiffness: 280, mass: 0.4 };
 const RING_WIDTH = 3;
@@ -25,30 +24,16 @@ type FloatingActionButtonProps = {
   accessibilityLabel?: string;
 };
 
-function FabIcon() {
-  if (Platform.OS === "ios") {
-    return (
-      <SymbolView
-        name="plus"
-        size={26}
-        tintColor={colors.textInverse}
-        weight="semibold"
-        fallback={<MaterialCommunityIcons name="plus" size={26} color={colors.textInverse} />}
-      />
-    );
-  }
-
-  return <MaterialCommunityIcons name="plus" size={26} color={colors.textInverse} />;
-}
-
+/** Draggable "create" button. iOS: round; Android: Material 3 rounded square. */
 export function FloatingActionButton({
   onPress,
   onLongPress,
   size = 52,
-  color = colors.brand,
+  color,
   accessibilityLabel = "Create new task",
 }: FloatingActionButtonProps) {
   const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+  const fillColor = color ?? colors.brand;
   const containerRef = useRef<Animated.View>(null);
 
   const scale = useSharedValue(1);
@@ -150,7 +135,7 @@ export function FloatingActionButton({
           animatedStyle,
           Platform.select({
             ios: {
-              shadowColor: color,
+              shadowColor: fillColor,
               shadowOffset: { width: 0, height: 10 },
               shadowOpacity: 0.35,
               shadowRadius: 16,
@@ -165,8 +150,8 @@ export function FloatingActionButton({
           style={{
             width: size,
             height: size,
-            borderRadius: size / 2,
-            backgroundColor: color,
+            borderRadius: size * controlShape.fabRadiusRatio,
+            backgroundColor: fillColor,
             borderWidth: RING_WIDTH,
             borderColor: colors.surface,
             alignItems: "center",
@@ -177,7 +162,7 @@ export function FloatingActionButton({
             }),
           }}
         >
-          <FabIcon />
+          <Icon name="add" size={26} color={colors.textInverse} />
         </View>
       </Animated.View>
     </GestureDetector>

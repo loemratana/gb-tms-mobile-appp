@@ -55,45 +55,61 @@ export const textStyles = {
   display: {
     fontSize: fontSize["4xl"],
     fontWeight: fontWeight.bold,
-    color: colors.text,
+    get color() {
+      return colors.text;
+    },
     letterSpacing: letterSpacing.tight,
   },
   title: {
     fontSize: fontSize["2xl"],
     fontWeight: fontWeight.bold,
-    color: colors.text,
+    get color() {
+      return colors.text;
+    },
   },
   heading: {
     fontSize: fontSize.xl,
     fontWeight: fontWeight.semibold,
-    color: colors.text,
+    get color() {
+      return colors.text;
+    },
   },
   body: {
     fontSize: fontSize.lg,
     fontWeight: fontWeight.regular,
-    color: colors.text,
+    get color() {
+      return colors.text;
+    },
   },
   bodySm: {
     fontSize: fontSize.base,
     fontWeight: fontWeight.regular,
-    color: colors.textSecondary,
+    get color() {
+      return colors.textSecondary;
+    },
   },
   caption: {
     fontSize: fontSize.md,
     fontWeight: fontWeight.regular,
-    color: colors.textMuted,
+    get color() {
+      return colors.textMuted;
+    },
   },
   label: {
     fontSize: fontSize.sm,
     fontWeight: fontWeight.semibold,
-    color: colors.textSubtle,
+    get color() {
+      return colors.textSubtle;
+    },
     letterSpacing: letterSpacing.wide,
     textTransform: "uppercase",
   },
   button: {
     fontSize: fontSize.xl,
     fontWeight: fontWeight.semibold,
-    color: colors.textInverse,
+    get color() {
+      return colors.textInverse;
+    },
   },
 } as const satisfies Record<string, TextStyle>;
 

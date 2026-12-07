@@ -44,6 +44,8 @@ Inside a feature use only: `components/`, `hooks/`, `screens/`, `services/`, `st
 | Kind | Convention | Example |
 |---|---|---|
 | Component | `PascalCase.tsx` | `TaskCard.tsx` |
+| Platform-specific component | `PascalCase.ios.tsx` / `.android.tsx` + shared `PascalCase.types.ts` and a default `PascalCase.tsx` (see docs/PLATFORM_GUIDELINES.md) | `Icon.ios.tsx` |
+| Test | next to the code, `*.test.ts(x)` | `task.utils.test.ts` |
 | Hook | `camelCase.ts`, starts with `use` | `useTaskDetails.ts` |
 | Service / API module | `camelCase.service.ts` | `auth.service.ts` |
 | Zod schema | `camelCase.schema.ts` | `createTask.schema.ts` |

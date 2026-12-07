@@ -1,19 +1,26 @@
 import { View } from "react-native";
 
-import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
+import { SkeletonCircle, SkeletonText } from "@/shared/ui/Skeleton";
 
-/** Loading placeholder shaped like a column of {@link NotificationItem} rows. */
+const AVATAR_SIZE = 40;
+
+/** Placeholders with the inbox's layout: a group header, then rows shaped like NotificationItem. */
 export function NotificationListSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <View className="pt-3">
-      <SkeletonBlock height={11} className="mx-5 mb-2 w-1/5" />
+    <View>
+      <View className="bg-surface px-4 pb-1.5 pt-4">
+        <SkeletonText className="text-caption font-semibold" width={64} />
+      </View>
       {Array.from({ length: count }).map((_, index) => (
-        <View key={index} className="flex-row gap-3 px-5 py-3.5">
-          <SkeletonCircle size={44} />
-          <View className="min-w-0 flex-1 gap-2">
-            <SkeletonBlock height={13} className="w-3/4" />
-            <SkeletonBlock height={11} className="w-1/2" />
+        <View key={index} className="flex-row gap-3 px-4 py-3">
+          <SkeletonCircle size={AVATAR_SIZE} />
+          <View className="min-w-0 flex-1">
+            <SkeletonText className="text-body-sm" lines={2} width="70%" />
+            <View className="mt-0.5">
+              <SkeletonText className="text-caption" width="45%" />
+            </View>
           </View>
+          <View className="w-2" />
         </View>
       ))}
     </View>

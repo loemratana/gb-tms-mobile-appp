@@ -1,7 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   ScrollView,
   Text,
@@ -14,10 +13,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { Button } from "@/shared/ui/Button";
+import { CommentListSkeleton } from "@/features/tasks/components/detail/CommentListSkeleton";
 import { CommentComposer } from "@/features/tasks/components/detail/CommentComposer";
 import { CommentList } from "@/features/tasks/components/detail/CommentList";
 import { useTaskConversation } from "@/features/tasks/hooks/useTaskConversation";
-import { colors } from "@/shared/ui/theme";
 
 /** An open chat checks for new messages more often than the task screen does. */
 const CHAT_POLL_MS = 5_000;
@@ -65,8 +64,8 @@ export default function TaskCommentsScreen() {
 
       <KeyboardAvoidingView behavior="padding" className="flex-1">
         {conversation.isLoading ? (
-          <View className="flex-1 items-center justify-center">
-            <ActivityIndicator color={colors.textSubtle} />
+          <View className="flex-1 px-4 pt-4">
+            <CommentListSkeleton />
           </View>
         ) : conversation.isError && conversation.comments.length === 0 ? (
           <View className="flex-1 items-center justify-center gap-3 px-8">

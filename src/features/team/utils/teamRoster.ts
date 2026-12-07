@@ -1,4 +1,5 @@
 import type { TeamRosterMember } from "@/features/team/types/team.types";
+import { toDisplayName } from "@/features/users/utils/displayName";
 
 /** The fields every roster source (department members, direct reports) has in common. */
 type RosterSource = {
@@ -13,13 +14,40 @@ type RosterSource = {
 export function toRosterMember(user: RosterSource, managerId: string | undefined): TeamRosterMember {
   return {
     id: user.id,
-    name: user.fullName,
+    name: toDisplayName(user.fullName),
     email: user.email,
     phoneNumber: user.phoneNumber ?? null,
     role: user.position?.name ?? "Team member",
     avatarUrl: user.avatarUrl,
     isManager: user.id === managerId,
   };
+}
+
+/** The department manager as the API sends it on the department. */
+type DepartmentManager = { id: string; name: string; email: string; profile?: string | null };
+
+/**
+ * The manager belongs in the teammate list even when the department's member list leaves them out
+ * (a manager can lead a department without being one of its members). Adds them from the
+ * department record in that case.
+ */
+export function withDepartmentManager(
+  members: TeamRosterMember[],
+  manager: DepartmentManager | null | undefined,
+): TeamRosterMember[] {
+  if (!manager || members.some((member) => member.id === manager.id)) return members;
+  return [
+    ...members,
+    {
+      id: manager.id,
+      name: manager.name,
+      email: manager.email,
+      phoneNumber: null,
+      role: "Department manager",
+      avatarUrl: manager.profile || null,
+      isManager: true,
+    },
+  ];
 }
 
 /** Manager first, then everyone else alphabetically. */

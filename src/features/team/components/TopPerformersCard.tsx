@@ -1,10 +1,12 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { LinearGradient } from "expo-linear-gradient";
 import { useMemo, useState } from "react";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
+import { AwardGoldPill, AwardLaurelWreath } from "@/features/team/components/AwardLaurelWreath";
 import { LeaderboardPeriodPicker } from "@/features/team/components/LeaderboardPeriodPicker";
 import { StarRating } from "@/features/team/components/StarRating";
 import { useLeaderboard } from "@/features/team/hooks/useLeaderboard";
@@ -12,10 +14,11 @@ import type { LeaderboardEntry } from "@/features/team/types/leaderboard.types";
 import {
   currentSelection,
   formatScore,
+  formatSelection,
   toLeaderboardParams,
   type LeaderboardSelection,
 } from "@/features/team/utils/leaderboardPeriod";
-import { colors } from "@/shared/ui/theme";
+import { colors, palette } from "@/shared/ui/theme";
 
 const COLLAPSED_COUNT = 5;
 
@@ -31,6 +34,65 @@ type TopPerformersCardProps = {
   currentUserId?: string;
   onPressMember?: (userId: string) => void;
 };
+
+function WinnerSpotlight({
+  entry,
+  isMe,
+  periodLabel,
+  onPress,
+}: {
+  entry: LeaderboardEntry;
+  isMe: boolean;
+  periodLabel: string;
+  onPress?: (userId: string) => void;
+}) {
+  return (
+    <Pressable
+      onPress={onPress ? () => onPress(entry.userId) : undefined}
+      disabled={!onPress}
+      accessibilityRole={onPress ? "button" : undefined}
+      accessibilityLabel={`Rank 1, ${entry.fullName}${isMe ? " (you)" : ""}, ${entry.stars} stars, score ${formatScore(entry.score)}`}
+      className="mb-3 overflow-hidden rounded-2xl active:opacity-90"
+    >
+      <LinearGradient
+        colors={[palette.slate[900], palette.slate[800]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        className="items-center px-3 py-5"
+      >
+        <AwardLaurelWreath wreathHeight={156} tone="gold">
+          <AwardGoldPill label="GOLD" />
+
+          <LinearGradient
+            colors={["#FDE68A", "#F59E0B", "#B45309"]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={{ borderRadius: 999, padding: 2.5, marginTop: 10 }}
+          >
+            <View className="rounded-full p-[2px]" style={{ backgroundColor: palette.slate[900] }}>
+              <Avatar name={entry.fullName} imageUrl={entry.avatarUrl} size={52} />
+            </View>
+          </LinearGradient>
+
+          <Text className="mt-2.5 text-center text-body font-extrabold uppercase tracking-wide text-white" numberOfLines={1}>
+            {entry.fullName}
+          </Text>
+          {isMe ? <Text className="text-micro font-semibold text-amber-300">You · #1</Text> : null}
+
+          <View className="my-2 h-px w-20 bg-white/20" />
+
+          <View className="flex-row items-center gap-1.5">
+            <StarRating value={entry.stars ?? 0} size={11} />
+            <Text className="text-caption font-bold text-amber-300">{formatScore(entry.score)}</Text>
+          </View>
+          <Text className="mt-0.5 text-micro font-semibold text-white/70" numberOfLines={1}>
+            {periodLabel} · {entry.counts.tasks} tasks
+          </Text>
+        </AwardLaurelWreath>
+      </LinearGradient>
+    </Pressable>
+  );
+}
 
 function LeaderboardRow({
   entry,
@@ -89,6 +151,9 @@ export function TopPerformersCard({ currentUserId, onPressMember }: TopPerformer
   const rated = leaderboard?.entries.filter((entry) => entry.rated) ?? [];
   const unratedCount = (leaderboard?.entries.length ?? 0) - rated.length;
   const visible = isExpanded ? rated : rated.slice(0, COLLAPSED_COUNT);
+  const winner = visible[0]?.rank === 1 ? visible[0] : undefined;
+  const remaining = winner ? visible.slice(1) : visible;
+  const periodLabel = formatSelection(selection);
   const myEntry = leaderboard?.entries.find((entry) => entry.userId === currentUserId);
   const isMeHidden = myEntry?.rated === true && !visible.some((entry) => entry.userId === currentUserId);
 
@@ -118,18 +183,29 @@ export function TopPerformersCard({ currentUserId, onPressMember }: TopPerformer
     if (rated.length === 0) {
       return (
         <View className="items-center py-4">
-          <Ionicons name="trophy-outline" size={26} color={colors.textSubtle} />
+          <Icon name="trophy-outline" size={26} color={colors.textSubtle} />
           <Text className="mt-2 text-body-sm font-semibold text-fg">Nobody rated yet</Text>
           <Text className="mt-1 text-center text-caption text-fg-soft">
-            People get stars once they have {leaderboard.minTasksForRating} tasks due or delivered in the period.
+            People get stars once they have{" "}
+            {leaderboard.minTasksForRating === 1 ? "a task" : `${leaderboard.minTasksForRating} tasks`} due or
+            delivered in the period.
           </Text>
         </View>
       );
     }
     return (
       <View style={{ opacity: leaderboardQuery.isPlaceholderData ? 0.5 : 1 }}>
+        {winner ? (
+          <WinnerSpotlight
+            entry={winner}
+            isMe={winner.userId === currentUserId}
+            periodLabel={periodLabel}
+            onPress={onPressMember}
+          />
+        ) : null}
+
         <View className="gap-1">
-          {visible.map((entry) => (
+          {remaining.map((entry) => (
             <LeaderboardRow
               key={entry.userId}
               entry={entry}
@@ -159,8 +235,8 @@ export function TopPerformersCard({ currentUserId, onPressMember }: TopPerformer
 
         {unratedCount > 0 ? (
           <Text className="mt-2 text-center text-micro text-fg-faint">
-            {unratedCount} {unratedCount === 1 ? "person isn't" : "people aren't"} rated yet (fewer than{" "}
-            {leaderboard.minTasksForRating} tasks)
+            {unratedCount} {unratedCount === 1 ? "person isn't" : "people aren't"} rated yet (
+            {leaderboard.minTasksForRating === 1 ? "no tasks" : `fewer than ${leaderboard.minTasksForRating} tasks`})
           </Text>
         ) : null}
       </View>
@@ -168,11 +244,16 @@ export function TopPerformersCard({ currentUserId, onPressMember }: TopPerformer
   };
 
   return (
-    <View className="mx-4 rounded-2xl border border-line bg-surface p-4">
+    <View className="mx-4 rounded-2xl bg-surface p-4">
       <View className="mb-3 flex-row items-center gap-3">
-        <View className="h-10 w-10 items-center justify-center rounded-xl bg-warning-subtle">
-          <Ionicons name="trophy-outline" size={20} color={colors.warning} />
-        </View>
+        <LinearGradient
+          colors={[palette.slate[900], palette.slate[800]]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ width: 40, height: 40, borderRadius: 12, alignItems: "center", justifyContent: "center" }}
+        >
+          <Icon name="trophy" size={19} color={palette.amber[500]} />
+        </LinearGradient>
         <View className="min-w-0 flex-1">
           <Text className="text-title font-bold text-fg" accessibilityRole="header">
             Top performers

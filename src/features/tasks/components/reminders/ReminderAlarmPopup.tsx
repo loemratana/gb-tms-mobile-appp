@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Modal, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
 import { useReminderAlarm } from "@/features/tasks/hooks/useReminderAlarm";
 import { colors } from "@/shared/ui/theme";
@@ -18,7 +18,7 @@ export function ReminderAlarmPopup() {
         <View className="w-full max-w-[380px] rounded-3xl bg-surface px-5 pb-5 pt-6">
           <View className="items-center">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-warning-subtle">
-              <Ionicons name="alarm" size={32} color={colors.warning} />
+              <Icon name="alarm" size={32} color={colors.warning} />
             </View>
             <Text className="mt-3 text-caption font-semibold uppercase text-fg-soft">Task reminder</Text>
             <Text className="mt-1 py-0.5 text-center text-title font-bold text-fg" accessibilityRole="header">

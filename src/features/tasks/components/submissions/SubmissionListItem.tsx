@@ -1,6 +1,6 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import type { TaskSubmissionResponse } from "@/features/tasks/types/submission.types";
 import {
   SUBMISSION_STATUS_STYLE,
@@ -29,7 +29,7 @@ export function SubmissionListItem({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`Open task ${submission.taskTitle}`}
-      className="rounded-2xl border border-line bg-surface p-4 active:bg-field"
+      className="rounded-2xl bg-surface p-4 active:bg-field"
     >
       <View className="flex-row items-start justify-between gap-3">
         <Text className="flex-1 text-body font-semibold text-fg" numberOfLines={2}>
@@ -50,7 +50,7 @@ export function SubmissionListItem({
 
       {submission.late ? (
         <View className="mt-2 flex-row items-start gap-1.5 rounded-xl bg-error-subtle px-3 py-2">
-          <Ionicons name="alert-circle" size={14} color={palette.red[600]} style={{ marginTop: 2 }} />
+          <Icon name="alert-circle" size={14} color={palette.red[600]} style={{ marginTop: 2 }} />
           <Text className="flex-1 text-label text-error-fg" numberOfLines={2}>
             Late{submission.lateReason ? `: ${submission.lateReason}` : ""}
           </Text>
@@ -65,14 +65,14 @@ export function SubmissionListItem({
 
       <View className="mt-3 flex-row items-center justify-between">
         <View className="flex-row items-center gap-1.5">
-          <Ionicons name="attach" size={14} color={palette.gray[400]} />
+          <Icon name="attach" size={14} color={palette.gray[400]} />
           <Text className="text-label text-fg-soft">
             {attachmentCount === 0
               ? "No attachments"
               : `${submission.images.length} images · ${submission.files.length} files`}
           </Text>
         </View>
-        <Ionicons name="chevron-forward" size={16} color={palette.gray[400]} />
+        <Icon name="chevron-forward" size={16} color={palette.gray[400]} />
       </View>
 
       {submission.status === "REJECTED" && submission.reviewComment ? (

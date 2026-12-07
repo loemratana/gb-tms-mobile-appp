@@ -1,7 +1,8 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { Pressable, Text, View } from "react-native";
 
+import { Icon } from "@/shared/ui/Icon";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
+import { Tabs } from "@/shared/ui/Tabs";
 import {
   LEADERBOARD_PERIOD_OPTIONS,
   currentSelection,
@@ -16,16 +17,19 @@ import { colors } from "@/shared/ui/theme";
 type LeaderboardPeriodPickerProps = {
   value: LeaderboardSelection;
   onChange: (selection: LeaderboardSelection) => void;
+  /** "tabs" shows Monthly / Quarterly as basic underlined tabs instead of the pill switch. */
+  appearance?: "segmented" | "tabs";
 };
 
 /** Monthly / Quarterly switch, then ‹ November 2026 › to step through periods (never past the current one). */
-export function LeaderboardPeriodPicker({ value, onChange }: LeaderboardPeriodPickerProps) {
+export function LeaderboardPeriodPicker({ value, onChange, appearance = "segmented" }: LeaderboardPeriodPickerProps) {
   const isLatest = isCurrentSelection(value);
   const hint = formatSelectionHint(value);
+  const PeriodSwitch = appearance === "tabs" ? Tabs : SegmentedControl;
 
   return (
     <View className="gap-3">
-      <SegmentedControl
+      <PeriodSwitch
         options={LEADERBOARD_PERIOD_OPTIONS}
         value={value.period}
         onChange={(period) => onChange(currentSelection(period))}
@@ -38,7 +42,7 @@ export function LeaderboardPeriodPicker({ value, onChange }: LeaderboardPeriodPi
           accessibilityLabel="Previous period"
           className="h-8 w-8 items-center justify-center rounded-full bg-field active:opacity-70"
         >
-          <Ionicons name="chevron-back" size={16} color={colors.textMuted} />
+          <Icon name="chevron-back" size={16} color={colors.textMuted} />
         </Pressable>
         <View className="items-center">
           <Text className="text-body-sm font-semibold text-fg">{formatSelection(value)}</Text>
@@ -53,7 +57,7 @@ export function LeaderboardPeriodPicker({ value, onChange }: LeaderboardPeriodPi
           accessibilityState={{ disabled: isLatest }}
           className={`h-8 w-8 items-center justify-center rounded-full bg-field ${isLatest ? "opacity-40" : "active:opacity-70"}`}
         >
-          <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
+          <Icon name="chevron-forward" size={16} color={colors.textMuted} />
         </Pressable>
       </View>
     </View>

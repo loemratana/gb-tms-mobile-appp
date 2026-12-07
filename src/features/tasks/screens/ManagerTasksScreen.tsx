@@ -10,11 +10,16 @@ import {
 import TasksScreen from "./MyTasksScreen";
 import type { Task } from "@/features/tasks/types/taskView.types";
 import { ManagerCreateTaskFab } from "@/features/tasks/components/create/ManagerCreateTaskFab";
-import { ManagerTaskCard } from "@/features/tasks/components/list/ManagerTaskCard";
+import { useCreateTaskSheet } from "@/features/tasks/components/create/CreateTaskSheetProvider";
+import { FAB_GAP, FAB_SIZE } from "@/shared/ui/navigation/constants";
+import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
+import { TaskRow } from "@/features/tasks/components/list/TaskRow";
 import { useTasks } from "@/features/tasks/hooks/useTasks";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 
 export default function ManagerTasksScreen() {
+  const tabBarInset = useTabBarInset();
+  const { open: openCreateTask } = useCreateTaskSheet();
   const router = useRouter();
   const { data: currentUser } = useCurrentUser();
   const assignedById = currentUser?.id;
@@ -61,7 +66,7 @@ export default function ManagerTasksScreen() {
 
   const renderTaskCard = useCallback(
     (task: Task) => (
-      <ManagerTaskCard
+      <TaskRow
         task={task}
         subtasks={subtasksByParentId.get(task.id) ?? []}
         onPress={handleTaskPress}
@@ -76,6 +81,13 @@ export default function ManagerTasksScreen() {
         onTaskPress={handleTaskPress}
         renderTaskCard={renderTaskCard}
         searchParams={{ assignedById, size: 200 }}
+        // Room for the create-task FAB, so it never covers the last card.
+        listBottomInset={tabBarInset + FAB_SIZE + FAB_GAP * 2}
+        emptyAction={{
+          label: "Create task",
+          message: "Tasks you assign show up here with their progress.",
+          onPress: openCreateTask,
+        }}
       />
       <ManagerCreateTaskFab />
     </View>

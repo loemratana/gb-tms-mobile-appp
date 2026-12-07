@@ -42,8 +42,15 @@ export function getNotificationActionText(notification: Notification): string {
       return "Updated task status";
     case "TASK_REMINDER":
       return "Reminder";
+    case "REVIEW_REQUEST":
+      return "Submitted work for your review";
+    case "MENTION":
+      return "Mentioned you";
     case "MEETING":
-      // The server title already says what happened ("Meeting invitation: Weekly sync").
+    case "AWARD":
+    case "CELEBRATION":
+    case "SYSTEM":
+      // The server title already says what happened ("Meeting invitation: Weekly sync", "Top performers: November").
       return notification.title;
   }
 }
@@ -100,12 +107,17 @@ export function getNotificationFilter(
     case "TASK_ASSIGNED":
     case "TASK_APPROVED":
     case "TASK_REJECTED":
+    case "REVIEW_REQUEST":
       return "tasks";
     case "COMMENT":
+    case "MENTION":
       return "comments";
     case "STATUS_UPDATE":
     case "TASK_REMINDER":
     case "MEETING":
+    case "AWARD":
+    case "CELEBRATION":
+    case "SYSTEM":
       return "updates";
   }
 }

@@ -22,11 +22,11 @@ export type EmployeeWorkloadDatum = {
 };
 
 const STATUS_DISPLAY: Record<string, { label: string; color: string }> = {
-  TODO: { label: "To do", color: toneColors[apiTaskStatusTone.TODO].color },
-  IN_PROGRESS: { label: "In progress", color: toneColors[apiTaskStatusTone.IN_PROGRESS].color },
-  IN_REVIEW: { label: "In review", color: toneColors[apiTaskStatusTone.IN_REVIEW].color },
-  DONE: { label: "Done", color: toneColors[apiTaskStatusTone.DONE].color },
-  REJECTED: { label: "Rejected", color: toneColors[apiTaskStatusTone.REJECTED].color },
+  TODO: { label: "To do", get color() { return toneColors[apiTaskStatusTone.TODO].color; } },
+  IN_PROGRESS: { label: "In progress", get color() { return toneColors[apiTaskStatusTone.IN_PROGRESS].color; } },
+  IN_REVIEW: { label: "In review", get color() { return toneColors[apiTaskStatusTone.IN_REVIEW].color; } },
+  DONE: { label: "Done", get color() { return toneColors[apiTaskStatusTone.DONE].color; } },
+  REJECTED: { label: "Rejected", get color() { return toneColors[apiTaskStatusTone.REJECTED].color; } },
 };
 
 /** Status breakdown for tasks THIS manager assigned (from the assigned-KPI response). */
