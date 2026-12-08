@@ -19,7 +19,7 @@ export function Container({
 }: ContainerProps) {
   return (
     <View
-      className={`flex-1 ${padded ? "px-5" : ""} ${className}`.trim()}
+      className={`flex-1 ${padded ? "px-4" : ""} ${className}`.trim()}
       style={style}
     >
       {children}

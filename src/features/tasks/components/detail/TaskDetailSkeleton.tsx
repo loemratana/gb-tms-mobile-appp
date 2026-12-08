@@ -3,31 +3,19 @@ import { View } from "react-native";
 import { StatusBadge } from "@/features/tasks/components/shared/StatusBadge";
 import { SkeletonBlock, SkeletonShape, SkeletonText } from "@/shared/ui/Skeleton";
 
-/** The facts grid shows these in two columns (status, due, priority, assignee…). */
-const FACT_COUNT = 6;
+/** Rows in the Details card (due, priority, assignee, reports to, progress). */
+const FACT_COUNT = 5;
 
-/** One cell of TaskFactsGrid: icon + uppercase label, value, sub-line. */
-function FactSkeleton({ index }: { index: number }) {
-  const isRightColumn = index % 2 === 1;
-  const isLastRow = index >= FACT_COUNT - 2;
+/** One row of TaskFactsList: icon tile, label + hint, value. */
+function FactSkeleton() {
   return (
-    <View
-      className={`w-1/2 px-3.5 py-3.5 ${isRightColumn ? "border-l border-line-soft" : ""} ${
-        isLastRow ? "" : "border-b border-line-soft"
-      }`}
-    >
-      <View className="flex-row items-center gap-1.5">
-        <SkeletonBlock width={14} height={14} radius={4} />
-        <View className="flex-1">
-          <SkeletonText className="text-micro font-semibold uppercase tracking-wide" width="50%" />
-        </View>
+    <View className="flex-row items-center gap-3 px-4 py-3">
+      <SkeletonBlock width={32} height={32} radius={8} />
+      <View className="flex-1 gap-1">
+        <SkeletonText className="text-body-sm font-medium" width="40%" />
+        <SkeletonText className="text-label" width="30%" />
       </View>
-      <View className="mt-1.5">
-        <SkeletonText className="text-body-sm font-semibold" width="70%" />
-      </View>
-      <View className="mt-0.5">
-        <SkeletonText className="text-label" width="45%" />
-      </View>
+      <SkeletonText className="text-body-sm font-semibold" width={64} />
     </View>
   );
 }
@@ -40,31 +28,30 @@ function FactSkeleton({ index }: { index: number }) {
 export function TaskDetailSkeleton() {
   return (
     <View>
-      <View className="bg-surface px-4 pb-5 pt-2">
-        <View className="mb-2.5 flex-row items-center gap-2">
-          <SkeletonShape radius={999}>
+      <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
+        <View className="py-0.5">
+          <SkeletonText className="text-heading font-bold" width="75%" />
+        </View>
+        <View className="mt-2.5 flex-row items-center gap-2">
+          <SkeletonShape radius={6}>
             <StatusBadge status="in_progress" />
           </SkeletonShape>
-        </View>
-
-        <View className="py-1">
-          <SkeletonText className="text-display font-bold" width="75%" />
         </View>
         <View className="mt-2">
           <SkeletonText className="text-body" lines={2} width="60%" />
         </View>
       </View>
 
-      <View className="mt-4 gap-4 px-4">
-        <View className="flex-row flex-wrap overflow-hidden rounded-2xl bg-surface">
+      <View className="mt-3 gap-3 px-4">
+        <View className="overflow-hidden rounded-2xl bg-surface py-2">
           {Array.from({ length: FACT_COUNT }).map((_, index) => (
-            <FactSkeleton key={index} index={index} />
+            <FactSkeleton key={index} />
           ))}
         </View>
 
         <View className="rounded-2xl bg-surface p-4">
           {/* SegmentedControl: p-1 track around h-9 segments. */}
-          <View className="rounded-xl bg-subtle p-1">
+          <View className="rounded-xl bg-line p-1">
             <View className="h-9" />
           </View>
 

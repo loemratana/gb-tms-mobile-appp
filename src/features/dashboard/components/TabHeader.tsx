@@ -29,8 +29,8 @@ export function TabHeader(props: TabHeaderProps) {
   const { userName, avatarUrl, role } = useHeaderUser();
 
   return (
-    <SafeAreaView edges={["top"]}>
-      <View className="min-h-[68px] flex-row items-center justify-between px-4 py-3">
+    <SafeAreaView edges={["top"]} className="border-b border-line-soft bg-surface">
+      <View className="min-h-[60px] flex-row items-center justify-between gap-2 px-4 py-2.5">
         {props.variant === "profile" ? (
           <HeaderProfile
             userName={userName}
@@ -38,12 +38,12 @@ export function TabHeader(props: TabHeaderProps) {
             role={role}
           />
         ) : (
-          <Text className="text-heading font-bold text-fg">
+          <Text numberOfLines={1} className="min-w-0 flex-1 text-heading font-bold text-fg">
             {props.title}
           </Text>
         )}
 
-        <View className="flex-row items-center">
+        <View className="shrink-0 flex-row items-center gap-1.5">
           <HeaderCelebrationButton />
 
           {props.onAnalyzePress ? (

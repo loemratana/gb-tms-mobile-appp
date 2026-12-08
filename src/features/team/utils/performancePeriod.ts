@@ -1,7 +1,7 @@
 import { addDays, parseDateKey, toDateKey } from "@/features/calendar/utils/calendarDates";
 import type { UserPerformanceParams } from "@/features/users/types/user.types";
 
-export type PerformancePreset = "all" | "30d" | "90d" | "year";
+export type PerformancePreset = "all" | "month" | "30d" | "90d" | "year";
 
 /** A quick preset, or a custom range picked on the calendar ("YYYY-MM-DD", inclusive). */
 export type PerformanceRange =
@@ -10,6 +10,7 @@ export type PerformanceRange =
 
 export const PERFORMANCE_PRESETS: { value: PerformancePreset; label: string }[] = [
   { value: "all", label: "All time" },
+  { value: "month", label: "This month" },
   { value: "30d", label: "Last 30 days" },
   { value: "90d", label: "Last 90 days" },
   { value: "year", label: "This year" },
@@ -17,12 +18,17 @@ export const PERFORMANCE_PRESETS: { value: PerformancePreset; label: string }[] 
 
 export const DEFAULT_PERFORMANCE_RANGE: PerformanceRange = { kind: "all" };
 
+/** The team ranking needs both ends of a range, so it has no "All time". */
+export const TEAM_PERFORMANCE_PRESETS = PERFORMANCE_PRESETS.filter((preset) => preset.value !== "all");
+
 /** Date range sent to GET /users/{id}/performance; presets end today. Filters by task creation date. */
 export function toPerformanceParams(range: PerformanceRange, today: Date = new Date()): UserPerformanceParams {
   const to = toDateKey(today);
   switch (range.kind) {
     case "custom":
       return { from: range.from, to: range.to };
+    case "month":
+      return { from: toDateKey(new Date(today.getFullYear(), today.getMonth(), 1)), to };
     case "30d":
       return { from: toDateKey(addDays(today, -29)), to };
     case "90d":

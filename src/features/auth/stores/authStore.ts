@@ -7,6 +7,7 @@ import { syncProfileFromAuthUser } from "@/features/auth/utils/syncProfile";
 import { configureApiSession, getApiErrorMessage } from "@/shared/api";
 import { defaultProfileUser } from "@/features/profile/utils/profile";
 import {
+  configurePushNavigation,
   registerForPushNotifications,
   unregisterPushNotifications,
 } from "@/features/notifications/services/pushNotifications";
@@ -147,6 +148,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 }));
+
+// Tapped notifications open screens for the signed-in role.
+configurePushNavigation({ getRole: () => useAuthStore.getState().user?.role });
 
 // The shared API client refreshes tokens and detects dead sessions; the session itself lives here.
 configureApiSession({

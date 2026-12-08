@@ -59,6 +59,8 @@ const BACKEND_TO_UI_TYPE: Record<string, UiType> = {
   MEETING_CANCELLED: "MEETING",
   PERFORMANCE_AWARD: "AWARD",
   CELEBRATION_WISH: "CELEBRATION",
+  // Morning birthday announcement: opens the Celebrations screen like a wish does.
+  CELEBRATION_BIRTHDAY: "CELEBRATION",
   SYSTEM_ANNOUNCEMENT: "SYSTEM",
   SYSTEM_MAINTENANCE: "SYSTEM",
 };

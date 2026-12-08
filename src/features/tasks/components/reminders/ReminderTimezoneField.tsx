@@ -4,7 +4,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 import { Icon } from "@/shared/ui/Icon";
 import { ModalSheet } from "@/shared/ui/ModalSheet";
 import { getTimezoneLabel, REMINDER_TIMEZONE_OPTIONS } from "@/features/tasks/utils/timezones";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors } from "@/shared/ui/theme";
 
 type ReminderTimezoneFieldProps = {
   value: string;
@@ -23,11 +23,11 @@ export function ReminderTimezoneField({ value, onChange, isDisabled = false }: R
         disabled={isDisabled}
         accessibilityRole="button"
         accessibilityLabel={`Timezone, ${getTimezoneLabel(value)}`}
-        className="flex-row items-center gap-3 rounded-2xl bg-surface px-4 py-3 active:bg-field"
+        className="flex-row items-center gap-3 rounded-2xl border border-line-soft bg-field px-4 py-3 active:bg-subtle"
         style={{ opacity: isDisabled ? 0.45 : 1 }}
       >
-        <View className="h-9 w-9 items-center justify-center rounded-lg bg-subtle">
-          <Icon name="globe-outline" size={18} color={palette.gray[600]} />
+        <View className="h-9 w-9 items-center justify-center rounded-lg bg-surface">
+          <Icon name="globe-outline" size={18} color={colors.textSecondary} />
         </View>
         <View className="min-w-0 flex-1">
           <Text className="text-label text-fg-faint">Timezone</Text>
@@ -35,7 +35,7 @@ export function ReminderTimezoneField({ value, onChange, isDisabled = false }: R
             {getTimezoneLabel(value)}
           </Text>
         </View>
-        <Icon name="chevron-forward" size={18} color={palette.gray[400]} />
+        <Icon name="chevron-forward" size={18} color={colors.textSubtle} />
       </Pressable>
 
       <ModalSheet visible={isOpen} title="Timezone" onClose={() => setIsOpen(false)} isFlush maxHeight="70%">

@@ -266,8 +266,8 @@ export function TopPerformersModal<T extends PodiumPerformer>({
   const canOpenPerson = Boolean(onViewDetails) && podiumOrder.length > 0;
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
-      <View className="flex-1 items-center justify-center bg-black/60 px-5">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
+      <View className="flex-1 items-center justify-center bg-overlay px-5">
         <Pressable
           className="absolute inset-0"
           onPress={onClose}

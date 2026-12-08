@@ -13,6 +13,7 @@ type AssigneePickerProps = {
   error?: string;
 };
 
+/** Multi-assignee selector displaying removable chips cleanly on the card surface. */
 export function AssigneePicker({
   employees,
   value,
@@ -24,47 +25,57 @@ export function AssigneePicker({
     onChange(value.filter((item) => item !== id));
   };
 
+  const selectedEmployees = value
+    .map((id) => employees.find((item) => item.id === id))
+    .filter((item): item is AssigneeOption => Boolean(item));
+
   return (
     <View>
       <View className="flex-row flex-wrap items-center gap-2">
-        {value.map((id) => {
-          const employee = employees.find((item) => item.id === id);
-          if (!employee) return null;
-
-          return (
-            <View
-              key={id}
-              className="flex-row items-center rounded-full bg-subtle px-2 py-1"
+        {selectedEmployees.map((employee) => (
+          <View
+            key={employee.id}
+            className="flex-row items-center gap-1.5 rounded-full border border-line bg-field py-1 pl-1 pr-2.5"
+          >
+            <Avatar name={employee.name} imageUrl={employee.avatar} size={24} />
+            <Text className="max-w-[140px] text-micro font-semibold text-fg-sub" numberOfLines={1}>
+              {employee.name}
+            </Text>
+            <Pressable
+              onPress={() => removeAssignee(employee.id)}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${employee.name}`}
             >
-              <Avatar name={employee.name} imageUrl={employee.avatar} size={24} />
-              <Text className="ml-1 text-micro font-medium text-fg-sub">
-                {employee.name}
-              </Text>
-              <Pressable
-                onPress={() => removeAssignee(id)}
-                className="ml-1"
-                hitSlop={10}
-                accessibilityRole="button"
-                accessibilityLabel={`Remove ${employee.name}`}
-              >
-                <Icon name="close" size={14} color={colors.textMuted} />
-              </Pressable>
-            </View>
-          );
-        })}
+              <Icon name="close" size={13} color={colors.textMuted} />
+            </Pressable>
+          </View>
+        ))}
 
         <Pressable
           onPress={onOpenPicker}
           hitSlop={8}
           accessibilityRole="button"
-          accessibilityLabel="Add assignee"
-          className="h-8 w-8 items-center justify-center rounded-full border border-dashed border-line-strong active:bg-subtle"
+          accessibilityLabel={selectedEmployees.length > 0 ? "Add assignee" : "Choose assignees"}
+          className="flex-row items-center gap-1.5 rounded-full bg-brand-subtle px-3 py-1.5 active:opacity-80"
         >
-          <Icon name="add" size={16} color={colors.textMuted} />
+          <Icon
+            name={selectedEmployees.length > 0 ? "add" : "person-add-outline"}
+            size={14}
+            color={colors.brandStrong}
+          />
+          <Text className="text-micro font-semibold text-brand-strong">
+            {selectedEmployees.length > 0 ? "Add" : "Choose assignees"}
+          </Text>
         </Pressable>
       </View>
 
-      {error ? <Text className="mt-1 text-label text-error">{error}</Text> : null}
+      {error ? (
+        <View className="mt-2 flex-row items-center gap-1.5">
+          <Icon name="alert-circle" size={14} color={colors.danger} />
+          <Text className="flex-1 text-label font-medium text-error">{error}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }

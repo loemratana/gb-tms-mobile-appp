@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { FlatList, Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/shared/ui/Icon";
@@ -24,6 +24,8 @@ type SingleSelectProps = BaseProps & {
   selectedId?: string;
   /** Picking a person closes the sheet; the caller decides what happens next. */
   onSelect: (id: string) => void;
+  /** Optional action under the list, e.g. "Remove reviewer". */
+  footer?: ReactNode;
 };
 
 type MultiSelectProps = BaseProps & {
@@ -61,7 +63,60 @@ export function PersonPickerSheet(props: PersonPickerSheetProps) {
     setDraftIds((ids) => (ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id]));
   };
 
-  const body = isLoading ? (
+  const body = (
+    <PersonList
+      people={people}
+      isLoading={isLoading}
+      loadError={loadError}
+      selectedIds={draftIds}
+      isMultiple={isMultiple}
+      onPress={handlePress}
+    />
+  );
+
+  return (
+    <ModalSheet
+      visible={visible}
+      title={title}
+      onClose={onClose}
+      footer={
+        props.selectionMode === "multiple" ? (
+          <Button
+            label={draftIds.length > 0 ? `Confirm (${draftIds.length})` : "Confirm"}
+            onPress={() => props.onConfirm(draftIds)}
+          />
+        ) : (
+          props.footer
+        )
+      }
+    >
+      {body}
+    </ModalSheet>
+  );
+}
+
+type PersonListProps = {
+  people: readonly AssigneeOption[];
+  selectedIds: readonly string[];
+  /** Checkboxes when true, radio buttons otherwise. */
+  isMultiple: boolean;
+  onPress: (id: string) => void;
+  isLoading?: boolean;
+  loadError?: string;
+  maxHeight?: number;
+};
+
+/** People rows with avatar and a check, plus loading / error / empty states. */
+export function PersonList({
+  people,
+  selectedIds,
+  isMultiple,
+  onPress,
+  isLoading = false,
+  loadError,
+  maxHeight = 360,
+}: PersonListProps) {
+  return isLoading ? (
     <Text className="py-6 text-center text-caption text-fg-soft">Loading team members…</Text>
   ) : loadError ? (
     <Text className="py-6 text-center text-caption text-error">{loadError}</Text>
@@ -71,16 +126,16 @@ export function PersonPickerSheet(props: PersonPickerSheetProps) {
     <FlatList
       data={people}
       keyExtractor={(item) => item.id}
-      style={{ maxHeight: 360 }}
+      style={{ maxHeight }}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
       renderItem={({ item }) => {
-        const isSelected = draftIds.includes(item.id);
+        const isSelected = selectedIds.includes(item.id);
         return (
           <Pressable
             onPress={() => {
               selectionFeedback();
-              handlePress(item.id);
+              onPress(item.id);
             }}
             android_ripple={getAndroidRipple()}
             accessibilityRole={isMultiple ? "checkbox" : "radio"}
@@ -111,23 +166,5 @@ export function PersonPickerSheet(props: PersonPickerSheetProps) {
         );
       }}
     />
-  );
-
-  return (
-    <ModalSheet
-      visible={visible}
-      title={title}
-      onClose={onClose}
-      footer={
-        props.selectionMode === "multiple" ? (
-          <Button
-            label={draftIds.length > 0 ? `Confirm (${draftIds.length})` : "Confirm"}
-            onPress={() => props.onConfirm(draftIds)}
-          />
-        ) : undefined
-      }
-    >
-      {body}
-    </ModalSheet>
   );
 }

@@ -1,7 +1,6 @@
 import {
   BottomSheetModal,
   BottomSheetView,
-  useBottomSheetSpringConfigs,
 } from "@gorhom/bottom-sheet";
 import {
   forwardRef,
@@ -16,7 +15,7 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   SheetHeader,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { selectionFeedback } from "@/shared/lib/haptics";
@@ -90,12 +89,7 @@ export const ManagerTaskActionsSheet = forwardRef<
   const pendingActionRef = useRef<ActionKey | null>(null);
   const insets = useSafeAreaInsets();
 
-  const animationConfigs = useBottomSheetSpringConfigs({
-    damping: 80,
-    stiffness: 520,
-    mass: 0.28,
-    overshootClamping: true,
-  });
+  const animationConfigs = useSheetAnimationConfigs();
 
   useImperativeHandle(ref, () => ({
     present: () => sheetRef.current?.present(),

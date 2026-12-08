@@ -51,15 +51,13 @@ export function MyWorkSection({ tasks, onTaskPress, onSeeAll }: MyWorkSectionPro
             isCompact
           />
         ) : (
-          <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
-            <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
-              {visible.map((task, index) => (
-                <View key={task.id}>
-                  {index > 0 ? <TaskRowSeparator /> : null}
-                  <TaskRow task={task} onPress={onTaskPress} />
-                </View>
-              ))}
-            </View>
+          <View className="overflow-hidden bg-surface" style={{ borderRadius: componentRadius.list }}>
+            {visible.map((task, index) => (
+              <View key={task.id}>
+                {index > 0 ? <TaskRowSeparator /> : null}
+                <TaskRow task={task} onPress={onTaskPress} />
+              </View>
+            ))}
           </View>
         )}
       </View>

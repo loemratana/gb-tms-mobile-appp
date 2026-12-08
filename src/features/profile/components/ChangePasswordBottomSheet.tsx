@@ -8,7 +8,7 @@ import {
   SheetHeader,
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
@@ -38,6 +38,7 @@ export const ChangePasswordBottomSheet = forwardRef<ChangePasswordBottomSheetRef
   const snapPoints = useMemo(() => ["75%"], []);
   const { form, isSaving, saveError, canSave, clear, save } = useChangePasswordForm();
   const renderBackdrop = useSheetBackdrop(!isSaving);
+  const animationConfigs = useSheetAnimationConfigs();
   const {
     control,
     formState: { errors },
@@ -61,6 +62,7 @@ export const ChangePasswordBottomSheet = forwardRef<ChangePasswordBottomSheetRef
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
       snapPoints={snapPoints}
       enablePanDownToClose={!isSaving}

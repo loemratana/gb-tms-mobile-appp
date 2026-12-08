@@ -2,6 +2,7 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useRef } from "react";
 import { ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import {
@@ -30,6 +31,7 @@ const PERMISSION_LABEL: Record<NotificationPermissionStatus, { value: string; to
 /** Account, notification, reminder and app settings. Only settings that actually do something are listed. */
 export default function SettingsScreen() {
   const router = useRouter();
+  const insets = useSafeAreaInsets();
   const editSheetRef = useRef<EditProfileBottomSheetRef>(null);
   const passwordSheetRef = useRef<ChangePasswordBottomSheetRef>(null);
   const notificationPermission = useNotificationPermission();
@@ -42,7 +44,11 @@ export default function SettingsScreen() {
     <View className="flex-1 bg-screen">
       <StackHeader title="Settings" onBack={() => router.back()} />
 
-      <ScrollView className="flex-1" contentContainerStyle={{ paddingTop: 20, paddingBottom: 40, gap: 24 }} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        className="flex-1"
+        contentContainerStyle={{ paddingTop: 20, paddingBottom: Math.max(insets.bottom, 24) + 16, gap: 24 }}
+        showsVerticalScrollIndicator={false}
+      >
         <SettingsGroup title="Account">
           <SettingsRow icon="person-outline" iconBackground={colors.brand} label="Edit profile" description="Name, email, phone and photo" onPress={() => editSheetRef.current?.present()} />
           <SettingsRow icon="lock-closed-outline" iconBackground={colors.textMuted} label="Change password" onPress={() => passwordSheetRef.current?.present()} />

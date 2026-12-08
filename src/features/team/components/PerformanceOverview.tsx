@@ -20,11 +20,15 @@ type PerformanceOverviewProps = {
   /** Section heading, e.g. "Performance" or "My performance". */
   title: string;
   userId: string | undefined;
+  /** Set when the screen owns the period (one chip for the whole screen); hides this card's own chip. */
+  range?: PerformanceRange;
 };
 
 /** Heading with a period chip, then one user's performance card (GET /users/{id}/performance). */
-export function PerformanceOverview({ title, userId }: PerformanceOverviewProps) {
-  const [range, setRange] = useState<PerformanceRange>(DEFAULT_PERFORMANCE_RANGE);
+export function PerformanceOverview({ title, userId, range: controlledRange }: PerformanceOverviewProps) {
+  const [ownRange, setRange] = useState<PerformanceRange>(DEFAULT_PERFORMANCE_RANGE);
+  const range = controlledRange ?? ownRange;
+  const hasOwnPicker = !controlledRange;
   const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
   const params = useMemo(() => toPerformanceParams(range), [range]);
   const performanceQuery = useUserPerformance(userId, params);
@@ -46,10 +50,13 @@ export function PerformanceOverview({ title, userId }: PerformanceOverviewProps)
           <Text className="text-title font-semibold text-fg" accessibilityRole="header" numberOfLines={1}>
             {title}
           </Text>
-          <Text className="mt-0.5 text-caption text-fg-soft" numberOfLines={1}>
-            {datesLabel}
-          </Text>
+          {hasOwnPicker ? (
+            <Text className="mt-0.5 text-caption text-fg-soft" numberOfLines={1}>
+              {datesLabel}
+            </Text>
+          ) : null}
         </View>
+        {hasOwnPicker ? (
         <Pressable
           onPress={() => setIsRangeSheetOpen(true)}
           accessibilityRole="button"
@@ -61,6 +68,7 @@ export function PerformanceOverview({ title, userId }: PerformanceOverviewProps)
           <Text className="text-label font-semibold text-brand-strong">{chipLabel}</Text>
           <Icon name="chevron-down" size={14} color={colors.brandStrong} />
         </Pressable>
+        ) : null}
       </View>
 
       {performanceQuery.isLoading || !userId ? (
@@ -83,7 +91,7 @@ export function PerformanceOverview({ title, userId }: PerformanceOverviewProps)
       )}
 
       <PerformanceRangeSheet
-        visible={isRangeSheetOpen}
+        visible={hasOwnPicker && isRangeSheetOpen}
         value={range}
         onClose={() => setIsRangeSheetOpen(false)}
         onApply={handleApplyRange}

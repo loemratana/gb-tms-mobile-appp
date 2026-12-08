@@ -46,7 +46,7 @@ export const TasksHeader = forwardRef<TextInputInstance, TasksHeaderProps>(funct
       actions={
         <IconButton
           icon="options-outline"
-          variant="ghost"
+          variant="surface"
           hasIndicator={hasActiveFilters}
           accessibilityLabel={hasActiveFilters ? "Filter tasks, filters applied" : "Filter tasks"}
           onPress={onPressFilter}

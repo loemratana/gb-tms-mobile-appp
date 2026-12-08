@@ -51,6 +51,8 @@ export const UncontrolledTextInput = forwardRef<TextInputInstance, UncontrolledT
     };
 
     const inputProps = {
+      // Android draws its own underline under every field; our fields bring their own border.
+      underlineColorAndroid: "transparent",
       ...props,
       // Inputs don't inherit a font, so every field sets the app font itself (a caller's style wins).
       style: [{ fontFamily: APP_FONT_FAMILY }, props.style],

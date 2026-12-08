@@ -76,7 +76,7 @@ export default function EmployeeDashboardScreen() {
             <SectionHeader title="Overview" />
             <StatsGrid
               items={[
-                { title: "My tasks", value: counts.total, icon: "list-outline", tone: "neutral", onPress: goToMyTasks("all") },
+                { title: "My tasks", value: counts.total, icon: "list-outline", tone: "violet", onPress: goToMyTasks("all") },
                 { title: "In progress", value: counts.inProgress, icon: "trending-up", tone: "info", onPress: goToMyTasks("in_progress") },
                 { title: "Completed", value: counts.completed, icon: "checkmark-circle-outline", tone: "success", onPress: goToMyTasks("done") },
                 { title: "Overdue", value: counts.overdue, icon: "warning-outline", tone: "error", onPress: goToMyTasks("overdue") },
@@ -88,7 +88,9 @@ export default function EmployeeDashboardScreen() {
         {canAssign ? <AssignedByMeSection /> : null}
 
         <DashboardShortcuts
-          canReview={false}
+          canReview
+          isReviewQueueAlwaysShown={false}
+          onOpenReviewQueue={() => router.push("/(employee)/reviews")}
           onOpenMySubmissions={() => router.push("/(employee)/submissions")}
           onOpenTeam={() => router.push("/(employee)/team")}
           teamSubtitle="Teammates in your department"

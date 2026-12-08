@@ -54,7 +54,7 @@ export function AssignedByMeSection() {
       <View className="gap-4">
         <StatsGrid
           items={[
-            { title: "Assigned", value: assignedKpi.totalTasks, icon: "send", tone: "neutral" },
+            { title: "Assigned", value: assignedKpi.totalTasks, icon: "send", tone: "faint" },
             { title: "In progress", value: assignedKpi.pendingTasks, icon: "trending-up", tone: "info" },
             { title: "To review", value: assignedKpi.reviewTasks, icon: "eye-outline", tone: "warning" },
             { title: "Completed", value: assignedKpi.doneTasks, icon: "checkmark-circle-outline", tone: "success" },

@@ -98,6 +98,8 @@ No explicit authority annotation — results are scoped server-side to what the 
 | `assigneeId` | uuid | |
 | `createdById` | uuid | |
 | `titleContains` | string | substring match |
+| `dueFrom` | date (yyyy-MM-dd) | only tasks due on or after this day; leaves out tasks with no due date |
+| `dueTo` | date (yyyy-MM-dd) | only tasks due on or before this day; leaves out tasks with no due date |
 | `page` | int | default 0 |
 | `size` | int | default 20 |
 | `sort` | string | e.g. `createdAt,desc` |

@@ -80,6 +80,13 @@ export default function EmployeeLayout() {
           }}
         />
         <Stack.Screen
+          name="celebrations"
+          options={{
+            animation: "slide_from_right",
+            presentation: "card",
+          }}
+        />
+        <Stack.Screen
           name="settings"
           options={{
             animation: "slide_from_right",
@@ -88,6 +95,13 @@ export default function EmployeeLayout() {
         />
         <Stack.Screen
           name="submissions"
+          options={{
+            animation: "slide_from_right",
+            presentation: "card",
+          }}
+        />
+        <Stack.Screen
+          name="reviews"
           options={{
             animation: "slide_from_right",
             presentation: "card",

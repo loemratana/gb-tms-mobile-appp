@@ -3,6 +3,7 @@ import { FlatList, Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/shared/ui/Icon";
 import { ModalSheet } from "@/shared/ui/ModalSheet";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import type { RoomResponse } from "@/features/meetings/types/meeting.types";
 import { getRemoteImageUrl } from "@/shared/lib/remoteImage";
@@ -35,7 +36,11 @@ export function RoomPickerModal({
   return (
     <ModalSheet visible={visible} title="Choose a room" onClose={onClose}>
       {isLoading ? (
-        <Text className="py-8 text-center text-caption text-fg-soft">Loading rooms…</Text>
+        <View className="gap-2.5 py-2">
+          <SkeletonBlock height={56} radius={12} />
+          <SkeletonBlock height={56} radius={12} />
+          <SkeletonBlock height={56} radius={12} />
+        </View>
       ) : rooms.length === 0 ? (
         <StateView variant="empty" icon="business-outline" title="No rooms available" isCompact />
       ) : (

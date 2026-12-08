@@ -23,10 +23,10 @@ export function StackHeader({ title, onBack, actions }: StackHeaderProps) {
   const sideClassName = isTitleCentered ? (actions ? "w-24" : "w-12") : "";
 
   return (
-    <SafeAreaView edges={["top"]} className="bg-surface">
+    <SafeAreaView edges={["top"]} className="bg-screen">
       <View className="h-14 flex-row items-center px-3">
         <View className={`${sideClassName} flex-row`}>
-          <IconButton icon="arrow-back" variant="ghost" accessibilityLabel="Go back" onPress={onBack} />
+          <IconButton icon="arrow-back" variant="surface" accessibilityLabel="Go back" onPress={onBack} />
         </View>
         <Text
           className={`flex-1 font-semibold text-fg ${isTitleCentered ? "text-center text-headline" : "ml-2 text-title"}`}

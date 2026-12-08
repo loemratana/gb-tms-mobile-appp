@@ -1,9 +1,10 @@
 import { StatusBar } from "expo-status-bar";
 import { Controller } from "react-hook-form";
-import { KeyboardAvoidingView, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/shared/ui/Icon";
+import { IconButton } from "@/shared/ui/IconButton";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 import { useForgotPasswordForm } from "@/features/auth/hooks/useForgotPasswordForm";
@@ -30,26 +31,18 @@ export default function ForgotPasswordScreen() {
   return (
     <View className="flex-1 bg-surface">
       <StatusBar style="auto" />
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
         <ScrollView
           contentContainerStyle={{
             flexGrow: 1,
             paddingTop: insets.top + 12,
             paddingBottom: insets.bottom + 24,
-            paddingHorizontal: 24,
+            paddingHorizontal: 16,
           }}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         >
-          <Pressable
-            onPress={handleBack}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Back to sign in"
-            className="h-10 w-10 items-center justify-center rounded-full bg-subtle"
-          >
-            <Icon name="arrow-back" size={20} color={colors.text} />
-          </Pressable>
+          <IconButton icon="arrow-back" variant="subtle" accessibilityLabel="Back to sign in" onPress={handleBack} />
 
           <View className="mt-8 h-14 w-14 items-center justify-center rounded-2xl bg-brand-subtle">
             <Icon

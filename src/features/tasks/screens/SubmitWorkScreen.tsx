@@ -1,8 +1,9 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import type { ReactNode } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { Button } from "@/shared/ui/Button";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { FormField } from "@/shared/ui/FormField";
@@ -16,12 +17,7 @@ import { LateReasonPopup } from "@/features/tasks/components/submissions/LateRea
 import { useSubmitWorkForm } from "@/features/tasks/hooks/useSubmitWorkForm";
 import { SUBMISSION_LIMITS } from "@/features/tasks/types/submission.types";
 import { WORK_NOTE_PHRASES } from "@/features/tasks/utils/submissionPhrases";
-import { colors, palette } from "@/shared/ui/theme";
-
-const FLOATING_SHADOW = Platform.select({
-  ios: { get shadowColor() { return palette.blue[700]; }, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.25, shadowRadius: 12 },
-  android: { elevation: 4 },
-});
+import { colors } from "@/shared/ui/theme";
 
 function formatDueDate(value: string): string {
   // Date-only "YYYY-MM-DD": build it in local time so it isn't shifted a day by UTC parsing.
@@ -92,7 +88,7 @@ export default function SubmitWorkScreen() {
     <View className="flex-1 bg-surface">
       <StackHeader title="Submit work" onBack={() => router.back()} />
 
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <ScrollView
           className="flex-1"
           keyboardShouldPersistTaps="handled"
@@ -105,10 +101,18 @@ export default function SubmitWorkScreen() {
             {form.task.title}
           </Text>
 
-          {form.movesToReview ? (
+          {form.isSelfReviewed ? (
             <Notice icon="information-circle" tone="info">
               <Text className="text-label text-brand-strong">
-                Submitting moves this task to In Review until it&apos;s approved or rejected.
+                This is your own task, so there&apos;s no one to review it: submitting marks it done.
+              </Text>
+            </Notice>
+          ) : form.movesToReview ? (
+            <Notice icon="information-circle" tone="info">
+              <Text className="text-label text-brand-strong">
+                {form.reviewerNames.length > 0
+                  ? `Your work goes to ${form.reviewerNames.join(" and ")} for review. It stays In Review until it's approved or rejected.`
+                  : "Submitting moves this task to In Review until it's approved or rejected."}
               </Text>
             </Notice>
           ) : null}
@@ -186,28 +190,14 @@ export default function SubmitWorkScreen() {
         </ScrollView>
 
         <View className="px-4 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
-          <Pressable
-            onPress={form.submit}
+          <Button
+            label={form.isSelfReviewed ? "Mark done" : "Submit for review"}
+            icon="paper-plane"
+            size="lg"
+            isLoading={form.isSubmitting}
             disabled={!form.canSubmit}
-            accessibilityRole="button"
-            accessibilityLabel="Submit for review"
-            accessibilityState={{ disabled: !form.canSubmit, busy: form.isSubmitting }}
-            className={`h-[52px] flex-row items-center justify-center gap-2 rounded-full ${
-              form.canSubmit || form.isSubmitting ? "bg-brand active:opacity-85" : "bg-subtle"
-            }`}
-            style={form.canSubmit ? FLOATING_SHADOW : undefined}
-          >
-            {form.isSubmitting ? (
-              <ActivityIndicator size="small" color={palette.white} />
-            ) : (
-              <>
-                <Icon name="paper-plane" size={17} color={form.canSubmit ? palette.white : palette.gray[400]} />
-                <Text className={`text-body font-semibold ${form.canSubmit ? "text-white" : "text-fg-faint"}`}>
-                  Submit for review
-                </Text>
-              </>
-            )}
-          </Pressable>
+            onPress={form.submit}
+          />
         </View>
       </KeyboardAvoidingView>
 

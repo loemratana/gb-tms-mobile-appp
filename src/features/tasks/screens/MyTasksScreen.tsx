@@ -6,7 +6,7 @@ import type { TextInputInstance } from "react-native";
 
 import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 import { useBackAction } from "@/shared/hooks/useBackAction";
-import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/TaskRow";
+import { TaskCardGap, TaskRow } from "@/features/tasks/components/list/TaskRow";
 import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
 import { ActiveFiltersBar } from "@/features/tasks/components/list/ActiveFiltersBar";
 import { StatusFilterChips } from "@/features/tasks/components/list/StatusFilterChips";
@@ -70,18 +70,23 @@ export default function TasksScreen({
 
   const { currentUserId, confirmingTaskId, confirmTask } = list;
   const renderListItem = useCallback(
-    ({ item, index }: { item: Task; index: number }) =>
-      renderTaskCard ? (
-        renderTaskCard(item, index)
-      ) : (
-        <TaskRow
-          task={item}
-          currentUserId={currentUserId}
-          onPress={handleTaskPress}
-          onConfirm={confirmTask}
-          confirming={confirmingTaskId === item.id}
-        />
-      ),
+    ({ item, index }: { item: Task; index: number }) => (
+      // Each task is its own white rounded card on the grey ground.
+      <View className="mx-4 overflow-hidden rounded-2xl">
+        {renderTaskCard ? (
+          renderTaskCard(item, index)
+        ) : (
+          <TaskRow
+            task={item}
+            currentUserId={currentUserId}
+            onPress={handleTaskPress}
+            onConfirm={confirmTask}
+            confirming={confirmingTaskId === item.id}
+            showsStatus
+          />
+        )}
+      </View>
+    ),
     [confirmingTaskId, currentUserId, confirmTask, handleTaskPress, renderTaskCard],
   );
 
@@ -108,8 +113,8 @@ export default function TasksScreen({
   }, [statusParam, clearAllFilters, setQuery, setStatusFilter, router]);
 
   return (
-    <View className="flex-1 bg-subtle">
-      <View className="z-10 bg-surface">
+    <View className="flex-1 bg-screen">
+      <View className="z-10 bg-screen">
         <TasksHeader
           ref={searchRef}
           title={searchParams ? "Tasks" : "My Tasks"}
@@ -131,8 +136,6 @@ export default function TasksScreen({
           counts={list.statusCounts}
         />
       </View>
-      {/* One hairline under the whole white header block (title, search, pills). */}
-      <View className="h-px bg-line-soft" />
 
       <View>
         <ActiveFiltersBar
@@ -149,12 +152,13 @@ export default function TasksScreen({
         refreshing={list.isRefreshing}
         onRefresh={list.refetch}
         renderItem={renderListItem}
-        ItemSeparatorComponent={TaskRowSeparator}
-        // Rows run edge to edge on a white surface; the grey ground shows only below the list.
-        contentContainerStyle={{ paddingBottom: listBottomInset ?? tabBarInset }}
+        ItemSeparatorComponent={TaskCardGap}
+        contentContainerStyle={{ paddingTop: 4, paddingBottom: listBottomInset ?? tabBarInset }}
         ListEmptyComponent={
           list.isLoading ? (
-            <TaskListSkeleton />
+            <View className="mx-4 overflow-hidden rounded-2xl">
+              <TaskListSkeleton />
+            </View>
           ) : list.isError ? (
             <View className="px-4 pt-6">
               <TaskListState variant="error" actionLabel="Try again" onPressAction={list.refetch} />

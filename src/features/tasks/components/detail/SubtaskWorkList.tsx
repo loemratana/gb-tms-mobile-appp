@@ -2,6 +2,7 @@ import { Pressable, Text, View } from "react-native";
 
 import { StatusBadge } from "@/features/tasks/components/shared/StatusBadge";
 import {
+  formatDate,
   getCountableSubtasks,
   getLatestWorkActivity,
   getSubtaskCompletionProgress,
@@ -51,7 +52,7 @@ export function SubtaskWorkList({
           <ProgressBar
             value={overallProgress}
             tone={overallProgress === 100 ? "success" : "info"}
-            height={6}
+            height={10}
             accessibilityLabel={`${title} overall progress`}
           />
         </View>
@@ -102,20 +103,22 @@ export function SubtaskWorkList({
                 <ProgressBar
                   value={workProgress}
                   tone={getTaskProgressTone(subtask.status)}
-                  height={6}
+                  height={8}
                   showValue
                   accessibilityLabel={`${subtask.title} progress`}
                 />
               </View>
 
               {latestWork ? (
-                <View className="mt-2.5 flex-row items-start gap-2 rounded-lg bg-surface px-3 py-2">
+                <View className="mt-2.5 flex-row items-start gap-2 rounded-lg border border-line-soft bg-surface px-3 py-2">
                   <Icon name="document-text-outline" size={14} color={colors.brand} style={{ marginTop: 1 }} />
                   <View className="min-w-0 flex-1">
                     <Text className="text-label font-medium text-fg-sub" numberOfLines={2}>
                       {latestWork.title}
                     </Text>
-                    <Text className="mt-0.5 text-micro text-fg-faint">{latestWork.timestamp}</Text>
+                    <Text className="mt-0.5 text-micro text-fg-faint">
+                      {formatDate(latestWork.timestamp) === "—" ? latestWork.timestamp : formatDate(latestWork.timestamp)}
+                    </Text>
                   </View>
                 </View>
               ) : (

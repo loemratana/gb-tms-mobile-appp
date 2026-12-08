@@ -1,10 +1,9 @@
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { Icon } from "@/shared/ui/Icon";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { SubmissionListItem } from "./SubmissionListItem";
 import type { TaskSubmissionResponse } from "@/features/tasks/types/submission.types";
-import { palette } from "@/shared/ui/theme";
 
 type SubmissionListProps = {
   submissions: TaskSubmissionResponse[] | undefined;
@@ -43,28 +42,25 @@ export function SubmissionList({
 
   if (isError) {
     return (
-      <View className="items-center rounded-2xl border border-error-border bg-error-subtle p-4">
-        <Text className="text-body-sm font-semibold text-error">
-          Couldn&apos;t load submissions
-        </Text>
-        <Pressable
-          onPress={onRetry}
-          accessibilityRole="button"
-          className="mt-3 rounded-xl bg-surface px-4 py-2.5"
-        >
-          <Text className="text-caption font-semibold text-fg">Try again</Text>
-        </Pressable>
-      </View>
+      <StateView
+        variant="error"
+        icon="cloud-offline-outline"
+        title="Couldn't load submissions"
+        actionLabel="Try again"
+        onPressAction={onRetry}
+        isCompact
+      />
     );
   }
 
   if (!submissions || submissions.length === 0) {
     return (
-      <View className="items-center rounded-2xl bg-surface px-6 py-10">
-        <Icon name="file-tray-outline" size={32} color={palette.gray[400]} />
-        <Text className="mt-3 text-body font-semibold text-fg">{emptyTitle}</Text>
-        <Text className="mt-1 text-center text-caption text-fg-soft">{emptyMessage}</Text>
-      </View>
+      <StateView
+        variant="empty"
+        icon="file-tray-outline"
+        title={emptyTitle}
+        message={emptyMessage}
+      />
     );
   }
 

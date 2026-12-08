@@ -3,7 +3,15 @@ import { Pressable, Text, View } from "react-native";
 
 import { usePendingReviewCount } from "@/features/tasks/hooks/usePendingReviewCount";
 import { Icon, type IconName } from "@/shared/ui/Icon";
-import { colors, componentRadius, getAndroidRipple, iconSize, layout, palette, pressFeedback } from "@/shared/ui/theme";
+import {
+  colors,
+  componentRadius,
+  getAndroidRipple,
+  getReadableTextColor,
+  iconSize,
+  layout,
+  pressFeedback,
+} from "@/shared/ui/theme";
 
 type ShortcutRowProps = {
   icon: IconName;
@@ -17,6 +25,9 @@ type ShortcutRowProps = {
 
 /** A list row: icon on a solid colour square, title, one line of context, chevron. */
 function ShortcutRow({ icon, iconBackground, title, subtitle, badgeCount, onPress }: ShortcutRowProps) {
+  const iconInk = getReadableTextColor(iconBackground);
+  const badgeInk = getReadableTextColor(colors.warning);
+
   return (
     <Pressable
       onPress={onPress}
@@ -28,7 +39,7 @@ function ShortcutRow({ icon, iconBackground, title, subtitle, badgeCount, onPres
       style={{ minHeight: layout.rowMinHeight }}
     >
       <View className="h-9 w-9 items-center justify-center rounded-lg" style={{ backgroundColor: iconBackground }}>
-        <Icon name={icon} size={iconSize.row} color={palette.white} />
+        <Icon name={icon} size={iconSize.row} color={iconInk} />
       </View>
       <View className="min-w-0 flex-1">
         <Text className="text-body font-medium text-fg">{title}</Text>
@@ -38,7 +49,9 @@ function ShortcutRow({ icon, iconBackground, title, subtitle, badgeCount, onPres
       </View>
       {badgeCount ? (
         <View className="min-w-6 items-center rounded-full bg-warning px-2 py-0.5">
-          <Text className="text-label font-bold text-white">{badgeCount}</Text>
+          <Text className="text-label font-bold" style={{ color: badgeInk }}>
+            {badgeCount}
+          </Text>
         </View>
       ) : null}
       <Icon name="chevron-forward" size={iconSize.inline} color={colors.textSubtle} />
@@ -47,8 +60,13 @@ function ShortcutRow({ icon, iconBackground, title, subtitle, badgeCount, onPres
 }
 
 type DashboardShortcutsProps = {
-  /** Show the review queue row (and fetch its count). Managers only. */
+  /** Show the review queue row (and fetch its count). */
   canReview: boolean;
+  /**
+   * Keep the row when nothing is waiting. Off for employees: work reaches them only on tasks they
+   * created, so the row appears just when someone has submitted to them.
+   */
+  isReviewQueueAlwaysShown?: boolean;
   onOpenReviewQueue?: () => void;
   onOpenMySubmissions: () => void;
   onOpenTeam: () => void;
@@ -56,9 +74,10 @@ type DashboardShortcutsProps = {
   teamSubtitle: string;
 };
 
-/** Dashboard links: review queue (managers), the user's own submissions, and their team. */
+/** Dashboard links: review queue (work submitted to the user), their own submissions, and their team. */
 export function DashboardShortcuts({
   canReview,
+  isReviewQueueAlwaysShown = true,
   onOpenReviewQueue,
   onOpenMySubmissions,
   onOpenTeam,
@@ -67,7 +86,7 @@ export function DashboardShortcuts({
   const { count: pendingCount } = usePendingReviewCount(canReview);
 
   const rows: ShortcutRowProps[] = [
-    ...(canReview && onOpenReviewQueue
+    ...(canReview && onOpenReviewQueue && (isReviewQueueAlwaysShown || pendingCount > 0)
       ? [
           {
             icon: "shield-checkmark-outline" as const,
@@ -87,16 +106,14 @@ export function DashboardShortcuts({
   ];
 
   return (
-    <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
-      <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
-        {rows.map((row, index) => (
-          <Fragment key={row.title}>
-            {/* Hairline starts under the text, past the 36pt icon square. */}
-            {index > 0 ? <View className="h-px bg-line-soft" style={{ marginLeft: 16 + 36 + 12 }} /> : null}
-            <ShortcutRow {...row} />
-          </Fragment>
-        ))}
-      </View>
+    <View className="overflow-hidden bg-surface" style={{ borderRadius: componentRadius.list }}>
+      {rows.map((row, index) => (
+        <Fragment key={row.title}>
+          {/* Hairline starts under the text, past the 36pt icon square. */}
+          {index > 0 ? <View className="h-px bg-line-soft" style={{ marginLeft: 16 + 36 + 12 }} /> : null}
+          <ShortcutRow {...row} />
+        </Fragment>
+      ))}
     </View>
   );
 }

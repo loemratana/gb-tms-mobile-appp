@@ -1,10 +1,13 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getTodayCelebrations, sendWish } from "@/features/celebrations/services/celebrations.service";
+import { getReceivedWishes, getTodayCelebrations, sendWish } from "@/features/celebrations/services/celebrations.service";
 import type { Celebration, SendWishRequest } from "@/features/celebrations/types/celebration.types";
 
 export const celebrationKeys = {
+  /** Invalidate this to refresh everything celebrations show (e.g. when a wish arrives). */
+  all: ["celebrations"] as const,
   today: ["celebrations", "today"] as const,
+  received: ["celebrations", "received"] as const,
 };
 
 export function useTodayCelebrations(enabled = true) {
@@ -32,5 +35,15 @@ export function useSendWish() {
       );
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: celebrationKeys.today }),
+  });
+}
+
+/** Wishes you received, newest first, a page at a time. */
+export function useReceivedWishes() {
+  return useInfiniteQuery({
+    queryKey: celebrationKeys.received,
+    queryFn: ({ pageParam }) => getReceivedWishes(pageParam),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.last ? undefined : lastPage.page + 1),
   });
 }

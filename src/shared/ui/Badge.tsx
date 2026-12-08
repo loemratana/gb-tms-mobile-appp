@@ -21,7 +21,7 @@ export function Badge({ label, tone = "neutral", surfaceTone, hasDot = false, ic
 
   return (
     <View
-      className="flex-row items-center gap-1.5 self-start rounded-full px-2.5 py-1"
+      className="flex-row items-center gap-1 self-start rounded-md px-2 py-0.5"
       style={{ backgroundColor: surface.subtle }}
     >
       {icon ? (

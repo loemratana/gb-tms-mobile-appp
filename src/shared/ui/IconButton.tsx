@@ -4,7 +4,7 @@ import { Pressable, View } from "react-native";
 import { Icon, type IconName } from "@/shared/ui/Icon";
 import { colors, getAndroidRipple, palette, pressFeedback } from "@/shared/ui/theme";
 
-export type IconButtonVariant = "ghost" | "subtle" | "brand" | "success" | "danger" | "overlay";
+export type IconButtonVariant = "ghost" | "subtle" | "surface" | "brand" | "success" | "danger" | "overlay";
 
 type IconButtonProps = {
   icon: IconName;
@@ -22,6 +22,8 @@ type IconButtonProps = {
 const VARIANTS: Record<IconButtonVariant, { idle: string; pressed: string; icon: string }> = {
   ghost: { idle: "bg-transparent", pressed: "bg-subtle", get icon() { return colors.text; } },
   subtle: { idle: "bg-subtle", pressed: "bg-line", get icon() { return colors.text; } },
+  /** White circle on the grey screen background, e.g. header back buttons. */
+  surface: { idle: "bg-surface", pressed: "bg-line", get icon() { return colors.text; } },
   brand: { idle: "bg-brand-subtle", pressed: "bg-brand-border", get icon() { return colors.brandStrong; } },
   /** Solid fill for a primary quick action, e.g. calling someone. */
   success: { idle: "bg-success", pressed: "bg-success-fg", get icon() { return colors.textInverse; } },

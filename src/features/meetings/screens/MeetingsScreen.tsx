@@ -133,9 +133,7 @@ export default function MeetingsScreen() {
         )}
       </ScrollView>
 
-      {canBook ? (
-        <TabScreenFab onPress={createMeeting} onLongPress={createMeeting} accessibilityLabel="New meeting" />
-      ) : null}
+      {canBook ? <TabScreenFab onPress={createMeeting} accessibilityLabel="New meeting" /> : null}
 
       <SchedulePickerOverlay overlayProps={datePickerOverlay} />
     </View>

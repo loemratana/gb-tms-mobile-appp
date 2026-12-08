@@ -89,6 +89,15 @@ export async function assignTask(
   return data.data;
 }
 
+/**
+ * Chooses who besides the creator may approve the task's work, or clears it with null. Only the
+ * creator may call this.
+ */
+export async function setTaskReviewer(id: string, reviewerId: string | null): Promise<TaskResponse> {
+  const { data } = await api.patch<ApiEnvelope<TaskResponse>>(`/tasks/${id}/reviewer`, { reviewerId });
+  return data.data;
+}
+
 /** Adds one or more additional collaborators to a task beyond its primary assignee. */
 export async function assignAdditionalUsers(
   id: string,

@@ -22,10 +22,10 @@ export function TaskDetailHeader({ onBack, onMore, onReminder }: TaskDetailHeade
         hasActions ? (
           <>
             {onReminder ? (
-              <IconButton icon="alarm-outline" variant="ghost" accessibilityLabel="Reminder settings" onPress={onReminder} />
+              <IconButton icon="alarm-outline" variant="surface" accessibilityLabel="Reminder settings" onPress={onReminder} />
             ) : null}
             {onMore ? (
-              <IconButton icon="ellipsis-horizontal" variant="ghost" accessibilityLabel="More actions" onPress={onMore} />
+              <IconButton icon="ellipsis-horizontal" variant="surface" accessibilityLabel="More actions" onPress={onMore} />
             ) : null}
           </>
         ) : undefined

@@ -70,13 +70,14 @@ export default function ManagerTasksScreen() {
         task={task}
         subtasks={subtasksByParentId.get(task.id) ?? []}
         onPress={handleTaskPress}
+        showsStatus
       />
     ),
     [handleTaskPress, subtasksByParentId],
   );
 
   return (
-    <View className="flex-1 bg-subtle">
+    <View className="flex-1 bg-screen">
       <TasksScreen
         onTaskPress={handleTaskPress}
         renderTaskCard={renderTaskCard}

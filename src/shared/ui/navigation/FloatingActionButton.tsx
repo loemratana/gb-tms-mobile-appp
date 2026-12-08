@@ -11,6 +11,8 @@ import Animated, {
 import { Icon } from "@/shared/ui/Icon";
 import { colors, controlShape } from "@/shared/ui/theme";
 
+import { FAB_SIZE } from "./constants";
+
 const springConfig = { damping: 14, stiffness: 280, mass: 0.4 };
 const RING_WIDTH = 3;
 /** Minimum gap kept between the button and the screen edge while dragging. */
@@ -28,7 +30,7 @@ type FloatingActionButtonProps = {
 export function FloatingActionButton({
   onPress,
   onLongPress,
-  size = 52,
+  size = FAB_SIZE,
   color,
   accessibilityLabel = "Create new task",
 }: FloatingActionButtonProps) {

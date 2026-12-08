@@ -13,8 +13,8 @@ export function ReminderAlarmPopup() {
   const { ringing, stop, openTask } = useReminderAlarm();
 
   return (
-    <Modal visible={ringing !== null} transparent animationType="fade" onRequestClose={stop} statusBarTranslucent>
-      <View className="flex-1 items-center justify-center bg-black/55 px-5">
+    <Modal visible={ringing !== null} transparent animationType="fade" onRequestClose={stop} statusBarTranslucent navigationBarTranslucent>
+      <View className="flex-1 items-center justify-center bg-overlay px-5">
         <View className="w-full max-w-[380px] rounded-3xl bg-surface px-5 pb-5 pt-6">
           <View className="items-center">
             <View className="h-16 w-16 items-center justify-center rounded-full bg-warning-subtle">

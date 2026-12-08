@@ -18,10 +18,12 @@ import { useTaskSubmissions } from "@/features/tasks/hooks/useSubmissions";
 import { useTaskConversation } from "@/features/tasks/hooks/useTaskConversation";
 import { useAssignTask, useDeleteTask, useUpdateTask } from "@/features/tasks/hooks/useTaskMutations";
 import { useTaskReview } from "@/features/tasks/hooks/useTaskReview";
+import { useTaskReviewerPicker } from "@/features/tasks/hooks/useTaskReviewerPicker";
 import { useTask, useTaskAttachments, useTasks } from "@/features/tasks/hooks/useTasks";
 import type { Priority } from "@/features/tasks/types/task.types";
 import { getCountableSubtasks, isTaskOverdue, resolveTaskSubtasks } from "@/features/tasks/utils/task.utils";
 import { mapTaskResponseToEmployeeTask } from "@/features/tasks/utils/taskResponseAdapter";
+import { isReportedTo } from "@/features/tasks/utils/taskReporting";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { getApiErrorMessage } from "@/shared/api";
 import { toast } from "@/shared/stores/toastStore";
@@ -124,8 +126,11 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
   } = useTaskSubmissions(id);
   const pendingSubmission = submissions?.find((submission) => submission.status === "PENDING");
   const review = useTaskReview(id, taskResponse, pendingSubmission, currentUser?.id);
-  // Reviewers never decide their own work; they get the assignee's action bar instead.
-  const showReviewBar = isManagerView && review.isReviewPending && !review.isOwnSubmission;
+  // Work is reported to the task's creator (and the reviewer they named), whatever their role; nobody
+  // decides their own work, they get the assignee's action bar instead.
+  const isReviewer = isReportedTo(taskResponse, currentUser?.id);
+  const showReviewBar = isReviewer && review.isReviewPending && !review.isOwnSubmission;
+  const reviewerPicker = useTaskReviewerPicker(taskResponse, currentUser?.id);
 
   const openTask = useCallback(
     (taskId: string) => {
@@ -265,6 +270,8 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
     refetchSubmissions,
     review,
     showReviewBar,
+    isReviewer,
+    reviewerPicker,
     reassign: {
       isPickerVisible: isReassignPickerVisible,
       closePicker: () => setIsReassignPickerVisible(false),

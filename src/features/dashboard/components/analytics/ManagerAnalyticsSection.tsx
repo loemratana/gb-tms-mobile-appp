@@ -7,8 +7,10 @@ import {
   toManagerAssignedStatusDonutData,
   toManagerAssignedWeeklyProductivityData,
 } from "@/features/dashboard/utils/analytics";
+import { toTopPerformers } from "@/features/dashboard/utils/topPerformers";
 import type { ManagerAssignedKpiResponse } from "@/features/tasks/types/task.types";
 
+import { AnalyticsTopPerformers } from "./AnalyticsTopPerformers";
 import { ManagerAnalyticsSkeleton } from "./ManagerAnalyticsSkeleton";
 import { ProductivityChart } from "./ProductivityChart";
 import { StatusBreakdown } from "./StatusBreakdown";
@@ -19,10 +21,17 @@ type ManagerAnalyticsSectionProps = {
   isLoading: boolean;
   isError: boolean;
   onRetry?: () => void;
+  onPressMember?: (memberId: string) => void;
 };
 
-/** The charts for tasks the user assigned, as one report: sections split by thin dividers. */
-export function ManagerAnalyticsSection({ assignedKpi, isLoading, isError, onRetry }: ManagerAnalyticsSectionProps) {
+/** The charts and top performers for tasks the user assigned, as one report split by thin dividers. */
+export function ManagerAnalyticsSection({
+  assignedKpi,
+  isLoading,
+  isError,
+  onRetry,
+  onPressMember,
+}: ManagerAnalyticsSectionProps) {
   if (isLoading) {
     return <ManagerAnalyticsSkeleton />;
   }
@@ -52,10 +61,21 @@ export function ManagerAnalyticsSection({ assignedKpi, isLoading, isError, onRet
     );
   }
 
-  const sections: ReactNode[] = [
+  const topPerformers = toTopPerformers(assignedKpi.topPerformers);
+  const sections: ReactNode[] = [];
+  if (topPerformers.length > 0) {
+    sections.push(
+      <AnalyticsTopPerformers
+        key="performers"
+        performers={topPerformers}
+        onPressMember={onPressMember}
+      />,
+    );
+  }
+  sections.push(
     <StatusBreakdown key="status" data={toManagerAssignedStatusDonutData(assignedKpi)} />,
     <ProductivityChart key="productivity" data={toManagerAssignedWeeklyProductivityData(assignedKpi)} />,
-  ];
+  );
   if (assignedKpi.memberWorkload.length > 0) {
     sections.push(
       <WorkloadList

@@ -14,10 +14,20 @@ import {
   getTaskProgressTone,
   isTaskOverdue,
 } from "@/features/tasks/utils/task.utils";
+import { Avatar } from "@/features/users/components/Avatar";
+import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
-import { avatarSize, colors, getAndroidRipple, iconSize, layout, pressFeedback } from "@/shared/ui/theme";
+import {
+  avatarSize,
+  colors,
+  getAndroidRipple,
+  iconSize,
+  layout,
+  pressFeedback,
+  taskStatusTone,
+} from "@/shared/ui/theme";
 
 type TaskRowProps = {
   task: Task;
@@ -29,6 +39,8 @@ type TaskRowProps = {
   /** Confirms a newly assigned task, moving it into progress. */
   onConfirm?: (task: Task) => void;
   confirming?: boolean;
+  /** Status tag and chevron on the right (task lists); people, flag and counts move under the title. */
+  showsStatus?: boolean;
 };
 
 /**
@@ -43,6 +55,7 @@ export const TaskRow = memo(function TaskRow({
   onPress,
   onConfirm,
   confirming = false,
+  showsStatus = false,
 }: TaskRowProps) {
   const isOverdue = isTaskOverdue(task);
   const isClosed = task.status === "done" || task.status === "cancelled";
@@ -60,7 +73,10 @@ export const TaskRow = memo(function TaskRow({
     task.description || null,
   ].filter(Boolean);
   // A bar only while work is under way: nothing to show before it starts or once it's closed.
-  const showProgress = !isClosed && progress > 0;
+  // Task lists show the bar on every task but cancelled ones (to do at 0%, done full); other lists
+  // keep it only while work is under way.
+  const showProgress = showsStatus ? task.status !== "cancelled" : !isClosed && progress > 0;
+  const shownProgress = task.status === "done" ? 100 : progress;
 
   return (
     <Pressable
@@ -71,13 +87,25 @@ export const TaskRow = memo(function TaskRow({
       className={`flex-row gap-3 bg-surface px-4 py-3 ${pressFeedback.showsPressedHighlight ? "active:bg-field" : ""}`}
       style={{ minHeight: layout.rowMinHeight }}
     >
-      <View className="pt-0.5">
-        <StatusGlyph status={task.status} />
-      </View>
+      {showsStatus && assignees.length > 0 ? (
+        // Who it's for, on the left like a contact row; the status tag on the right covers status.
+        <View className="self-start">
+          <Avatar name={assignees[0].name} imageUrl={assignees[0].avatarUrl} size={40} />
+          {assignees.length > 1 ? (
+            <View className="absolute -bottom-1 -right-1 h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface bg-subtle px-1">
+              <Text className="text-micro font-bold text-fg-sub">+{assignees.length - 1}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : (
+        <View className="pt-0.5">
+          <StatusGlyph status={task.status} />
+        </View>
+      )}
 
       <View className="min-w-0 flex-1">
         <Text
-          className={`text-body font-medium ${isClosed ? "text-fg-faint line-through" : "text-fg"}`}
+          className={`text-body ${showsStatus ? "font-semibold" : "font-medium"} ${isClosed ? "text-fg-faint line-through" : "text-fg"}`}
           numberOfLines={2}
         >
           {task.title}
@@ -98,21 +126,20 @@ export const TaskRow = memo(function TaskRow({
         </View>
 
         {showProgress ? (
-          <View className="mt-2 w-4/5">
-            {/* No animation in a list: recycled rows would replay it while scrolling. */}
+          <View className="mt-2 w-full">
             <ProgressBar
-              value={progress}
+              value={shownProgress}
               tone={getTaskProgressTone(task.status)}
-              height={4}
+              height={8}
               showValue
-              animated={false}
               accessibilityLabel={`${task.title} progress`}
             />
           </View>
         ) : null}
 
-        {comments > 0 || attachments > 0 ? (
-          <View className="mt-1 flex-row items-center gap-3">
+        {comments > 0 || attachments > 0 || (showsStatus && (task.priority === "high" || task.priority === "urgent")) ? (
+          <View className="mt-1.5 flex-row items-center gap-3">
+            {showsStatus ? <PriorityFlag priority={task.priority} /> : null}
             {comments > 0 ? (
               <View className="flex-row items-center gap-1" accessible accessibilityLabel={`${comments} comments`}>
                 <Icon name="chatbubble-outline" size={iconSize.inline - 2} color={colors.textSubtle} />
@@ -143,13 +170,28 @@ export const TaskRow = memo(function TaskRow({
         ) : null}
       </View>
 
-      <View className="flex-row items-center gap-2 self-start pt-0.5">
-        <PriorityFlag priority={task.priority} />
-        {assignees.length > 0 ? <AvatarStack people={assignees} maxVisible={2} size={avatarSize.header} /> : null}
-      </View>
+      {showsStatus ? (
+        <View className="flex-row items-center gap-1.5 self-start pt-0.5">
+          <Badge
+            label={isOverdue && !isClosed ? "Overdue" : getStatusLabel(task.status)}
+            tone={isOverdue && !isClosed ? "error" : taskStatusTone[task.status]}
+          />
+          <Icon name="chevron-forward" size={16} color={colors.textSubtle} />
+        </View>
+      ) : (
+        <View className="flex-row items-center gap-2 self-start pt-0.5">
+          <PriorityFlag priority={task.priority} />
+          {assignees.length > 0 ? <AvatarStack people={assignees} maxVisible={2} size={avatarSize.header} /> : null}
+        </View>
+      )}
     </Pressable>
   );
 });
+
+/** Gap between task cards in the inset task lists. */
+export function TaskCardGap() {
+  return <View className="h-2" />;
+}
 
 /** Hairline between rows, starting under the title (past the status circle) like native lists. */
 export function TaskRowSeparator() {

@@ -31,6 +31,8 @@ export const createTaskSchema = z
     positionId: z.string().optional(),
     /** Only used with two or more assignees. */
     assignmentMode: z.enum(["INDIVIDUAL", "SHARED"]),
+    /** Optional: someone besides the creator who may also approve the work. */
+    reviewerId: z.string().optional(),
     startDate: z.string().min(1, "Start date is required"),
     dueDate: z.string().min(1, "Due date is required"),
   })

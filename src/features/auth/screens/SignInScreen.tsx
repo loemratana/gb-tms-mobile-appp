@@ -1,26 +1,63 @@
-import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
+import LottieView, { type AnimationObject } from "lottie-react-native";
+import { useState } from "react";
 import { Controller } from "react-hook-form";
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
+  Platform,
   Pressable,
   ScrollView,
   Text,
+  UIManager,
   View,
+  useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import appointmentBookingAnimation from "@/assets/lottie/auth/appointment-booking.json";
+import completedTaskFilesAnimation from "@/assets/lottie/auth/completed-task-files.json";
+import congratulationSuccessAnimation from "@/assets/lottie/auth/congratulation-success.json";
+import { Button } from "@/shared/ui/Button";
 import { Icon } from "@/shared/ui/Icon";
 import { TextField } from "@/shared/ui/TextField";
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
-import { colors, palette } from "@/shared/ui/theme/colors";
+import { colors, componentRadius, palette, shadows } from "@/shared/ui/theme";
 
-const LOGO = require("../../../../assets/images/logo.png");
+type HeroAnimation = {
+  key: string;
+  label: string;
+  source: AnimationObject;
+};
+
+const HERO_ANIMATIONS: readonly HeroAnimation[] = [
+  {
+    key: "completed-tasks",
+    label: "Completed task files animation",
+    source: completedTaskFilesAnimation,
+  },
+  {
+    key: "appointment-booking",
+    label: "Task scheduling animation",
+    source: appointmentBookingAnimation,
+  },
+  {
+    key: "congratulation-success",
+    label: "Team achievement animation",
+    source: congratulationSuccessAnimation,
+  },
+];
+
+const isLottieNativeAvailable =
+  Platform.OS === "web" ||
+  (typeof UIManager?.hasViewManagerConfig === "function" && UIManager.hasViewManagerConfig("LottieAnimationView"));
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
+  const [heroIndex, setHeroIndex] = useState(0);
+  const [heroHeight, setHeroHeight] = useState(insets.top + 332);
+  const activeHero = HERO_ANIMATIONS[heroIndex];
   const {
     control,
     errors,
@@ -30,12 +67,74 @@ export default function SignInScreen() {
     handleForgotPassword,
   } = useSignInForm();
 
+  const heroSpacerHeight = Math.max(240, heroHeight - 28);
+  const cardMinHeight = Math.max(540, windowHeight - insets.top - 12);
+
   return (
     <View className="flex-1 bg-surface">
       <StatusBar style="light" />
 
+      {/* Pinned hero behind the scrollable stack card */}
+      <LinearGradient
+        onLayout={(event) => {
+          const measured = Math.round(event.nativeEvent.layout.height);
+          if (measured > 0 && measured !== heroHeight) {
+            setHeroHeight(measured);
+          }
+        }}
+        colors={[palette.blue[500], palette.blue[700]]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          paddingTop: insets.top + 16,
+          paddingBottom: 60,
+          paddingHorizontal: 24,
+          overflow: "hidden",
+        }}
+      >
+        {/* Decorative shapes */}
+        <View className="absolute -right-16 -top-10 h-56 w-56 rounded-full bg-white/10" />
+        <View className="absolute -left-10 bottom-4 h-32 w-32 rounded-full bg-white/10" />
+
+        <View className="items-center">
+          <View className="mb-2 items-center justify-center">
+            {isLottieNativeAvailable ? (
+              <LottieView
+                key={activeHero.key}
+                source={activeHero.source}
+                autoPlay
+                loop={false}
+                resizeMode="contain"
+                style={{ width: 256, height: 176 }}
+                onAnimationFinish={(isCancelled) => {
+                  if (!isCancelled) {
+                    setHeroIndex((prev) => (prev + 1) % HERO_ANIMATIONS.length);
+                  }
+                }}
+              />
+            ) : (
+              <View className="h-24 w-24 items-center justify-center rounded-full bg-white/15">
+                <Icon name="checkmark-done-circle-outline" size={48} color={palette.white} />
+              </View>
+            )}
+          </View>
+
+          <Text className="text-hero font-bold tracking-tight text-white">
+            Welcome back
+          </Text>
+          <Text className="mt-1 text-center text-body text-white/85">
+            Sign in to manage your tasks and team
+          </Text>
+        </View>
+      </LinearGradient>
+
       <KeyboardAvoidingView
-        behavior="padding"
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
         className="flex-1"
       >
         <ScrollView
@@ -44,47 +143,41 @@ export default function SignInScreen() {
           showsVerticalScrollIndicator={false}
           bounces={false}
         >
-          {/* Hero */}
-          <LinearGradient
-            colors={[palette.blue[500], palette.blue[700]]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={{
-              paddingTop: insets.top + 32,
-              paddingBottom: 72,
-              paddingHorizontal: 24,
-              overflow: "hidden",
-            }}
-          >
-            {/* Decorative shapes */}
-            <View className="absolute -right-16 -top-10 h-56 w-56 rounded-full bg-white/10" />
-            <View className="absolute -left-10 bottom-4 h-32 w-32 rounded-full bg-white/10" />
-
-            <View className="items-center">
-              <View
-                className="mb-6  px-6 py-4"
-              >
-                <Image
-                  source={LOGO}
-                  accessibilityLabel="Task Management logo"
-                  contentFit="contain"
-                  style={{ width: 150, height: 80 }}
-                />
+          {/* Transparent tap/dots window over the pinned hero */}
+          <View style={{ height: heroSpacerHeight }} className="justify-end">
+            <Pressable
+              onPress={() => setHeroIndex((prev) => (prev + 1) % HERO_ANIMATIONS.length)}
+              accessible
+              accessibilityRole="image"
+              accessibilityLabel={activeHero.label}
+              className="flex-1"
+            />
+            {isLottieNativeAvailable ? (
+              <View className="flex-row items-center justify-center gap-1.5 pb-3.5">
+                {HERO_ANIMATIONS.map((item, idx) => (
+                  <Pressable
+                    key={item.key}
+                    onPress={() => setHeroIndex(idx)}
+                    hitSlop={8}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Show ${item.label}`}
+                    className={`h-1.5 rounded-full ${idx === heroIndex ? "w-5 bg-white" : "w-1.5 bg-white/45"}`}
+                  />
+                ))}
               </View>
+            ) : null}
+          </View>
 
-              <Text className="text-hero font-bold tracking-tight text-white">
-                Welcome back
-              </Text>
-              <Text className="mt-1.5 text-center text-body text-white/85">
-                Sign in to manage your tasks and team
-              </Text>
-            </View>
-          </LinearGradient>
-
-          {/* Form sheet */}
+          {/* Form stack card — scrolls up over hero to top */}
           <View
-            className="-mt-10 flex-1 rounded-t-[32px] bg-surface px-6 pt-8"
-            style={{ paddingBottom: insets.bottom + 24 }}
+            className="bg-surface px-6 pt-8"
+            style={{
+              borderTopLeftRadius: componentRadius.sheet,
+              borderTopRightRadius: componentRadius.sheet,
+              minHeight: cardMinHeight,
+              paddingBottom: insets.bottom + 24,
+              ...Platform.select(shadows.xl),
+            }}
           >
             <View className="mb-1 flex-row items-center gap-2">
               <Icon name="log-in-outline" size={16} color={colors.brand} />
@@ -166,38 +259,16 @@ export default function SignInScreen() {
               </View>
             ) : null}
 
-            <Pressable
-              onPress={handleSubmit}
-              disabled={isSigningIn}
-              accessibilityRole="button"
-              accessibilityLabel="Sign in"
-              accessibilityState={{ disabled: isSigningIn, busy: isSigningIn }}
-              className={`mt-6 h-[54px] flex-row items-center justify-center gap-2 rounded-2xl bg-brand ${isSigningIn ? "opacity-70" : ""
-                }`}
-              style={({ pressed }) => ({
-                transform: [{ scale: pressed && !isSigningIn ? 0.98 : 1 }],
-                shadowColor: colors.brand,
-                shadowOffset: { width: 0, height: 8 },
-                shadowOpacity: 0.3,
-                shadowRadius: 14,
-                elevation: 4,
-              })}
-            >
-              {isSigningIn ? (
-                <ActivityIndicator color={colors.textInverse} size="small" />
-              ) : (
-                <>
-                  <Text className="text-headline font-semibold text-white">
-                    Sign In
-                  </Text>
-                  <Icon
-                    name="arrow-forward"
-                    size={18}
-                    color={colors.textInverse}
-                  />
-                </>
-              )}
-            </Pressable>
+            <View className="mt-6">
+              <Button
+                label="Sign In"
+                icon="arrow-forward"
+                iconPosition="right"
+                size="lg"
+                isLoading={isSigningIn}
+                onPress={handleSubmit}
+              />
+            </View>
 
             {/* Footer */}
             <View className="mt-auto items-center pt-10">
@@ -205,7 +276,7 @@ export default function SignInScreen() {
                 <Icon
                   name="shield-checkmark-outline"
                   size={14}
-                  color={palette.gray[500]}
+                  color={colors.textMuted}
                 />
                 <Text className="text-label font-medium text-fg-soft">
                   Secure access to your workspace

@@ -5,7 +5,7 @@ export type CardVariant = "default" | "subtle";
 
 type CardProps = Pick<ViewProps, "accessibilityLabel" | "accessibilityHint"> & {
   children: ReactNode;
-  /** `default` = surface with a soft shadow; `subtle` = filled panel for summaries. */
+  /** `default` = crisp elevated surface; `subtle` = muted summary panel. */
   variant?: CardVariant;
   /** Drop the built-in padding (e.g. for lists of rows with their own padding). */
   isFlush?: boolean;

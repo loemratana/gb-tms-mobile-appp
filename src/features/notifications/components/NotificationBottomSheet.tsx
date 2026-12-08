@@ -2,7 +2,6 @@ import {
   BottomSheetModal,
   BottomSheetSectionList,
   useBottomSheet,
-  useBottomSheetSpringConfigs,
 } from "@gorhom/bottom-sheet";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
@@ -25,10 +24,14 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ExpandableSheetBackground,
   ExpandableSheetHandle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Icon } from "@/shared/ui/Icon";
-import { getMeetingDetailPathForRole, getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
+import {
+  getCelebrationsPathForRole,
+  getMeetingDetailPathForRole,
+  getTaskDetailPathForRole,
+} from "@/features/auth/utils/navigation";
 import { FilterTabs } from "./FilterTabs";
 import {
   NotificationActionsSheet,
@@ -46,9 +49,10 @@ import type {
   NotificationFilter,
 } from "@/features/notifications/types/notification.types";
 import { useAuthStore } from "@/features/auth/stores/authStore";
-import { useCelebrationStore } from "@/features/celebrations/stores/celebrationStore";
+import { queryClient } from "@/config/query.config";
+import { celebrationKeys } from "@/features/celebrations/hooks/useCelebrations";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors } from "@/shared/ui/theme";
 
 export type NotificationBottomSheetRef = {
   present: () => void;
@@ -107,7 +111,7 @@ function HybridSheetHeader({
           <Text className="text-heading font-bold tracking-tight text-fg">Notifications</Text>
           {unreadCount > 0 ? (
             <View className="ml-2 min-w-[22px] items-center rounded-full bg-brand px-1.5 py-0.5">
-              <Text className="text-micro font-bold text-white">{unreadCount}</Text>
+              <Text className="text-micro font-bold text-fg-inverse">{unreadCount}</Text>
             </View>
           ) : null}
         </View>
@@ -120,7 +124,7 @@ function HybridSheetHeader({
             accessibilityLabel="Mark all notifications as read"
             className="flex-row items-center gap-1 rounded-lg px-2 py-1.5 active:bg-subtle"
           >
-            <Icon name="checkmark-done" size={16} color={palette.green[600]} />
+            <Icon name="checkmark-done" size={16} color={colors.brandStrong} />
             <Text className="text-caption font-semibold text-brand-strong">Mark all read</Text>
           </Pressable>
         ) : null}
@@ -141,7 +145,7 @@ function EmptyState({ isFiltered }: { isFiltered: boolean }) {
   return (
     <View className="items-center px-10 py-20">
       <View className="h-14 w-14 items-center justify-center rounded-full bg-subtle">
-        <Icon name="notifications-off-outline" size={26} color={palette.gray[400]} />
+        <Icon name="notifications-off-outline" size={26} color={colors.textSubtle} />
       </View>
       <Text className="mt-4 text-headline font-semibold text-fg">
         {isFiltered ? "Nothing here" : "No notifications yet"}
@@ -165,12 +169,7 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
 
     const snapPoints = useMemo(() => ["55%", "100%"], []);
 
-    const animationConfigs = useBottomSheetSpringConfigs({
-      damping: 70,
-      stiffness: 400,
-      mass: 0.35,
-      overshootClamping: true,
-    });
+    const animationConfigs = useSheetAnimationConfigs();
 
     const userRole = useAuthStore((s) => s.user?.role);
     const notifications = useNotificationStore((s) => s.notifications);
@@ -225,8 +224,9 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
 
         if (!userRole) return;
         if (notification.type === "CELEBRATION") {
-          // Your wishes show on your celebration card.
-          useCelebrationStore.getState().open();
+          // A wish to you: the Celebrations screen lists every wish received, also after the day.
+          void queryClient.invalidateQueries({ queryKey: celebrationKeys.all });
+          router.push(getCelebrationsPathForRole(userRole));
           return;
         }
         if (notification.meetingId) {

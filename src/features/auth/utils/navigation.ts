@@ -50,6 +50,11 @@ export function getMyProgressPathForRole(role: UserRole): Href {
   return canAccessManagerArea(role) ? "/(manager)/my-progress" : "/(employee)/my-progress";
 }
 
+/** Celebrations: today's birthdays and top places, and every wish the person has received. */
+export function getCelebrationsPathForRole(role: UserRole): Href {
+  return canAccessManagerArea(role) ? "/(manager)/celebrations" : "/(employee)/celebrations";
+}
+
 export function getSettingsPathForRole(role: UserRole): Href {
   return canAccessManagerArea(role) ? "/(manager)/settings" : "/(employee)/settings";
 }

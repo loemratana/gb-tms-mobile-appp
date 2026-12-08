@@ -7,6 +7,8 @@ import { Avatar } from "@/features/users/components/Avatar";
 import { Button } from "@/shared/ui/Button";
 import { SearchInput } from "@/shared/ui/SearchInput";
 import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
+import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import type { BookingTargets } from "@/features/meetings/types/meeting.types";
 import { countTargets, matchesQuery, type MemberDirectory } from "@/features/meetings/utils/memberDirectory";
 import { colors } from "@/shared/ui/theme";
@@ -114,16 +116,24 @@ export function MemberPickerModal({
       </View>
 
       {isLoading ? (
-        <Text className="py-8 text-center text-caption text-fg-soft">Loading the directory…</Text>
+        <View className="mt-3 gap-2.5 py-2">
+          <SkeletonBlock height={44} radius={12} />
+          <SkeletonBlock height={44} radius={12} />
+          <SkeletonBlock height={44} radius={12} />
+        </View>
       ) : isError ? (
-        <Text className="py-8 text-center text-caption text-error">{"Couldn't load departments and people."}</Text>
+        <View className="mt-2">
+          <StateView variant="error" title="Couldn't load departments and people" isCompact />
+        </View>
       ) : (
         <FlatList
           data={rows}
           keyExtractor={(row) => row.id}
           style={{ maxHeight: 380, marginTop: 8 }}
           keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={<Text className="py-8 text-center text-caption text-fg-soft">{`Nothing matches "${query}".`}</Text>}
+          ListEmptyComponent={
+            <StateView variant="empty" icon="search-outline" title={`Nothing matches "${query}"`} isCompact />
+          }
           renderItem={({ item }) => {
             const isSelected = draft[key].includes(item.id);
             return (

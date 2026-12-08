@@ -36,7 +36,7 @@ export const SearchInput = forwardRef<TextInputInstance, SearchInputProps>(funct
   return (
     <View className="flex-row items-center gap-3">
       <View
-        className="min-w-0 flex-1 flex-row items-center bg-subtle px-2.5"
+        className="min-w-0 flex-1 flex-row items-center border border-line bg-surface px-3"
         style={{ height: layout.searchHeight, borderRadius: componentRadius.search }}
       >
         <Icon name="search-outline" size={iconSize.inline} color={colors.textSubtle} />

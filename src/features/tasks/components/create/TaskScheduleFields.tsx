@@ -1,9 +1,8 @@
 import { Pressable, Text, View } from "react-native";
 
-import { Icon } from "@/shared/ui/Icon";
-import { FormField } from "@/shared/ui/FormField";
 import type { PickerTarget } from "@/features/tasks/hooks/useTaskSchedulePicker";
-import { colors } from "@/shared/ui/theme";
+import { Icon } from "@/shared/ui/Icon";
+import { colors, getAndroidRipple, pressFeedback } from "@/shared/ui/theme";
 
 /** The task's dates, "YYYY-MM-DD". The API stores dates only — tasks have no times. */
 export type TaskDateValues = {
@@ -26,68 +25,76 @@ function formatDate(dateKey: string) {
   });
 }
 
-function DateFieldButton({
+function DateCard({
   label,
   value,
+  isEmpty,
   hasError,
   onPress,
 }: {
   label: string;
   value: string;
+  isEmpty: boolean;
   hasError: boolean;
   onPress: () => void;
 }) {
   return (
-    <View style={{ flex: 1 }}>
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value}`}
-        style={({ pressed }) => ({
-          minHeight: 48,
-          flexDirection: "row",
-          alignItems: "center",
-          borderRadius: 12,
-          borderWidth: 1,
-          borderColor: hasError ? colors.danger : colors.border,
-          backgroundColor: colors.inputBg,
-          paddingHorizontal: 12,
-          opacity: pressed ? 0.75 : 1,
-        })}
-      >
-        <Icon name="calendar-outline" size={16} color={colors.textMuted} />
-        <View style={{ marginLeft: 8, flex: 1, minWidth: 0 }}>
-          <Text className="text-micro font-medium text-fg-faint">{label}</Text>
-          <Text className="text-caption text-fg" numberOfLines={1}>
-            {value}
-          </Text>
-        </View>
-      </Pressable>
-    </View>
+    <Pressable
+      onPress={onPress}
+      android_ripple={getAndroidRipple()}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${value}`}
+      className={`min-h-12 flex-1 flex-row items-center gap-2.5 rounded-xl border px-3.5 py-2 ${hasError ? "border-error bg-error-subtle" : "border-line bg-surface"
+        } ${pressFeedback.showsPressedHighlight ? "active:bg-field" : ""}`}
+    >
+      <Icon
+        name="calendar-outline"
+        size={16}
+        color={hasError ? colors.danger : colors.textMuted}
+      />
+      <View className="min-w-0 flex-1">
+        <Text className="text-micro font-medium text-fg-faint">{label}</Text>
+        <Text
+          className={`text-caption font-medium ${hasError ? "text-error" : isEmpty ? "text-fg-soft" : "text-fg"
+            }`}
+          numberOfLines={1}
+        >
+          {value}
+        </Text>
+      </View>
+    </Pressable>
   );
 }
 
-/** Start date → due date for a new task (the API's `startDate` / `dueDate`). */
+/** Side-by-side start and due date cards for task creation. */
 export function TaskScheduleFields({ values, onOpenPicker, errors }: TaskScheduleFieldsProps) {
-  // Both can be wrong at once (e.g. neither picked), so show both rather than only the first.
   const dateErrors = [errors?.startDate, errors?.dueDate].filter(Boolean).join(" · ");
+
   return (
-    <FormField label="Dates" error={dateErrors || undefined}>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-        <DateFieldButton
+    <View>
+      <View className="flex-row items-center gap-2.5">
+        <DateCard
           label="Start"
           value={formatDate(values.startDate)}
+          isEmpty={!values.startDate}
           hasError={Boolean(errors?.startDate)}
           onPress={() => onOpenPicker("startDate")}
         />
-        <Icon name="arrow-forward" size={16} color={colors.textSubtle} />
-        <DateFieldButton
+        <DateCard
           label="Due"
           value={formatDate(values.dueDate)}
+          isEmpty={!values.dueDate}
           hasError={Boolean(errors?.dueDate)}
           onPress={() => onOpenPicker("endDate")}
         />
       </View>
-    </FormField>
+
+      {dateErrors ? (
+        <View className="mt-2 flex-row items-center gap-1.5">
+          <Icon name="alert-circle" size={14} color={colors.danger} />
+          <Text className="flex-1 text-label font-medium text-error">{dateErrors}</Text>
+        </View>
+      ) : null}
+    </View>
   );
 }

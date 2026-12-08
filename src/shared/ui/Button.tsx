@@ -4,7 +4,7 @@ import { Icon, type IconName } from "@/shared/ui/Icon";
 import { colors, controlShape, getAndroidRipple, pressFeedback, type RippleSurface } from "@/shared/ui/theme";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive" | "success";
-export type ButtonSize = "md" | "sm";
+export type ButtonSize = "lg" | "md" | "sm";
 
 type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   label: string;
@@ -13,6 +13,7 @@ type ButtonProps = Omit<PressableProps, "children" | "style"> & {
   /** Shows a spinner and blocks presses. The label stays for screen readers. */
   isLoading?: boolean;
   icon?: IconName;
+  iconPosition?: "left" | "right";
   isFullWidth?: boolean;
 };
 
@@ -54,18 +55,24 @@ export function Button({
   size = "md",
   isLoading = false,
   icon,
+  iconPosition = "left",
   isFullWidth = true,
   disabled,
+  hitSlop,
   ...rest
 }: ButtonProps) {
   const classes = VARIANT_CLASSES[variant];
   const isDisabled = Boolean(disabled) || isLoading;
-  const sizeClass = size === "md" ? "h-12 px-5 gap-2" : "h-9 px-3.5 gap-1.5";
-  const textSize = size === "md" ? "text-headline" : "text-body-sm";
+  const sizeClass =
+    size === "lg" ? "h-[52px] px-6 gap-2" : size === "md" ? "h-12 px-5 gap-2" : "h-9 px-3.5 gap-1.5";
+  const textSize = size === "sm" ? "text-body-sm" : "text-headline";
+  const iconSizePx = size === "sm" ? 16 : 18;
+  const resolvedHitSlop = hitSlop ?? (size === "sm" ? { top: 4, bottom: 4 } : undefined);
 
   return (
     <Pressable
       {...rest}
+      hitSlop={resolvedHitSlop}
       disabled={isDisabled}
       accessibilityRole="button"
       accessibilityLabel={label}
@@ -86,16 +93,15 @@ export function Button({
             <ActivityIndicator size="small" color={SPINNER_COLOR[variant]} />
           ) : (
             <>
-              {icon ? (
-                <Icon
-                  name={icon}
-                  size={size === "md" ? 18 : 16}
-                  color={SPINNER_COLOR[variant]}
-                />
+              {icon && iconPosition === "left" ? (
+                <Icon name={icon} size={iconSizePx} color={SPINNER_COLOR[variant]} />
               ) : null}
               <Text className={`${textSize} font-semibold ${classes.text}`} numberOfLines={1}>
                 {label}
               </Text>
+              {icon && iconPosition === "right" ? (
+                <Icon name={icon} size={iconSizePx} color={SPINNER_COLOR[variant]} />
+              ) : null}
             </>
           )}
         </View>

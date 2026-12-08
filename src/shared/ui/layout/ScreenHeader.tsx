@@ -6,6 +6,8 @@ import { IconButton } from "@/shared/ui/IconButton";
 
 type ScreenHeaderProps = {
   title: string;
+  /** Scales the title down on dense headers with multiple right actions (e.g. CalendarHeader). */
+  titleSize?: "hero" | "heading";
   /** One line of context under the title (counts, date…). */
   subtitle?: ReactNode;
   /** Right-aligned actions, usually `IconButton`s. */
@@ -17,18 +19,20 @@ type ScreenHeaderProps = {
 };
 
 /** Header for tab screens: safe-area aware, white, large title (iOS style), no bottom border. */
-export function ScreenHeader({ title, subtitle, actions, children, onBack }: ScreenHeaderProps) {
+export function ScreenHeader({ title, titleSize = "hero", subtitle, actions, children, onBack }: ScreenHeaderProps) {
+  const titleClass = titleSize === "heading" ? "text-display font-bold tracking-tight text-fg" : "text-hero font-bold tracking-tight text-fg";
+
   return (
-    <SafeAreaView edges={["top"]} className="bg-surface">
+    <SafeAreaView edges={["top"]} className="bg-screen">
       <View className="px-4 pb-3 pt-2">
         <View className="min-h-[44px] flex-row items-center justify-between gap-3">
           {onBack ? (
             <View className="-ml-1">
-              <IconButton icon="arrow-back" variant="ghost" accessibilityLabel="Go back" onPress={onBack} />
+              <IconButton icon="arrow-back" variant="surface" accessibilityLabel="Go back" onPress={onBack} />
             </View>
           ) : null}
           <View className="min-w-0 flex-1">
-            <Text className="text-hero font-bold tracking-tight text-fg" accessibilityRole="header" numberOfLines={1}>
+            <Text className={titleClass} accessibilityRole="header" numberOfLines={1}>
               {title}
             </Text>
             {typeof subtitle === "string" ? (

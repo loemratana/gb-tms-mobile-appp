@@ -37,8 +37,8 @@ export function TaskDetailHero({
           onPress={() => onOpenParent(parentTask.id)}
           accessibilityRole="link"
           accessibilityLabel={`Subtask of ${parentTask.title}`}
-          hitSlop={6}
-          className="mb-3 flex-row items-center gap-1.5 self-start rounded-full bg-subtle px-2.5 py-1 active:opacity-80"
+          hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
+          className="mb-3 flex-row items-center gap-1.5 self-start rounded-md bg-subtle px-2 py-1 active:opacity-80"
         >
           <Icon name="git-branch-outline" size={13} color={colors.textSubtle} />
           <Text className="text-micro text-fg-soft">Subtask of</Text>
@@ -49,7 +49,11 @@ export function TaskDetailHero({
         </Pressable>
       ) : null}
 
-      <View className="mb-2.5 flex-row flex-wrap items-center gap-2">
+      {/* No fixed line height: Khmer stacks vowels and subscripts above and below the line. */}
+      <Text className="py-0.5 text-heading font-bold text-fg" accessibilityRole="header">
+        {task.title}
+      </Text>
+      <View className="mt-2.5 flex-row flex-wrap items-center gap-1.5">
         <StatusBadge status={task.status} />
         {isOverdue ? <Badge label="Overdue" tone="error" icon="alert-circle" /> : null}
         {isGroupTask || isSharedTask ? (
@@ -57,19 +61,14 @@ export function TaskDetailHero({
             onPress={onExplainAssignmentMode}
             accessibilityRole="button"
             accessibilityLabel={isGroupTask ? "Group task. What does this mean?" : "Shared task. What does this mean?"}
-            hitSlop={6}
+            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
           >
             <Badge label={isGroupTask ? "Group task" : "Shared task"} tone="info" icon={isGroupTask ? "people" : "share-social"} />
           </Pressable>
         ) : null}
       </View>
-
-      {/* No fixed line height: Khmer stacks vowels and subscripts above and below the line. */}
-      <Text className="py-1 text-display font-bold text-fg" accessibilityRole="header">
-        {task.title}
-      </Text>
       {task.description ? (
-        <View className="mt-2">
+        <View className="mt-3">
           <ExpandableText text={task.description} className="text-body text-fg-sub" />
         </View>
       ) : null}

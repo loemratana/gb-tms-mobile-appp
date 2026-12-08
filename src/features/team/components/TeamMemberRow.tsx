@@ -10,7 +10,7 @@ import type { LeaderboardEntry } from "@/features/team/types/leaderboard.types";
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 import { callPhone, sendEmail } from "@/features/team/utils/contact";
 import { formatScore } from "@/features/team/utils/leaderboardPeriod";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors } from "@/shared/ui/theme";
 
 type TeamMemberRowProps = {
   member: TeamRosterMember;
@@ -101,9 +101,9 @@ export const TeamMemberRow = memo(function TeamMemberRow({
         accessibilityRole="button"
         accessibilityLabel={`Email ${member.name}`}
         accessibilityHint={member.email}
-        className="h-9 w-9 items-center justify-center rounded-full bg-brand active:opacity-80"
+        className="h-9 w-9 items-center justify-center rounded-full bg-brand-subtle active:opacity-70"
       >
-        <Icon name="mail" size={16} color={palette.white} />
+        <Icon name="mail" size={16} color={colors.brand} />
       </Pressable>
 
       <Pressable
@@ -121,9 +121,9 @@ export const TeamMemberRow = memo(function TeamMemberRow({
         accessibilityLabel={`Call ${member.name}`}
         accessibilityHint={phoneNumber ?? "No phone number"}
         accessibilityState={{ disabled: !phoneNumber }}
-        className={`h-9 w-9 items-center justify-center rounded-full ${phoneNumber ? "bg-success active:opacity-80" : "bg-subtle"}`}
+        className={`h-9 w-9 items-center justify-center rounded-full ${phoneNumber ? "bg-success-subtle active:opacity-70" : "bg-subtle"}`}
       >
-        <Icon name="call" size={16} color={phoneNumber ? palette.white : colors.textSubtle} />
+        <Icon name="call" size={16} color={phoneNumber ? colors.success : colors.textSubtle} />
       </Pressable>
     </Pressable>
   );

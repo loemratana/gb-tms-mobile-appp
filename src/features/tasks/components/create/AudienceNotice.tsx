@@ -9,7 +9,7 @@ export function AudienceNotice({ summary }: { summary: AudienceSummary }) {
   const { text, isWarning } = summary;
   return (
     <View
-      className={`mt-3 flex-row items-start gap-2 rounded-xl px-3.5 py-3 ${isWarning ? "bg-error-subtle" : "bg-brand-subtle"}`}
+      className={`flex-row items-start gap-2 rounded-xl px-3.5 py-2.5 ${isWarning ? "bg-error-subtle" : "bg-brand-subtle"}`}
     >
       <Icon
         name={isWarning ? "alert-circle-outline" : "people-outline"}

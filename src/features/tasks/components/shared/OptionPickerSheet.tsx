@@ -14,33 +14,35 @@ export type PickerOption<T extends string> = {
   iconColor?: string;
 };
 
-type OptionPickerSheetProps<T extends string> = {
-  visible: boolean;
-  title: string;
+type OptionListProps<T extends string> = {
   options: readonly PickerOption<T>[];
   value: T | undefined;
   onSelect: (value: T) => void;
-  onClose: () => void;
   isLoading?: boolean;
   loadingText?: string;
   loadError?: string;
   emptyText?: string;
+  maxHeight?: number;
 };
 
-/** The list behind a select dropdown: clean selectable option cards with radio indicator. */
-export function OptionPickerSheet<T extends string>({
-  visible,
-  title,
+type OptionPickerSheetProps<T extends string> = OptionListProps<T> & {
+  visible: boolean;
+  title: string;
+  onClose: () => void;
+};
+
+/** Selectable option cards with a radio indicator, plus loading / error / empty states. */
+export function OptionList<T extends string>({
   options,
   value,
   onSelect,
-  onClose,
   isLoading = false,
   loadingText = "Loading options…",
   loadError,
   emptyText = "No options available.",
-}: OptionPickerSheetProps<T>) {
-  const body = isLoading ? (
+  maxHeight = 420,
+}: OptionListProps<T>) {
+  return isLoading ? (
     <Text className="py-6 text-center text-caption text-fg-soft">{loadingText}</Text>
   ) : loadError ? (
     <Text className="py-6 text-center text-caption text-error">{loadError}</Text>
@@ -49,7 +51,7 @@ export function OptionPickerSheet<T extends string>({
   ) : (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      style={{ maxHeight: 420 }}
+      style={{ maxHeight }}
       contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
       accessibilityRole="radiogroup"
     >
@@ -112,10 +114,18 @@ export function OptionPickerSheet<T extends string>({
       })}
     </ScrollView>
   );
+}
 
+/** The list behind a select dropdown: clean selectable option cards with radio indicator. */
+export function OptionPickerSheet<T extends string>({
+  visible,
+  title,
+  onClose,
+  ...listProps
+}: OptionPickerSheetProps<T>) {
   return (
     <ModalSheet visible={visible} title={title} onClose={onClose}>
-      {body}
+      <OptionList {...listProps} />
     </ModalSheet>
   );
 }

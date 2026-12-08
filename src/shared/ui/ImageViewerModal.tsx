@@ -26,7 +26,7 @@ export function ImageViewerModal({
   const insets = useSafeAreaInsets();
 
   return (
-    <Modal visible={Boolean(uri)} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={Boolean(uri)} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose}>
       <View
         className="flex-1 bg-black/95"
         style={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 8 }}

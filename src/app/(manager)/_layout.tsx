@@ -103,6 +103,13 @@ export default function ManagerLayout() {
             }}
           />
           <Stack.Screen
+            name="celebrations"
+            options={{
+              animation: "slide_from_right",
+              presentation: "card",
+            }}
+          />
+          <Stack.Screen
             name="settings"
             options={{
               animation: "slide_from_right",

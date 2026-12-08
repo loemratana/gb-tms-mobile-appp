@@ -2,8 +2,8 @@ import {
   BottomSheetModal,
   BottomSheetScrollView,
 } from "@gorhom/bottom-sheet";
-import { forwardRef, useImperativeHandle, useMemo, useRef, useState } from "react";
-import { Text, View } from "react-native";
+import { forwardRef, useImperativeHandle, useRef, useState } from "react";
+import { Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/shared/ui/Icon";
@@ -13,7 +13,7 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   SheetHeader,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { parseDateKey } from "@/features/calendar/utils/calendarDates";
@@ -49,7 +49,7 @@ export const TaskOverviewBottomSheet = forwardRef<
 >(function TaskOverviewBottomSheet({ onViewFullDetails }, ref) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
-  const snapPoints = useMemo(() => ["50%"], []);
+  const { height: windowHeight } = useWindowDimensions();
   const [task, setTask] = useState<TaskResponse | null>(null);
 
   useImperativeHandle(ref, () => ({
@@ -61,13 +61,15 @@ export const TaskOverviewBottomSheet = forwardRef<
   }));
 
   const renderBackdrop = useSheetBackdrop();
+  const animationConfigs = useSheetAnimationConfigs();
   const isOverdue = task ? isTaskOverdue(task) : false;
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
-      snapPoints={snapPoints}
-      enableDynamicSizing={false}
+      enableDynamicSizing
+      maxDynamicContentSize={windowHeight * 0.82}
       enablePanDownToClose
       backdropComponent={renderBackdrop}
       backgroundStyle={sheetBackgroundStyle}
@@ -89,10 +91,12 @@ export const TaskOverviewBottomSheet = forwardRef<
           </View>
 
           {task.description ? (
-            <Text className="mb-4 text-body-sm text-fg-sub">{task.description}</Text>
+            <Text className="mb-4 text-body-sm text-fg-sub" numberOfLines={4}>
+              {task.description}
+            </Text>
           ) : null}
 
-          <View className="rounded-xl bg-surface px-4">
+          <View className="rounded-xl border border-line-soft bg-field px-4">
             <View className="flex-row items-center gap-3 py-3">
               {task.assignee ? (
                 <Avatar name={task.assignee.name} imageUrl={task.assignee.avatarUrl} size={36} />

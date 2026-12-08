@@ -1,7 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 
 import { Icon } from "@/shared/ui/Icon";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors, getReadableTextColor } from "@/shared/ui/theme";
 
 type ReviewsWaitingCardProps = {
   count: number;
@@ -14,6 +14,7 @@ type ReviewsWaitingCardProps = {
  */
 export function ReviewsWaitingCard({ count, onPress }: ReviewsWaitingCardProps) {
   const noun = count === 1 ? "submission" : "submissions";
+  const reviewInk = getReadableTextColor(colors.warning);
 
   return (
     <Pressable
@@ -32,8 +33,10 @@ export function ReviewsWaitingCard({ count, onPress }: ReviewsWaitingCardProps) 
         <Text className="text-label text-warning-fg">The assignees are waiting on your decision.</Text>
       </View>
       <View className="flex-row items-center gap-1 rounded-full bg-warning px-3 py-1.5">
-        <Text className="text-label font-semibold text-white">Review</Text>
-        <Icon name="arrow-forward" size={14} color={palette.white} />
+        <Text className="text-label font-semibold" style={{ color: reviewInk }}>
+          Review
+        </Text>
+        <Icon name="arrow-forward" size={14} color={reviewInk} />
       </View>
     </Pressable>
   );

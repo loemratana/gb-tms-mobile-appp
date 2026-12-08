@@ -9,7 +9,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StateView } from "@/shared/ui/StateView";
-import { getMyProgressPathForRole, getSettingsPathForRole } from "@/features/auth/utils/navigation";
+import { getCelebrationsPathForRole, getMyProgressPathForRole, getSettingsPathForRole } from "@/features/auth/utils/navigation";
 import {
   EditProfileBottomSheet,
   type EditProfileBottomSheetRef,
@@ -110,11 +110,16 @@ export default function ProfileScreen() {
               icon="create-outline"
               variant="primary"
               size="sm"
+              isFullWidth={false}
               onPress={() => editSheetRef.current?.present()}
             />
           </View>
         </View>
-       
+
+        {/* Performance */}
+        <View className="px-4">
+          <PerformanceOverview title="My performance" userId={profile.currentUser?.id} />
+        </View>
 
         {/* Details — every field, with "Not set" for the ones this account doesn't have */}
         {profile.details.length > 0 ? (
@@ -133,7 +138,7 @@ export default function ProfileScreen() {
           </SettingsGroup>
         ) : null}
 
-        {/* Streak and weekly recap live on their own screen so Profile stays short. */}
+        {/* Streak, weekly recap and celebrations live on their own screens so Profile stays short. */}
         <SettingsGroup>
           <SettingsRow
             icon="flame"
@@ -142,12 +147,14 @@ export default function ProfileScreen() {
             description="On-time streak and weekly recap"
             onPress={role ? () => router.push(getMyProgressPathForRole(role)) : undefined}
           />
+          <SettingsRow
+            icon="gift"
+            iconBackground={toneColors.error.color}
+            label="Celebrations"
+            description="Birthdays, top places and wishes you received"
+            onPress={role ? () => router.push(getCelebrationsPathForRole(role)) : undefined}
+          />
         </SettingsGroup>
-
-        {/* Performance */}
-        <View className="px-4">
-          <PerformanceOverview title="My performance" userId={profile.currentUser?.id} />
-        </View>
 
         {/* Sign out — kept apart from ordinary settings */}
         <View className="px-4">

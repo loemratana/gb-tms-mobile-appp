@@ -30,7 +30,7 @@ export function TeamListSkeleton({ count = 5 }: { count?: number }) {
       <View className="mb-3 px-4">
         <SkeletonText className="text-title font-semibold" width="35%" />
       </View>
-      <View className="bg-surface">
+      <View className="mx-4 overflow-hidden rounded-2xl bg-surface">
         {Array.from({ length: count }).map((_, index) => (
           <TeamMemberRowSkeleton key={index} hasDivider={index > 0} />
         ))}

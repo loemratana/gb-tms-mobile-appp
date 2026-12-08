@@ -1,11 +1,15 @@
 import { LinearGradient } from "expo-linear-gradient";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { WishComposer } from "@/features/celebrations/components/WishComposer";
+import { CelebrationStickerView } from "@/features/celebrations/components/CelebrationStickerView";
+import { WishRow } from "@/features/celebrations/components/WishRow";
 import type { Celebration, CelebrationWish } from "@/features/celebrations/types/celebration.types";
-import { celebrationHeadline, giftEmoji, wishesSummary } from "@/features/celebrations/utils/celebration.utils";
+import { celebrationHeadline, composerHeading, wishesSummary } from "@/features/celebrations/utils/celebration.utils";
 import { AvatarStack } from "@/features/tasks/components/shared/AvatarStack";
 import { Avatar } from "@/features/users/components/Avatar";
+import { Button } from "@/shared/ui/Button";
+import { Icon } from "@/shared/ui/Icon";
+import { colors } from "@/shared/ui/theme";
 
 /** Warm party colours for birthdays, gold for top places. Decorative, so the same in both themes. */
 const HEADER_COLORS = {
@@ -13,28 +17,22 @@ const HEADER_COLORS = {
   TOP_PERFORMER: ["#F59E0B", "#FBBF24"],
 } as const;
 
-function WishRow({ wish }: { wish: CelebrationWish }) {
-  return (
-    <View className="flex-row items-start gap-3 py-2">
-      <Avatar name={wish.senderName} imageUrl={wish.senderAvatarUrl} size={32} />
-      <View className="min-w-0 flex-1 rounded-2xl rounded-tl-sm bg-field px-3 py-2">
-        <Text className="text-caption font-semibold text-fg">{wish.senderName}</Text>
-        <Text className="mt-0.5 text-body-sm text-fg-sub">
-          {giftEmoji(wish.gift)} {wish.message ?? "Sent you a gift"}
-        </Text>
-      </View>
-    </View>
-  );
-}
+/** Your own card shows this many wishes; the rest are one tap away. */
+const INLINE_WISHES = 3;
 
 /** What you sent, shown in place of the composer once your wish is in. */
-function SentWish({ wish, name }: { wish: CelebrationWish; name: string }) {
+function SentWish({ wish }: { wish: CelebrationWish }) {
   return (
     <View className="items-center rounded-2xl bg-success-subtle px-4 py-4">
-      <Text style={{ fontSize: 34 }}>{giftEmoji(wish.gift)}</Text>
+      {wish.sticker ? (
+        <CelebrationStickerView sticker={wish.sticker} size={96} />
+      ) : (
+        <Text style={{ fontSize: 34 }}>{wish.reaction ?? "💌"}</Text>
+      )}
       <Text className="mt-1 text-body font-semibold text-fg">Your wish is on its way!</Text>
       <Text className="mt-0.5 text-center text-caption text-fg-soft" numberOfLines={2}>
-        {wish.message ? `“${wish.message}”` : `You sent ${name} a gift`}
+        {wish.sticker && wish.reaction ? `${wish.reaction} ` : ""}
+        {`“${wish.message}”`}
       </Text>
     </View>
   );
@@ -42,14 +40,17 @@ function SentWish({ wish, name }: { wish: CelebrationWish; name: string }) {
 
 type CelebrationCardProps = {
   celebration: Celebration;
-  onSent?: () => void;
+  /** Opens the wish composer for this celebration. */
+  onWish?: (celebration: Celebration) => void;
+  /** Opens everyone's wishes for this celebration. */
+  onShowWishes?: (celebration: Celebration) => void;
 };
 
 /** One celebration: a colourful header with the person, who already wished them, and your wish. */
-export function CelebrationCard({ celebration, onSent }: CelebrationCardProps) {
+export function CelebrationCard({ celebration, onWish, onShowWishes }: CelebrationCardProps) {
   const headline = celebrationHeadline(celebration);
+  const hasWishes = celebration.wishCount > 0;
   const senders = celebration.wishes.map((wish) => ({ id: wish.senderId, name: wish.senderName, avatarUrl: wish.senderAvatarUrl ?? undefined }));
-  const firstName = celebration.person.fullName.split(" ")[0];
 
   return (
     <View>
@@ -84,23 +85,43 @@ export function CelebrationCard({ celebration, onSent }: CelebrationCardProps) {
       </LinearGradient>
 
       <View className="gap-4 p-5">
-        <View className="flex-row items-center gap-2.5">
+        <Pressable
+          onPress={hasWishes ? () => onShowWishes?.(celebration) : undefined}
+          disabled={!hasWishes}
+          accessibilityRole={hasWishes ? "button" : undefined}
+          accessibilityHint={hasWishes ? "Shows everyone's wishes" : undefined}
+          className="flex-row items-center gap-2.5 active:opacity-70"
+        >
           {senders.length > 0 ? <AvatarStack people={senders} maxVisible={4} size={24} /> : <Text style={{ fontSize: 18 }}>💌</Text>}
           <Text className="flex-1 text-caption text-fg-soft">{wishesSummary(celebration)}</Text>
-        </View>
+          {hasWishes ? (
+            <View className="flex-row items-center">
+              <Text className="text-caption font-semibold text-brand">See all</Text>
+              <Icon name="chevron-forward" size={14} color={colors.brand} />
+            </View>
+          ) : null}
+        </Pressable>
 
         {celebration.mine ? (
-          celebration.wishes.length > 0 ? (
+          hasWishes ? (
             <View>
-              {celebration.wishes.slice(0, 6).map((wish) => (
+              {celebration.wishes.slice(0, INLINE_WISHES).map((wish) => (
                 <WishRow key={wish.id} wish={wish} />
               ))}
+              {celebration.wishCount > INLINE_WISHES ? (
+                <Button
+                  label={`See all ${celebration.wishCount} wishes`}
+                  variant="outline"
+                  size="sm"
+                  onPress={() => onShowWishes?.(celebration)}
+                />
+              ) : null}
             </View>
           ) : null
         ) : celebration.myWish ? (
-          <SentWish wish={celebration.myWish} name={firstName} />
+          <SentWish wish={celebration.myWish} />
         ) : (
-          <WishComposer celebration={celebration} onSent={onSent} />
+          <Button label={composerHeading(celebration).title} icon="send" onPress={() => onWish?.(celebration)} />
         )}
       </View>
     </View>

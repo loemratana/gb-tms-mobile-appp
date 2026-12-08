@@ -47,3 +47,33 @@ export function describeTaskAudience({
     isWarning: false,
   };
 }
+
+/** "1 person", "12 people". */
+export function describePeopleCount(count: number): string {
+  return `${count} ${plural(count, "person", "people")}`;
+}
+
+type AssignmentInput = {
+  assignTo: CreateTaskFormValues["assignTo"];
+  /** Names of the hand-picked people, in the order they were picked. */
+  assigneeNames: readonly string[];
+  departmentName: string | undefined;
+  positionName: string | undefined;
+};
+
+/** One short line saying who gets the task, or undefined while nothing is chosen yet. */
+export function describeAssignment({
+  assignTo,
+  assigneeNames,
+  departmentName,
+  positionName,
+}: AssignmentInput): string | undefined {
+  if (assignTo === "DEPARTMENT") return departmentName ? `Everyone in ${departmentName}` : undefined;
+  if (assignTo === "POSITION") return positionName ? `Every ${positionName}` : undefined;
+
+  const [first, second] = assigneeNames;
+  if (!first) return undefined;
+  if (assigneeNames.length === 1) return first;
+  if (assigneeNames.length === 2) return `${first}, ${second}`;
+  return `${first} +${assigneeNames.length - 1} others`;
+}

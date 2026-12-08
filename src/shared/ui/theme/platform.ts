@@ -12,9 +12,9 @@ const isAndroid = Platform.OS === "android";
 /** Control shapes: Material 3 buttons are fully rounded pills; iOS uses rounded rectangles. */
 export const controlShape = {
   /** Tailwind class for a button's corners. */
-  buttonRadiusClass: isAndroid ? "rounded-full" : "rounded-xl",
+  buttonRadiusClass: "rounded-xl",
   /** The same radius in points, for clipping the Android ripple to the button's shape. */
-  buttonRadius: isAndroid ? 999 : 12,
+  buttonRadius: 12,
   /** Floating action button corner radius as a fraction of its size: M3 FABs are rounded squares. */
   fabRadiusRatio: isAndroid ? 16 / 56 : 0.5,
 } as const;

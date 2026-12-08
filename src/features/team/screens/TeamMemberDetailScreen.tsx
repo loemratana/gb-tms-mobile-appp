@@ -17,8 +17,16 @@ import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/Task
 import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
 import { componentRadius } from "@/shared/ui/theme";
 import { MemberRatingCard } from "@/features/team/components/MemberRatingCard";
+import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
+import { PeriodChip } from "@/features/team/components/PeriodChip";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
 import { useTeamMemberDetail } from "@/features/team/hooks/useTeamMemberDetail";
+import {
+  DEFAULT_PERFORMANCE_RANGE,
+  formatPerformanceRange,
+  getRangeEndpoints,
+  type PerformanceRange,
+} from "@/features/team/utils/performancePeriod";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { formatBirthday } from "@/features/celebrations/utils/celebration.utils";
 import { useAuthStore } from "@/features/auth/stores/authStore";
@@ -27,9 +35,9 @@ import { useAuthStore } from "@/features/auth/stores/authStore";
 function MemberDetailSkeleton() {
   return (
     <View className="gap-6">
-      <View className="bg-surface px-4 pb-5 pt-3">
+      <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
         <View className="flex-row items-center gap-4">
-          <SkeletonCircle size={72} />
+          <SkeletonCircle size={64} />
           <View className="flex-1 gap-2">
             <SkeletonBlock height={18} className="w-2/3" />
             <SkeletonBlock height={13} className="w-1/3" />
@@ -54,7 +62,10 @@ export default function TeamMemberDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: currentUser } = useCurrentUser();
   const viewerRole = useAuthStore((state) => state.user?.role);
-  const detail = useTeamMemberDetail(id);
+  // One period for the whole screen: the performance numbers and the task list below follow it.
+  const [range, setRange] = useState<PerformanceRange>(DEFAULT_PERFORMANCE_RANGE);
+  const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
+  const detail = useTeamMemberDetail(id, range);
   const pullToRefresh = usePullToRefresh(detail.refresh);
   const { member } = detail;
   const [isRatingVisible, setIsRatingVisible] = useState(false);
@@ -98,6 +109,9 @@ export default function TeamMemberDetailScreen() {
 
   const departmentId = member.department?.id;
   const birthday = formatBirthday(member.birthday, member.age);
+  const { from, to } = getRangeEndpoints(range);
+  const periodDates = range.kind === "all" ? "All tasks so far" : `${from} – ${to}`;
+  const isAllTime = range.kind === "all";
 
   return (
     <View className="flex-1 bg-screen">
@@ -122,13 +136,12 @@ export default function TeamMemberDetailScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />}
       >
-        {/* Profile */}
-        <View className="bg-surface px-4 pb-5 pt-3">
-          {/* Header: avatar + identity */}
+        {/* Profile card */}
+        <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
           <View className="flex-row items-center gap-4">
-            <Avatar name={member.fullName} imageUrl={member.avatarUrl} size={72} />
+            <Avatar name={member.fullName} imageUrl={member.avatarUrl} size={64} />
             <View className="min-w-0 flex-1">
-              <Text className="text-display font-bold text-fg" numberOfLines={2}>
+              <Text className="text-heading font-bold text-fg" numberOfLines={2}>
                 {member.fullName}
               </Text>
               <Text className="mt-0.5 text-body-sm text-fg-soft" numberOfLines={1}>
@@ -145,15 +158,30 @@ export default function TeamMemberDetailScreen() {
 
         {/* Detailed performance: only for the person themselves or someone with users:view (the server's
             rule). Without that the request is refused, so employees see a teammate's star rating only. */}
+        {/* Period: drives both the performance numbers and the task list. */}
+        <View className="mt-4 flex-row items-center justify-between gap-3 px-4">
+          <Text className="min-w-0 flex-1 text-caption text-fg-soft" numberOfLines={1}>
+            {periodDates}
+          </Text>
+          <PeriodChip
+            label={formatPerformanceRange(range)}
+            accessibilityHint="Choose the dates for performance and tasks"
+            onPress={() => setIsRangeSheetOpen(true)}
+          />
+        </View>
+
         {canViewUserPerformance(currentUser, id) ? (
-          <View className="mt-6 px-4">
-            <PerformanceOverview title="Performance" userId={id} />
+          <View className="mt-4 px-4">
+            <PerformanceOverview title="Performance" userId={id} range={range} />
           </View>
         ) : null}
 
         {/* Assigned tasks */}
         <View className="mt-6 px-4">
-          <SectionHeader title="Assigned tasks" meta={String(detail.tasks.length)} />
+          <SectionHeader
+            title={isAllTime ? "Assigned tasks" : "Tasks due in this period"}
+            meta={isAllTime ? String(detail.matchingCount) : `${detail.matchingCount} of ${detail.totalTaskCount}`}
+          />
           {detail.isLoadingTasks ? (
             <View className="bg-surface" style={{ borderRadius: componentRadius.list }}>
               <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
@@ -163,8 +191,8 @@ export default function TeamMemberDetailScreen() {
           ) : detail.tasks.length === 0 ? (
             <StateView
               variant="empty"
-              title="No tasks assigned"
-              message="Nothing on their plate right now."
+              title={isAllTime ? "No tasks assigned" : "No tasks due in this period"}
+              message={isAllTime ? "Nothing on their plate right now." : "Try a longer period, or All time."}
               isCompact
             />
           ) : (
@@ -182,6 +210,17 @@ export default function TeamMemberDetailScreen() {
           )}
         </View>
       </ScrollView>
+
+      <PerformanceRangeSheet
+        visible={isRangeSheetOpen}
+        title="Period"
+        value={range}
+        onClose={() => setIsRangeSheetOpen(false)}
+        onApply={(next) => {
+          setRange(next);
+          setIsRangeSheetOpen(false);
+        }}
+      />
 
       {/* Star rating (header button): their place in their department's monthly / quarterly ranking. */}
       {departmentId ? (

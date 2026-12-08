@@ -12,5 +12,5 @@ export function ManagerCreateTaskFab() {
     openCreateTask();
   };
 
-  return <TabScreenFab onPress={handlePress} onLongPress={handlePress} />;
+  return <TabScreenFab onPress={handlePress} />;
 }

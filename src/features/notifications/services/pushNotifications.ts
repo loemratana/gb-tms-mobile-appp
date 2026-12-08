@@ -16,6 +16,7 @@ import {
 import { queryClient } from "@/config/query.config";
 import {
   canAccessManagerArea,
+  getCelebrationsPathForRole,
   getMeetingDetailPathForRole,
   getTaskDetailPathForRole,
 } from "@/features/auth/utils/navigation";
@@ -23,12 +24,11 @@ import { meetingKeys } from "@/features/meetings/hooks/useMeetings";
 import { taskKeys } from "@/features/tasks/hooks/useTasks";
 import { awardKeys } from "@/features/team/hooks/usePerformanceAwards";
 import { celebrationKeys } from "@/features/celebrations/hooks/useCelebrations";
-import { useCelebrationStore } from "@/features/celebrations/stores/celebrationStore";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
 import { useReminderAlarmStore } from "@/features/tasks/stores/reminderAlarmStore";
 import { TaskAlarm } from "@modules/task-alarm";
 import { getPushToken, setPushToken, clearPushToken } from "@/shared/storage/appStorage";
+import type { UserRole } from "@/features/auth/types/auth.types";
 
 /**
  * @react-native-firebase/messaging requires a custom native build — it can never work in
@@ -189,6 +189,17 @@ async function ensureAndroidChannel(): Promise<void> {
 
 type NotificationData = Record<string, unknown> | undefined;
 
+/**
+ * Reads the signed-in role when a notification is tapped. The auth store registers it at startup
+ * (see `configurePushNavigation` in authStore.ts): importing the store here made a require cycle,
+ * since the store already imports this file to register and unregister the device.
+ */
+let getSignedInRole: () => UserRole | undefined = () => undefined;
+
+export function configurePushNavigation(options: { getRole: () => UserRole | undefined }): void {
+  getSignedInRole = options.getRole;
+}
+
 /** One tap can reach both Firebase's and expo-notifications' tap handlers on iOS; open it once. */
 const NAVIGATION_DEDUPE_MS = 3000;
 let lastNavigation: { target: string; at: number } | null = null;
@@ -201,7 +212,7 @@ function navigateToNotificationTarget(data: NotificationData): void {
   const referenceId = typeof data?.referenceId === "string" ? data.referenceId : "";
   if (!referenceId && !LIST_TARGETS.has(referenceType)) return;
 
-  const role = useAuthStore.getState().user?.role;
+  const role = getSignedInRole();
   if (!role) return;
 
   const target = `${referenceType}:${referenceId}`;
@@ -224,9 +235,9 @@ function navigateToNotificationTarget(data: NotificationData): void {
     // The award shows as the top-performers popup, which appears once its pending list refreshes.
     void queryClient.invalidateQueries({ queryKey: awardKeys.pending() });
   } else if (referenceType === "CELEBRATION") {
-    // A wish to you: open the celebration popup on your own card, with the latest wishes.
-    void queryClient.invalidateQueries({ queryKey: celebrationKeys.today });
-    useCelebrationStore.getState().open();
+    // A wish to you: the Celebrations screen lists every wish received, also after the day.
+    void queryClient.invalidateQueries({ queryKey: celebrationKeys.all });
+    router.push(getCelebrationsPathForRole(role));
   }
 }
 

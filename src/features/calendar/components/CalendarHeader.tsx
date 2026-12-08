@@ -47,12 +47,13 @@ export function CalendarHeader({
   return (
     <ScreenHeader
       title={title}
+      titleSize="heading"
       subtitle={summary ? <MonthSummaryLine summary={summary} /> : undefined}
       actions={
         <View className="flex-row items-center gap-1">
           {/* Both views show one month, so both can step through months. */}
-          <IconButton icon="chevron-back" variant="subtle" accessibilityLabel="Previous month" onPress={onPreviousMonth} />
-          <IconButton icon="chevron-forward" variant="subtle" accessibilityLabel="Next month" onPress={onNextMonth} />
+          <IconButton icon="chevron-back" variant="surface" accessibilityLabel="Previous month" onPress={onPreviousMonth} />
+          <IconButton icon="chevron-forward" variant="surface" accessibilityLabel="Next month" onPress={onNextMonth} />
           <View className="ml-1">
             <Button label="Today" variant="outline" size="sm" isFullWidth={false} onPress={onToday} />
           </View>

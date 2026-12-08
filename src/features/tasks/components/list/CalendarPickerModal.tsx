@@ -27,14 +27,14 @@ export function CalendarPickerModal({
   const content = (
     <>
       <Pressable
-        style={styles.backdrop}
+        style={[styles.backdrop, { backgroundColor: colors.overlay }]}
         onPress={onClose}
         accessibilityLabel="Close calendar"
       />
       <View style={styles.centerWrap} pointerEvents="box-none">
-        <View style={styles.card}>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
           <View style={styles.header}>
-            <Text style={styles.title}>{title}</Text>
+            <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
             <IconButton icon="close" variant="subtle" accessibilityLabel="Close" onPress={onClose} />
           </View>
 
@@ -47,8 +47,17 @@ export function CalendarPickerModal({
                 : undefined
             }
             theme={{
+              backgroundColor: colors.card,
+              calendarBackground: colors.card,
+              monthTextColor: colors.text,
+              dayTextColor: colors.text,
+              textDisabledColor: colors.textSubtle,
+              textSectionTitleColor: colors.textMuted,
               todayTextColor: colors.primary,
               arrowColor: colors.primary,
+              textDayFontFamily: APP_FONT_FAMILY,
+              textMonthFontFamily: APP_FONT_FAMILY,
+              textDayHeaderFontFamily: APP_FONT_FAMILY,
               textDayFontWeight: "500",
               textMonthFontWeight: "700",
               textDayHeaderFontWeight: "600",
@@ -61,7 +70,7 @@ export function CalendarPickerModal({
   );
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent statusBarTranslucent navigationBarTranslucent animationType="fade" onRequestClose={onClose}>
       {Platform.OS === "ios" ? <FullWindowOverlay>{content}</FullWindowOverlay> : content}
     </Modal>
   );
@@ -70,7 +79,6 @@ export function CalendarPickerModal({
 const styles = StyleSheet.create({
   backdrop: {
     ...StyleSheet.absoluteFill,
-    get backgroundColor() { return colors.overlay; },
   },
   centerWrap: {
     flex: 1,
@@ -82,7 +90,6 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     borderRadius: componentRadius.card,
-    get backgroundColor() { return colors.card; },
     paddingHorizontal: 12,
     paddingTop: 16,
     paddingBottom: 8,
@@ -98,7 +105,6 @@ const styles = StyleSheet.create({
     fontFamily: APP_FONT_FAMILY,
     fontSize: 15,
     fontWeight: "600",
-    get color() { return colors.text; },
   },
   calendar: {
     borderRadius: componentRadius.card,

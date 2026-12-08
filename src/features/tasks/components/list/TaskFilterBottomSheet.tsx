@@ -7,7 +7,7 @@ import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
   SheetHeader,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { CalendarPickerModal } from "./CalendarPickerModal";
 import { DatePreset } from "./DatePreset";
@@ -58,6 +58,7 @@ export const TaskFilterBottomSheet = forwardRef<
   }));
 
   const renderBackdrop = useSheetBackdrop();
+  const animationConfigs = useSheetAnimationConfigs();
 
   const handleReset = () => {
     setDraft(EMPTY_TASK_FILTERS);
@@ -111,6 +112,7 @@ export const TaskFilterBottomSheet = forwardRef<
   return (
     <>
       <BottomSheetModal
+        animationConfigs={animationConfigs}
         ref={sheetRef}
         enablePanDownToClose
         enableContentPanningGesture

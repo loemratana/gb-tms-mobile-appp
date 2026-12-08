@@ -7,7 +7,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Pressable, Switch, Text, View } from "react-native";
+import { Switch, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon } from "@/shared/ui/Icon";
@@ -16,9 +16,10 @@ import {
   SheetHeader,
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { ReminderTimeGrid } from "./ReminderTimeGrid";
 import { ReminderTimePicker } from "./ReminderTimePicker";
 import { ReminderTimezoneField } from "./ReminderTimezoneField";
@@ -26,7 +27,7 @@ import {
   MAX_REMINDER_TIMES,
   useReminderSettingsForm,
 } from "@/features/tasks/hooks/useReminderSettingsForm";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors } from "@/shared/ui/theme";
 
 export type TaskReminderSheetRef = {
   present: () => void;
@@ -49,6 +50,7 @@ export const TaskReminderSheet = forwardRef<
   const insets = useSafeAreaInsets();
   const snapPoints = useMemo(() => ["85%"], []);
   const renderBackdrop = useSheetBackdrop();
+  const animationConfigs = useSheetAnimationConfigs();
   const [isSaving, setIsSaving] = useState(false);
 
   useImperativeHandle(ref, () => ({
@@ -58,6 +60,7 @@ export const TaskReminderSheet = forwardRef<
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
       snapPoints={snapPoints}
       enableDynamicSizing={false}
@@ -129,49 +132,30 @@ function ReminderSheetContent({
               <SkeletonBlock height={64} radius={16} className="w-full" />
             </View>
           ) : form.isError ? (
-            <View className="items-center rounded-2xl border border-line bg-field px-6 py-8">
-              <Icon
-                name="cloud-offline-outline"
-                size={24}
-                color={palette.gray[400]}
-              />
-              <Text className="mt-2 text-body-sm font-semibold text-fg">
-                Couldn&apos;t load reminders
-              </Text>
-              <Pressable
-                onPress={form.refetch}
-                accessibilityRole="button"
-                className="mt-3 rounded-xl border border-line bg-surface px-4 py-2 active:bg-subtle"
-              >
-                <Text className="text-caption font-semibold text-fg">
-                  Try again
-                </Text>
-              </Pressable>
-            </View>
+            <StateView
+              variant="error"
+              icon="cloud-offline-outline"
+              title="Couldn't load reminders"
+              actionLabel="Try again"
+              onPressAction={form.refetch}
+              isCompact
+            />
           ) : (
             <View className="gap-5">
               <View
-                className="flex-row items-center gap-3 rounded-2xl px-4 py-4"
-                style={{
-                  backgroundColor: form.isEnabled
-                    ? palette.blue[50]
-                    : palette.gray[50],
-                }}
+                className={`flex-row items-center gap-3 rounded-2xl border px-4 py-4 ${
+                  form.isEnabled ? "border-brand-border bg-brand-subtle" : "border-line-soft bg-field"
+                }`}
               >
                 <View
-                  className="h-11 w-11 items-center justify-center rounded-full"
-                  style={{
-                    backgroundColor: form.isEnabled
-                      ? colors.brand
-                      : palette.gray[200],
-                  }}
+                  className={`h-11 w-11 items-center justify-center rounded-full ${
+                    form.isEnabled ? "bg-brand" : "bg-subtle"
+                  }`}
                 >
                   <Icon
                     name={form.isEnabled ? "alarm" : "alarm-outline"}
                     size={22}
-                    color={
-                      form.isEnabled ? colors.textInverse : palette.gray[500]
-                    }
+                    color={form.isEnabled ? colors.textInverse : colors.textMuted}
                   />
                 </View>
                 <View className="min-w-0 flex-1">
@@ -188,8 +172,8 @@ function ReminderSheetContent({
                   value={form.isEnabled}
                   onValueChange={form.setIsEnabled}
                   accessibilityLabel="Alarm reminders"
-                  trackColor={{ false: palette.gray[300], true: colors.brandBorder }}
-                  thumbColor={form.isEnabled ? colors.brand : palette.gray[50]}
+                  trackColor={{ false: colors.borderStrong, true: colors.brandBorder }}
+                  thumbColor={form.isEnabled ? colors.brand : colors.surface}
                 />
               </View>
 

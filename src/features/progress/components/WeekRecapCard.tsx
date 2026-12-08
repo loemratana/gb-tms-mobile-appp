@@ -40,7 +40,7 @@ function DayBars({ week }: { week: WeekRecap }) {
   const today = todayIndex(week, new Date());
 
   return (
-    <View className="flex-row items-end justify-between" style={{ height: CHART_HEIGHT + 18 }}>
+    <View className="flex-row items-end justify-between" style={{ height: CHART_HEIGHT + 36 }}>
       {week.deliveredPerDay.map((count, index) => {
         const height = count === 0 ? 4 : Math.max(10, (count / max) * CHART_HEIGHT);
         const isToday = index === today;

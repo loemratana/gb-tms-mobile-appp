@@ -1,4 +1,3 @@
-import { useBottomSheetSpringConfigs } from "@gorhom/bottom-sheet";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
@@ -17,8 +16,13 @@ import {
   createTaskSchema,
   type CreateTaskFormValues,
 } from "@/features/tasks/schemas/createTask.schema";
-import { describeTaskAudience } from "@/features/tasks/utils/taskAudience";
+import {
+  describeAssignment,
+  describePeopleCount,
+  describeTaskAudience,
+} from "@/features/tasks/utils/taskAudience";
 import { useDiscardGuard } from "@/shared/hooks/useDiscardGuard";
+import { useSheetAnimationConfigs } from "@/shared/ui/BottomSheet";
 import {
   useTaskSchedulePicker,
   type PickerTarget,
@@ -35,6 +39,7 @@ import type { DepartmentTreeNode } from "@/features/departments/types/department
 import type { AssigneeOption } from "@/features/tasks/types/assignee.types";
 import type { CreateTaskRequest } from "@/features/tasks/types/task.types";
 import { useAssignableUsers } from "./useAssignableUsers";
+import { useReviewerOptions } from "./useReviewerOptions";
 import { getApiErrorMessage } from "@/shared/api";
 import { toast } from "@/shared/stores/toastStore";
 
@@ -59,6 +64,7 @@ function emptyTaskForm(): CreateTaskFormValues {
     assignees: [],
     positionId: undefined,
     assignmentMode: "INDIVIDUAL",
+    reviewerId: undefined,
     // Most tasks start today; the due date stays a deliberate choice.
     startDate: toDateKey(new Date()),
     dueDate: "",
@@ -109,8 +115,6 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
   // whole department or a position. Everyone else creates tasks in their own department for people.
   const canPickDepartment = assignScope === "all";
   const [pickedDepartmentId, setPickedDepartmentId] = useState<string | undefined>();
-  const [departmentPickerVisible, setDepartmentPickerVisible] = useState(false);
-  const [positionPickerVisible, setPositionPickerVisible] = useState(false);
   // Department → positions → members, to list positions and show how many people a choice reaches.
   const treeQuery = useDepartmentTree(canPickDepartment);
   const audiences = useMemo(
@@ -150,11 +154,16 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
 
   // An admin's "select all" means everyone in the chosen department, not the whole company.
   const { data: pickedDepartmentMembers } = useDepartmentMembers(canPickDepartment ? departmentId : undefined);
-  const positionOptions = useMemo<AssigneeOption[]>(
+  const positionOptions = useMemo<PickerOption<string>[]>(
     () =>
       [...audiences.positions.entries()]
-        .map(([id, position]) => ({ id, name: `${position.name} · ${position.departmentName}`, avatar: null }))
-        .sort((a, b) => a.name.localeCompare(b.name)),
+        .map(([id, position]) => ({
+          value: id,
+          label: position.name,
+          description: `${position.departmentName} · ${describePeopleCount(position.memberIds.length)}`,
+          icon: "briefcase-outline" as const,
+        }))
+        .sort((a, b) => a.label.localeCompare(b.label) || (a.description ?? "").localeCompare(b.description ?? "")),
     [audiences],
   );
 
@@ -168,12 +177,7 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
 
   const snapPoints = useMemo(() => ["85%", "100%"], []);
 
-  const animationConfigs = useBottomSheetSpringConfigs({
-    damping: 70,
-    stiffness: 400,
-    mass: 0.35,
-    overshootClamping: true,
-  });
+  const animationConfigs = useSheetAnimationConfigs();
 
   const {
     control,
@@ -191,7 +195,12 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
   const startDate = useWatch({ control, name: "startDate" }) ?? "";
   const priority = useWatch({ control, name: "priority" }) ?? "MEDIUM";
   const assignmentMode = useWatch({ control, name: "assignmentMode" }) ?? "INDIVIDUAL";
-  const selectedAssignees = useWatch({ control, name: "assignees" }) ?? [];
+  const watchedAssignees = useWatch({ control, name: "assignees" });
+  const selectedAssignees = useMemo(() => watchedAssignees ?? [], [watchedAssignees]);
+  const reviewerId = useWatch({ control, name: "reviewerId" });
+  // Work is reported to the creator; they may add one more person who can approve it.
+  const reviewers = useReviewerOptions(selectedAssignees);
+  const reviewerName = reviewers.options.find((option) => option.id === reviewerId)?.name;
   const watchedAssignTo = useWatch({ control, name: "assignTo" }) ?? "PEOPLE";
   const assignTo: AssignTarget = canPickDepartment ? watchedAssignTo : "PEOPLE";
   const positionId = useWatch({ control, name: "positionId" });
@@ -271,8 +280,6 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     present: () => {
       reset(emptyTaskForm());
       setPickedDepartmentId(undefined);
-      setDepartmentPickerVisible(false);
-      setPositionPickerVisible(false);
       sheetRef.current?.present();
     },
     dismiss: () => sheetRef.current?.dismiss(),
@@ -324,6 +331,7 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
           status: "TODO",
           departmentId: taskDepartmentId,
           ...assignment,
+          reviewerId: values.reviewerId,
           startDate: values.startDate,
           dueDate: values.dueDate,
         });
@@ -345,12 +353,19 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     })();
   }, [handleSubmit, taskDepartmentId, groupMemberIds, canPickDepartment, createTaskMutation, reset, sheetRef]);
 
-  const openDepartmentPicker = useCallback(() => setDepartmentPickerVisible(true), []);
-  const closeDepartmentPicker = useCallback(() => setDepartmentPickerVisible(false), []);
-  const selectDepartment = useCallback((id: string) => {
-    setPickedDepartmentId(id);
-    setDepartmentPickerVisible(false);
-  }, []);
+  const selectedAssigneeOptions = useMemo(
+    () =>
+      selectedAssignees
+        .map((id) => assigneeOptions.find((option) => option.id === id))
+        .filter((option): option is AssigneeOption => Boolean(option)),
+    [selectedAssignees, assigneeOptions],
+  );
+  const assignmentSummary = describeAssignment({
+    assignTo,
+    assigneeNames: selectedAssigneeOptions.map((option) => option.name),
+    departmentName,
+    positionName,
+  });
 
   const dismissSheet = useCallback(() => sheetRef.current?.dismiss(), []);
   const requestClose = useDiscardGuard(hasChanges && !isSubmitting, dismissSheet, {
@@ -380,6 +395,11 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     setAssignees: (ids: string[]) =>
       setValue("assignees", ids, { shouldDirty: true, shouldValidate: true }),
     departmentId,
+    reviewerId,
+    reviewerName,
+    setReviewerId: (id: string | undefined) => setValue("reviewerId", id, { shouldDirty: true }),
+    reviewerOptions: reviewers.options,
+    isLoadingReviewers: reviewers.isLoading,
     assigneeOptions,
     isLoadingAssignees,
     assigneeLoadError,
@@ -405,10 +425,7 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     departmentOptions,
     isLoadingDepartments: departmentsQuery.isLoading,
     departmentLoadError: departmentsQuery.isError ? "Couldn't load departments." : undefined,
-    departmentPickerVisible,
-    openDepartmentPicker,
-    closeDepartmentPicker,
-    selectDepartment,
+    selectDepartment: setPickedDepartmentId,
     assignTo,
     setAssignTo: (target: AssignTarget) => {
       // "Specific people" files the task under your own department (its picker is hidden), so a
@@ -425,13 +442,10 @@ export function useCreateTaskForm(ref: ForwardedRef<CreateTaskBottomSheetRef>) {
     positionDepartmentName,
     positionOptions,
     positionError: errors.positionId?.message,
-    positionPickerVisible,
-    openPositionPicker: () => setPositionPickerVisible(true),
-    closePositionPicker: () => setPositionPickerVisible(false),
-    selectPosition: (id: string) => {
-      setValue("positionId", id, { shouldDirty: true, shouldValidate: true });
-      setPositionPickerVisible(false);
-    },
+    selectPosition: (id: string) => setValue("positionId", id, { shouldDirty: true, shouldValidate: true }),
+    /** Short "who gets it" line for the create sheet's Assign row; undefined until a choice is made. */
+    assignmentSummary,
+    selectedAssigneeOptions,
     assigneePickerTitle:
       assignScope === "all" ? "Select people" : assignScope === "department" ? "Select department members" : "Select team members",
     selectAllAssignees,

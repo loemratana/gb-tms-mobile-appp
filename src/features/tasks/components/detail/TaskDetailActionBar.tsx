@@ -37,7 +37,7 @@ export function TaskDetailActionBar({ status, isAssignee, bottomInset, onSubmitW
 
   return (
     <View
-      className="absolute bottom-0 left-0 right-0 border-t border-line bg-surface px-4 pt-3"
+      className="absolute bottom-0 left-0 right-0 bg-screen px-4 pt-3"
       style={{ paddingBottom: Math.max(bottomInset, 12) }}
     >
       {isClosed ? (

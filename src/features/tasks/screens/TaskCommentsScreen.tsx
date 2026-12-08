@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef } from "react";
 import {
   KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
   View,
@@ -62,7 +63,7 @@ export default function TaskCommentsScreen() {
     <View className="flex-1 bg-surface">
       <StackHeader title={conversation.task?.title ?? "Comments"} onBack={() => router.back()} />
 
-      <KeyboardAvoidingView behavior="padding" className="flex-1">
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1">
         {conversation.isLoading ? (
           <View className="flex-1 px-4 pt-4">
             <CommentListSkeleton />

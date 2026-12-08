@@ -68,17 +68,17 @@ export function HeaderProfile({
 
   const content = (
     <>
-      <Avatar name={userName || "?"} imageUrl={avatarUrl} size={48} />
-      <View className="flex-col gap-1">
+      <Avatar name={userName || "?"} imageUrl={avatarUrl} size={44} />
+      <View className="min-w-0 flex-1 gap-0.5">
         <View className="flex-row items-center gap-1">
-          <Text className="text-body-sm font-medium text-fg-soft">
+          <Text numberOfLines={1} className="shrink text-body-sm font-medium text-fg-soft">
             {greeting}
           </Text>
           <Animated.View style={{ transform: [{ rotate }] }}>
-            <Icon name="hand-left" size={16} color={colors.brand} />
+            <Icon name="hand-left" size={15} color={colors.brand} />
           </Animated.View>
         </View>
-        <Text numberOfLines={1} className="text-heading font-bold text-fg">
+        <Text numberOfLines={1} ellipsizeMode="tail" className="text-heading font-bold text-fg">
           {toDisplayName(userName)}
         </Text>
       </View>
@@ -89,7 +89,7 @@ export function HeaderProfile({
     return (
       <View
         accessibilityLabel={`${userName}${role ? `, ${role}` : ""}`}
-        className="mr-2 flex-row items-center gap-2.5"
+        className="min-w-0 flex-1 flex-row items-center gap-2.5"
       >
         {content}
       </View>
@@ -101,7 +101,7 @@ export function HeaderProfile({
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${userName}${role ? `, ${role}` : ""}`}
-      className="mr-2 flex-row items-center gap-2.5"
+      className="min-w-0 flex-1 flex-row items-center gap-2.5"
       android_ripple={undefined}
     >
       {content}
@@ -114,13 +114,13 @@ export function HeaderAnalyzeButton({ onPress }: { onPress: () => void }) {
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={8}
+      hitSlop={6}
       accessibilityRole="button"
       accessibilityLabel="Analyze"
-      className="mr-2 h-12 flex-row items-center gap-1.5 rounded-full bg-subtle px-3.5"
+      className="h-10 flex-row items-center gap-1.5 rounded-full bg-subtle px-3 active:bg-line"
       android_ripple={undefined}
     >
-      <Icon name="stats-chart" size={16} color={colors.brand} />
+      <Icon name="stats-chart" size={15} color={colors.brand} />
       <Text className="text-caption font-semibold text-brand-strong">Analyze</Text>
     </Pressable>
   );

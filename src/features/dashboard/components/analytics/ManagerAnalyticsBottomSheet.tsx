@@ -10,7 +10,7 @@ import {
   ExpandableSheetBackground,
   ExpandableSheetHandle,
   ExpandableSheetHeader,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { useManagerAssignedKpi } from "@/features/tasks/hooks/useTasks";
 
@@ -24,20 +24,20 @@ export type ManagerAnalyticsBottomSheetRef = {
 };
 
 type ManagerAnalyticsBottomSheetProps = {
-  onSeeAllPerformers?: () => void;
+  onPressMember?: (memberId: string) => void;
 };
 
 export const ManagerAnalyticsBottomSheet = forwardRef<
   ManagerAnalyticsBottomSheetRef,
   ManagerAnalyticsBottomSheetProps
->(function ManagerAnalyticsBottomSheet({ onSeeAllPerformers }, ref) {
+>(function ManagerAnalyticsBottomSheet({ onPressMember }, ref) {
   const sheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
   // Opens at 90%; scrolling or dragging up expands it to full screen (like the New task sheet).
   const snapPoints = useMemo(() => ["90%", "100%"], []);
   const renderBackdrop = useSheetBackdrop();
+  const animationConfigs = useSheetAnimationConfigs();
   const { data: assignedKpi, isLoading, isError, refetch } = useManagerAssignedKpi();
-  const hasPerformers = (assignedKpi?.topPerformers.length ?? 0) > 0;
 
   useImperativeHandle(ref, () => ({
     present: () => sheetRef.current?.present(),
@@ -46,6 +46,7 @@ export const ManagerAnalyticsBottomSheet = forwardRef<
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
       snapPoints={snapPoints}
       index={0}
@@ -61,7 +62,7 @@ export const ManagerAnalyticsBottomSheet = forwardRef<
       <View className="flex-1 bg-surface">
         <ExpandableSheetHeader topInset={insets.top}>
           <View className="px-5 pb-4 pt-1">
-            <ManagerAnalyticsHeader onSeeTopPerformers={hasPerformers ? onSeeAllPerformers : undefined} />
+            <ManagerAnalyticsHeader />
           </View>
         </ExpandableSheetHeader>
 
@@ -84,6 +85,7 @@ export const ManagerAnalyticsBottomSheet = forwardRef<
             isLoading={isLoading}
             isError={isError}
             onRetry={() => void refetch()}
+            onPressMember={onPressMember}
           />
         </BottomSheetScrollView>
       </View>

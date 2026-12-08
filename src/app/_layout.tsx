@@ -1,3 +1,5 @@
+// First, so it can hide library warnings that fire while later imports load.
+import "@/config/logbox.config";
 import "@/config/sentry.config";
 import "../../global.css";
 import "@/shared/ui/nativewind-interop";

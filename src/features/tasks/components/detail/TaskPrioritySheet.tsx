@@ -10,7 +10,7 @@ import {
   SheetHeader,
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Icon } from "@/shared/ui/Icon";
 import { colors, getAndroidRipple, pressFeedback, priorityTone, toneColors } from "@/shared/ui/theme";
@@ -32,6 +32,7 @@ export const TaskPrioritySheet = forwardRef<TaskPrioritySheetRef, TaskPrioritySh
     const sheetRef = useRef<BottomSheetModal>(null);
     const insets = useSafeAreaInsets();
     const renderBackdrop = useSheetBackdrop();
+    const animationConfigs = useSheetAnimationConfigs();
 
     useImperativeHandle(ref, () => ({
       present: () => sheetRef.current?.present(),
@@ -46,6 +47,7 @@ export const TaskPrioritySheet = forwardRef<TaskPrioritySheetRef, TaskPrioritySh
 
     return (
       <BottomSheetModal
+        animationConfigs={animationConfigs}
         ref={sheetRef}
         enablePanDownToClose
         backdropComponent={renderBackdrop}

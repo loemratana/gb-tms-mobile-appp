@@ -1,18 +1,19 @@
 import { useCallback, type ReactNode } from "react";
-import { Platform, StyleSheet, Text, View, type ViewStyle } from "react-native";
+import { Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import {
-  BottomSheetBackdrop,
   useBottomSheet,
+  useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
   type BottomSheetBackgroundProps,
 } from "@gorhom/bottom-sheet";
 import Animated, {
+  Easing,
   Extrapolation,
   interpolate,
   useAnimatedStyle,
 } from "react-native-reanimated";
 
-import { APP_FONT_FAMILY, colors, componentRadius, palette, shadows } from "@/shared/ui/theme";
+import { APP_FONT_FAMILY, colors, componentRadius, shadows } from "@/shared/ui/theme";
 
 import { IconButton } from "./IconButton";
 
@@ -22,21 +23,50 @@ import { IconButton } from "./IconButton";
  * screen reinventing its own opacity/radius/color values.
  */
 
+/** How long every sheet takes to open (ModalSheet uses it too), so they all move the same way. */
+export const SHEET_OPEN_DURATION = 280;
+
+/**
+ * `animationConfigs` for every @gorhom sheet: a smooth ease-out, so the sheet glides in and the
+ * backdrop fades evenly instead of snapping dark with a fast spring.
+ */
+export function useSheetAnimationConfigs() {
+  return useBottomSheetTimingConfigs({ duration: SHEET_OPEN_DURATION, easing: Easing.out(Easing.cubic) });
+}
+
+/**
+ * An animated view NativeWind doesn't wrap. `nativewind-interop.ts` registers Reanimated's
+ * `Animated.View` with NativeWind, and through that wrapper an animated style gets reset to its
+ * first value when the view re-renders, so a fading scrim stayed invisible. Views made here are
+ * new components NativeWind doesn't know about, so their animated styles keep running.
+ */
+export const PlainAnimatedView = Animated.createAnimatedComponent(View);
+
+/**
+ * The dark scrim behind every @gorhom sheet. It fades in with the sheet (fully shown from the
+ * first snap point) and a tap closes the sheet, or calls `onPress` instead.
+ */
 export function SheetBackdrop({
+  animatedIndex,
   closeOnPress = true,
   onPress,
-  ...props
 }: BottomSheetBackdropProps & { closeOnPress?: boolean; onPress?: () => void }) {
+  const { close } = useBottomSheet();
+  const fadeStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animatedIndex.value, [-1, 0], [0, 1], Extrapolation.CLAMP),
+  }));
+  const handlePress = onPress ?? (closeOnPress ? () => close() : undefined);
+
   return (
-    <BottomSheetBackdrop
-      {...props}
-      onPress={onPress}
-      disappearsOnIndex={-1}
-      appearsOnIndex={0}
-      opacity={0.45}
-      pressBehavior={closeOnPress ? "close" : "none"}
-      style={[StyleSheet.absoluteFill, { backgroundColor: palette.slate[900] }]}
-    />
+    <PlainAnimatedView style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }, fadeStyle]}>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={handlePress}
+        disabled={!handlePress}
+        accessibilityRole="button"
+        accessibilityLabel="Close"
+      />
+    </PlainAnimatedView>
   );
 }
 
@@ -65,7 +95,7 @@ export const sheetBackgroundStyle: ViewStyle = {
 };
 
 export const sheetHandleIndicatorStyle: ViewStyle = {
-  get backgroundColor() { return palette.gray[300]; },
+  get backgroundColor() { return colors.borderStrong; },
   width: 40,
   height: 4,
 };
@@ -82,8 +112,8 @@ export function SheetHeader({ title, subtitle, onClose, align = "left" }: SheetH
   return (
     <View style={styles.header}>
       <View style={{ flex: 1, alignItems: align === "center" ? "center" : "flex-start" }}>
-        <Text style={styles.title}>{title}</Text>
-        {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+        <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
+        {subtitle ? <Text style={[styles.subtitle, { color: colors.textMuted }]}>{subtitle}</Text> : null}
       </View>
       {onClose ? (
         <IconButton icon="close" variant="subtle" accessibilityLabel="Close" onPress={onClose} />
@@ -139,7 +169,7 @@ export function ExpandableSheetHandle() {
 
   return (
     <Animated.View style={[styles.expandableHandleWrap, { backgroundColor: colors.card }, stripStyle]}>
-      <Animated.View style={[styles.expandableHandleBar, barStyle]} />
+      <Animated.View style={[styles.expandableHandleBar, { backgroundColor: colors.borderStrong }, barStyle]} />
     </Animated.View>
   );
 }
@@ -169,13 +199,11 @@ const styles = StyleSheet.create({
     fontFamily: APP_FONT_FAMILY,
     fontSize: 18,
     fontWeight: "700",
-    get color() { return colors.text; },
   },
   subtitle: {
     marginTop: 2,
     fontFamily: APP_FONT_FAMILY,
     fontSize: 12,
-    get color() { return colors.textMuted; },
   },
   expandableHandleWrap: {
     alignItems: "center",
@@ -185,6 +213,5 @@ const styles = StyleSheet.create({
     height: 4,
     width: 40,
     borderRadius: componentRadius.sheetHandle,
-    get backgroundColor() { return palette.gray[300]; },
   },
 });

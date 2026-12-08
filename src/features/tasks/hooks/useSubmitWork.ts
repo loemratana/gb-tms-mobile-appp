@@ -59,8 +59,9 @@ export function useSubmitWork(taskId: string | undefined): SubmitWork {
         throw new Error("too many attachments");
       }
 
+      let submitted;
       try {
-        await submitMutation.mutateAsync({
+        submitted = await submitMutation.mutateAsync({
           note: note || undefined,
           lateReason: lateReason || undefined,
           images,
@@ -76,7 +77,12 @@ export function useSubmitWork(taskId: string | undefined): SubmitWork {
         throw error;
       }
 
-      toast.success("Work submitted", "Your work was sent for review.");
+      // Your own task with no reviewer is completed by submitting; anything else goes to its creator.
+      if (submitted?.taskStatus === "DONE") {
+        toast.success("Task completed", "Your own task is marked done.");
+      } else {
+        toast.success("Work submitted", "Your work was sent to the task's creator for review.");
+      }
     },
     [submitMutation],
   );

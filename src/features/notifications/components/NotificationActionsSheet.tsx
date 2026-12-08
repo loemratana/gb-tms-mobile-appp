@@ -6,15 +6,16 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import {
   getNotificationActionText,
   getNotificationContentText,
 } from "@/features/notifications/utils/notification.utils";
 import { Icon, type IconName } from "@/shared/ui/Icon";
+import { Button } from "@/shared/ui/Button";
 import type { Notification } from "@/features/notifications/types/notification.types";
-import { colors, palette } from "@/shared/ui/theme";
+import { colors } from "@/shared/ui/theme";
 
 export type NotificationActionsSheetRef = {
   present: (notification: Notification) => void;
@@ -45,7 +46,7 @@ function ActionRow({ icon, label, onPress, danger = false }: ActionRowProps) {
       <View
         className={`h-9 w-9 items-center justify-center rounded-lg ${danger ? "bg-error-subtle" : "bg-subtle"}`}
       >
-        <Icon name={icon} size={18} color={danger ? palette.red[500] : palette.gray[700]} />
+        <Icon name={icon} size={18} color={danger ? colors.danger : colors.textSecondary} />
       </View>
       <Text className={`text-body font-medium ${danger ? "text-error" : "text-fg"}`}>
         {label}
@@ -62,6 +63,7 @@ export const NotificationActionsSheet = forwardRef<
   const sheetRef = useRef<BottomSheetModal>(null);
   const insets = useSafeAreaInsets();
   const renderBackdrop = useSheetBackdrop();
+  const animationConfigs = useSheetAnimationConfigs();
   const [notification, setNotification] = useState<Notification | null>(null);
 
   useImperativeHandle(ref, () => ({
@@ -80,6 +82,7 @@ export const NotificationActionsSheet = forwardRef<
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
       // Keep the notification list visible underneath instead of minimising it.
       stackBehavior="push"
@@ -106,7 +109,11 @@ export const NotificationActionsSheet = forwardRef<
             </View>
 
             <View className="py-1">
-              {notification.taskId ? (
+              {notification.type === "CELEBRATION" ? (
+                <ActionRow icon="open-outline" label="Open celebration" onPress={() => runAndClose(onOpenTask)} />
+              ) : notification.meetingId ? (
+                <ActionRow icon="open-outline" label="Open meeting" onPress={() => runAndClose(onOpenTask)} />
+              ) : notification.taskId ? (
                 <ActionRow icon="open-outline" label="Open task" onPress={() => runAndClose(onOpenTask)} />
               ) : null}
               <ActionRow
@@ -122,15 +129,9 @@ export const NotificationActionsSheet = forwardRef<
               />
             </View>
 
-            <Pressable
-              onPress={() => sheetRef.current?.dismiss()}
-              accessibilityRole="button"
-              className="mt-1 h-12 items-center justify-center rounded-xl bg-subtle active:bg-line"
-            >
-              <Text className="text-body font-semibold" style={{ color: colors.text }}>
-                Cancel
-              </Text>
-            </Pressable>
+            <View className="mt-1">
+              <Button label="Cancel" variant="secondary" onPress={() => sheetRef.current?.dismiss()} />
+            </View>
           </>
         ) : null}
       </BottomSheetView>

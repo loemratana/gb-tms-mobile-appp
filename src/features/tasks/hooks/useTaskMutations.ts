@@ -4,6 +4,7 @@ import {
   addTaskComment,
   assignAdditionalUsers,
   assignTask,
+  setTaskReviewer,
   changeTaskStatus,
   createTask,
   deleteTask,
@@ -115,6 +116,16 @@ export function useAssignTask(id: string) {
 
   return useMutation({
     mutationFn: (input: AssignTaskRequest) => assignTask(id, input),
+    onSuccess: (task) => cacheTaskDetail(queryClient, task),
+  });
+}
+
+/** Names (or, with null, clears) the task's reviewer; creator only. */
+export function useSetTaskReviewer(id: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (reviewerId: string | null) => setTaskReviewer(id, reviewerId),
     onSuccess: (task) => cacheTaskDetail(queryClient, task),
   });
 }

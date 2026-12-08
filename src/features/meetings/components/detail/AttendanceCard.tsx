@@ -1,4 +1,4 @@
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { ActivityIndicator, Text, View } from "react-native";
 
 import { Avatar } from "@/features/users/components/Avatar";
 import { Badge } from "@/shared/ui/Badge";
@@ -7,6 +7,7 @@ import { Card } from "@/shared/ui/Card";
 import { IconButton } from "@/shared/ui/IconButton";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
+import { StateView } from "@/shared/ui/StateView";
 import { useMeetingAttendance } from "@/features/meetings/hooks/useMeetingAttendance";
 import type { AttendanceEntry, AttendanceStatus } from "@/features/meetings/types/meeting.types";
 import { ATTENDANCE_META } from "@/features/meetings/utils/attendanceStatus";
@@ -18,40 +19,6 @@ type AttendanceCardProps = {
   /** "Sales (department)", "Team Lead · IT"… shown above the list. */
   invitedGroups: string[];
 };
-
-function StatusChoice({
-  status,
-  isActive,
-  isDisabled,
-  onPress,
-}: {
-  status: AttendanceStatus;
-  isActive: boolean;
-  isDisabled: boolean;
-  onPress: () => void;
-}) {
-  const meta = ATTENDANCE_META[status];
-  const tone = toneColors[meta.tone];
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={isDisabled}
-      accessibilityRole="radio"
-      accessibilityState={{ selected: isActive, disabled: isDisabled }}
-      accessibilityLabel={meta.label}
-      className="flex-1 items-center rounded-lg border py-1.5"
-      style={{
-        borderColor: isActive ? tone.color : colors.border,
-        backgroundColor: isActive ? tone.subtle : colors.surface,
-        opacity: isDisabled ? 0.5 : 1,
-      }}
-    >
-      <Text className="text-label font-semibold" style={{ color: isActive ? tone.fg : colors.textMuted }}>
-        {meta.label}
-      </Text>
-    </Pressable>
-  );
-}
 
 function AttendeeRow({
   entry,
@@ -148,10 +115,13 @@ export function AttendanceCard({ bookingId, invitedGroups }: AttendanceCardProps
     return (
       <Card>
         <SectionHeader title="Attendance" />
-        <Text className="text-caption text-fg-soft">Couldn&apos;t load attendance.</Text>
-        <View className="mt-2">
-          <Button label="Retry" variant="outline" size="sm" isFullWidth={false} onPress={model.refetch} />
-        </View>
+        <StateView
+          variant="error"
+          title="Couldn't load attendance"
+          actionLabel="Retry"
+          onPressAction={model.refetch}
+          isCompact
+        />
       </Card>
     );
   }
@@ -207,13 +177,6 @@ export function AttendanceCard({ bookingId, invitedGroups }: AttendanceCardProps
             </View>
           ))}
         </View>
-      ) : null}
-
-      {attendance.canMark ? (
-        <Text className="mt-3 text-label text-fg-soft">
-          Tap a status to set it; tap it again to clear. Anyone still unmarked 15 minutes after the meeting is set to
-          Absent.
-        </Text>
       ) : null}
 
       <View className="mt-1">

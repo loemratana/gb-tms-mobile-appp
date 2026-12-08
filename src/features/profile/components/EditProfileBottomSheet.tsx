@@ -8,7 +8,7 @@ import {
   SheetHeader,
   sheetBackgroundStyle,
   sheetHandleIndicatorStyle,
-  useSheetBackdrop,
+  useSheetAnimationConfigs, useSheetBackdrop,
 } from "@/shared/ui/BottomSheet";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
@@ -29,6 +29,7 @@ export const EditProfileBottomSheet = forwardRef<EditProfileBottomSheetRef>(func
   const snapPoints = useMemo(() => ["85%"], []);
   const { form, isSaving, saveError, canSave, resetFromProfile, save } = useEditProfileForm();
   const renderBackdrop = useSheetBackdrop(!isSaving);
+  const animationConfigs = useSheetAnimationConfigs();
   const {
     control,
     watch,
@@ -53,6 +54,7 @@ export const EditProfileBottomSheet = forwardRef<EditProfileBottomSheetRef>(func
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       ref={sheetRef}
       snapPoints={snapPoints}
       enablePanDownToClose={!isSaving}

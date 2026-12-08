@@ -136,6 +136,7 @@ export function AttachmentsSection({
         ) : (
           <Pressable
             onPress={() => setIsPickerOpen((open) => !open)}
+            hitSlop={{ top: 8, bottom: 8, left: 6, right: 6 }}
             accessibilityRole="button"
             accessibilityLabel={isPickerOpen ? "Cancel attaching" : "Attach file"}
             className="flex-row items-center gap-1 rounded-full bg-brand-subtle px-3 py-1.5"

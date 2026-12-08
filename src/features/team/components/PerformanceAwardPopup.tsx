@@ -175,7 +175,7 @@ export function PerformanceAwardPopup() {
                   size="sm"
                   onPress={() => {
                     close();
-                    openCelebrations();
+                    openCelebrations("TOP_PERFORMER");
                   }}
                 />
               ) : (

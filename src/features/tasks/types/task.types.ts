@@ -43,8 +43,16 @@ export type TaskResponse = {
   description: string | null;
   status: TaskStatus;
   priority: Priority;
+  /** Who the work is reported to: they review submissions and get the updates. */
   creator: TaskParticipant | null;
   assignedBy: TaskParticipant | null;
+  /** Someone the creator named to review the work besides themselves. Null (older servers: absent) when only the creator reviews. */
+  reviewer?: TaskParticipant | null;
+  /**
+   * Who updates and submitted work go to right now: the creator and reviewer while their accounts are
+   * active, otherwise the department's manager. Older servers omit it.
+   */
+  reportsTo?: TaskParticipant[];
   assignee: TaskParticipant | null;
   /** Everyone assigned to this task — the primary assignee plus any additional
    * collaborators added via POST /{id}/assignees, deduplicated. */
@@ -118,6 +126,8 @@ export type CreateTaskRequest = {
   assignmentMode?: AssignmentMode;
   /** Creates a subtask; with a group task as parent (plus assigneeId) it adds that person to the group. */
   parentTaskId?: string;
+  /** Optional: someone besides the creator who may review the work; not one of the assignees. */
+  reviewerId?: string;
   startDate?: string;
   dueDate?: string;
   estimatedHours?: number;
@@ -173,6 +183,10 @@ export type TaskSearchParams = {
   excludeNestedSubtasks?: boolean;
   /** Only overdue tasks: due before today and not DONE/APPROVED/CANCELLED. */
   overdue?: boolean;
+  /** Only tasks due on or after this day (yyyy-MM-dd); tasks without a due date are left out. */
+  dueFrom?: string;
+  /** Only tasks due on or before this day (yyyy-MM-dd); tasks without a due date are left out. */
+  dueTo?: string;
   page?: number;
   size?: number;
   sort?: string;

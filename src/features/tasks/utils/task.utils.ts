@@ -156,7 +156,7 @@ export function getSubtaskFullTask(tasks: Task[], subtaskId: string): Task | und
 export function getLatestWorkActivity(task: Task): TaskActivity | undefined {
   return (
     task.activities?.find((activity) => activity.type === "work_update") ??
-    task.activities?.[0]
+    task.activities?.find((activity) => activity.type === "status")
   );
 }
 

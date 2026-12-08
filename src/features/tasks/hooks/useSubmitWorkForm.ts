@@ -10,6 +10,8 @@ import { TASK_STATUS_TRANSITIONS } from "@/features/tasks/types/task.types";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
 import type { WorkAttachment } from "@/features/tasks/types/workUpdate.types";
 import { appendPhrase } from "@/features/tasks/utils/submissionPhrases";
+import { getReportsTo, isSelfReviewed } from "@/features/tasks/utils/taskReporting";
+import { useCurrentUser } from "@/features/users/hooks/useUsers";
 
 type SubmitWorkForm = {
   task: TaskResponse | undefined;
@@ -18,6 +20,10 @@ type SubmitWorkForm = {
   refetchTask: () => void;
   /** Submitting will move the task to In Review (TODO / REJECTED are started on the way). */
   movesToReview: boolean;
+  /** The user's own task with no reviewer: submitting completes it instead of sending it for review. */
+  isSelfReviewed: boolean;
+  /** Names of who reviews it (the creator, then the reviewer they named); empty when unknown. */
+  reviewerNames: string[];
   /** Past the due date: the server requires a reason. */
   isLate: boolean;
   note: string;
@@ -50,6 +56,7 @@ export function useSubmitWorkForm(taskId: string | undefined): SubmitWorkForm {
   const router = useRouter();
   const taskQuery = useTask(taskId);
   const task = taskQuery.data;
+  const { data: currentUser } = useCurrentUser();
   const { submitWork } = useSubmitWork(taskId);
   const draft = useSubmissionDraft(taskId);
 
@@ -161,6 +168,8 @@ export function useSubmitWorkForm(taskId: string | undefined): SubmitWorkForm {
     isTaskError: taskQuery.isError,
     refetchTask: () => void taskQuery.refetch(),
     movesToReview,
+    isSelfReviewed: isSelfReviewed(task, currentUser?.id),
+    reviewerNames: task ? getReportsTo(task).map((person) => person.name) : [],
     isLate,
     note,
     setNote,

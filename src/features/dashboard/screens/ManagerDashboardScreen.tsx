@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef } from "react";
 import { View } from "react-native";
 
 import { Screen } from "@/shared/ui/layout/Screen";
@@ -16,13 +16,8 @@ import { MyWorkSection } from "@/features/dashboard/components/MyWorkSection";
 import { ReviewsWaitingCard } from "@/features/dashboard/components/ReviewsWaitingCard";
 import { useMyWorkTasks } from "@/features/dashboard/hooks/useMyWorkTasks";
 import { TaskStatusStats } from "@/features/tasks/components/shared/TaskStatusStats";
-import { TopPerformersModal } from "@/features/dashboard/components/TopPerformersModal";
-import {
-  toTopPerformers,
-  type TopPerformer,
-} from "@/features/dashboard/utils/topPerformers";
 import { usePendingReviewCount } from "@/features/tasks/hooks/usePendingReviewCount";
-import { useManagerAssignedKpi, useTaskCounts } from "@/features/tasks/hooks/useTasks";
+import { useTaskCounts } from "@/features/tasks/hooks/useTasks";
 import { toTaskStatusCounts } from "@/features/tasks/utils/taskStatusCounts";
 import type { StatusFilter, Task } from "@/features/tasks/types/taskView.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
@@ -30,19 +25,10 @@ import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 export default function ManagerDashboardScreen() {
   const router = useRouter();
-  const [topPerformersOpen, setTopPerformersOpen] = useState(false);
   const analyticsSheetRef = useRef<ManagerAnalyticsBottomSheetRef>(null);
 
   const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
   const assignedById = currentUser?.id;
-
-  // Same query ManagerAnalyticsSection runs — shares the React Query cache entry.
-  // Only feeds the top performers modal, so it doesn't gate the dashboard.
-  const { data: assignedKpi } = useManagerAssignedKpi();
-  const topPerformers = useMemo(
-    () => toTopPerformers(assignedKpi?.topPerformers ?? []),
-    [assignedKpi],
-  );
 
   // Overview numbers come from the server: counting the fetched page would stop at its 200-row cap.
   const {
@@ -63,11 +49,11 @@ export default function ManagerDashboardScreen() {
   useRefetchOnFocus(refetchDashboard);
   const statusCounts = useMemo(() => toTaskStatusCounts(taskCounts), [taskCounts]);
 
-  const openMemberDetails = (performer: TopPerformer) => {
-    setTopPerformersOpen(false);
+  const openMemberDetails = (memberId: string) => {
+    analyticsSheetRef.current?.dismiss();
     router.push({
       pathname: "/(manager)/team/[id]",
-      params: { id: performer.id },
+      params: { id: memberId },
     });
   };
 
@@ -153,14 +139,7 @@ export default function ManagerDashboardScreen() {
 
       <ManagerAnalyticsBottomSheet
         ref={analyticsSheetRef}
-        onSeeAllPerformers={() => setTopPerformersOpen(true)}
-      />
-
-      <TopPerformersModal
-        visible={topPerformersOpen}
-        performers={topPerformers}
-        onClose={() => setTopPerformersOpen(false)}
-        onViewDetails={openMemberDetails}
+        onPressMember={openMemberDetails}
       />
     </>
   );

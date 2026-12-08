@@ -31,7 +31,7 @@ export function CalendarMeetingCard({ meeting, onPress }: CalendarMeetingCardPro
     >
       <View className="flex-row overflow-hidden rounded-2xl">
         <View className="w-1 bg-brand" />
-        <View className="w-16 items-center justify-center border-r border-line-soft py-3">
+        <View className="w-14 items-center justify-center border-r border-line-soft py-3">
           <Text className="text-body-sm font-semibold text-fg">{startTime}</Text>
           <Text className="text-label text-fg-faint">{endTime}</Text>
         </View>
@@ -42,7 +42,7 @@ export function CalendarMeetingCard({ meeting, onPress }: CalendarMeetingCardPro
               {meeting.title}
             </Text>
             {isNow ? (
-              <View className="rounded-lg bg-brand-subtle px-1.5 py-0.5">
+              <View className="rounded-md bg-brand-subtle px-1.5 py-0.5">
                 <Text className="text-micro font-bold text-brand-strong">NOW</Text>
               </View>
             ) : null}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
 
 import { Icon } from "@/shared/ui/Icon";
 import { Button } from "@/shared/ui/Button";
@@ -56,9 +56,9 @@ export function RejectReasonModal({
   };
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={close} statusBarTranslucent>
-      <KeyboardAvoidingView className="flex-1" behavior="padding">
-        <View className="flex-1 items-center justify-center bg-black/55 px-5">
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={close} statusBarTranslucent navigationBarTranslucent>
+      <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <View className="flex-1 items-center justify-center bg-overlay px-5">
           <Pressable className="absolute inset-0" onPress={close} accessibilityLabel="Cancel" />
 
           <View className="max-h-[88%] w-full max-w-[380px] overflow-hidden rounded-3xl bg-surface">

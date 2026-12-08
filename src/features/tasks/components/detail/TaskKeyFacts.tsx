@@ -1,6 +1,7 @@
 import { Text, View } from "react-native";
 
 import { AvatarStack } from "@/features/tasks/components/shared/AvatarStack";
+import type { TaskParticipant } from "@/features/tasks/types/task.types";
 import type { Task } from "@/features/tasks/types/taskView.types";
 import {
   describeDue,
@@ -15,7 +16,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { ProgressBar } from "@/shared/ui/ProgressBar";
 import { priorityTone } from "@/shared/ui/theme";
 
-import { TaskFactsGrid, type TaskFact } from "./TaskFactsGrid";
+import { TaskFactsList, type TaskFact } from "./TaskFactsList";
 
 type TaskKeyFactsProps = {
   task: Task;
@@ -27,7 +28,21 @@ type TaskKeyFactsProps = {
   onChangePriority?: () => void;
   /** Set when the viewer may reassign; the assignee cell becomes tappable. */
   onReassign?: () => void;
+  /** The creator, then the reviewer they named: who updates and submitted work go to. */
+  reportsTo: TaskParticipant[];
+  /** Set for the creator; the cell becomes tappable to choose or clear the reviewer. */
+  onChangeReviewer?: () => void;
+  /** E.g. "Standing in for Sokha" when the department manager took over from a creator who left. */
+  reportsToNote?: string | null;
 };
+
+/** Second line of the "Reports to" tile: why someone stands in, how to change the reviewer, or who it is. */
+function reportsToHint(reportsTo: TaskParticipant[], note: string | null | undefined, canChange: boolean) {
+  if (note) return note;
+  const hasReviewer = reportsTo.length > 1;
+  if (canChange) return hasReviewer ? "Tap to change reviewer" : "Tap to add a reviewer";
+  return hasReviewer ? `Reviewer: ${reportsTo[1].name}` : undefined;
+}
 
 /** Key facts at a glance — due date, priority, who's on it, progress — plus a quiet meta line. */
 export function TaskKeyFacts({
@@ -38,11 +53,19 @@ export function TaskKeyFacts({
   completedSubtaskCount,
   onChangePriority,
   onReassign,
+  reportsTo,
+  onChangeReviewer,
+  reportsToNote,
 }: TaskKeyFactsProps) {
   const isFinished = task.status === "done" || task.status === "cancelled";
   const progress = getTaskDisplayProgress(task);
   const assigneeNames = task.assignees.map((person) => person.name);
   const priorityLabel = getPriorityLabel(task.priority);
+  const reportsToPeople = reportsTo.map((person) => ({
+    id: person.id,
+    name: person.name,
+    avatarUrl: person.avatarUrl ?? undefined,
+  }));
 
   const facts: TaskFact[] = [
     {
@@ -68,9 +91,9 @@ export function TaskKeyFacts({
       label: isGroupTask ? "Members" : task.assignees.length > 1 ? "Assignees" : "Assignee",
       value: (
         <View className="flex-row items-center gap-2">
-          <AvatarStack people={task.assignees} maxVisible={3} size={36} />
+          <AvatarStack people={task.assignees} maxVisible={3} size={28} />
           {task.assignees.length === 1 ? (
-            <Text className="min-w-0 flex-1 text-body-sm font-semibold text-fg" numberOfLines={1}>
+            <Text className="min-w-0 flex-shrink text-body-sm font-semibold text-fg" numberOfLines={1}>
               {task.assignees[0].name}
             </Text>
           ) : null}
@@ -82,16 +105,41 @@ export function TaskKeyFacts({
         onReassign ? ". Reassign" : ""
       }`,
     },
+    ...(reportsTo.length > 0
+      ? [
+          {
+            key: "reportsTo",
+            icon: "shield-checkmark-outline" as const,
+            label: "Reports to",
+            value: (
+              <View className="flex-row items-center gap-2">
+                <AvatarStack people={reportsToPeople} maxVisible={2} size={28} />
+                {reportsTo.length === 1 ? (
+                  <Text className="min-w-0 flex-shrink text-body-sm font-semibold text-fg" numberOfLines={1}>
+                    {reportsTo[0].name}
+                  </Text>
+                ) : null}
+              </View>
+            ),
+            hint: reportsToHint(reportsTo, reportsToNote, Boolean(onChangeReviewer)),
+            onPress: onChangeReviewer,
+            accessibilityLabel: `Reports to ${reportsTo.map((person) => person.name).join(" and ")}${
+              onChangeReviewer ? ". Change reviewer" : ""
+            }`,
+          },
+        ]
+      : []),
     {
       key: "progress",
       icon: "pie-chart-outline",
       label: "Progress",
+      isWide: true,
       value: (
-        <View className="pt-1">
+        <View>
           <ProgressBar
             value={progress}
             tone={getTaskProgressTone(task.status)}
-            height={8}
+            height={10}
             showValue
             accessibilityLabel="Task progress"
           />
@@ -116,12 +164,13 @@ export function TaskKeyFacts({
     .join("  ·  ");
 
   return (
-    <View className="overflow-hidden rounded-2xl bg-surface">
-      <TaskFactsGrid facts={facts} />
+    <View className="overflow-hidden rounded-2xl bg-surface pb-1">
+      <Text className="px-4 pb-1 pt-4 text-headline font-semibold text-fg" accessibilityRole="header">
+        Details
+      </Text>
+      <TaskFactsList facts={facts} />
       {metaLine ? (
-        <View className="border-t border-line-soft bg-field px-3.5 py-2.5">
-          <Text className="text-label font-medium text-fg-soft">{metaLine}</Text>
-        </View>
+        <Text className="px-4 pb-3 pt-1 text-label text-fg-soft">{metaLine}</Text>
       ) : null}
     </View>
   );

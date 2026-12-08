@@ -45,7 +45,7 @@ export function WeekStrip({ weekDays, selectedDate, onSelectDate }: WeekStripPro
                   isSelected ? "border-brand bg-brand" : isToday ? "border-brand-border bg-brand-subtle" : "border-line bg-surface"
                 }`}
               >
-                <Text className={`text-body-sm font-semibold ${isSelected ? "text-white" : "text-fg"}`}>
+                <Text className={`text-body-sm font-semibold ${isSelected ? "text-fg-inverse" : "text-fg"}`}>
                   {day.getDate()}
                 </Text>
               </View>

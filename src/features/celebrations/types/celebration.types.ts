@@ -1,15 +1,16 @@
 /** GET /celebrations/today and POST /celebrations/wishes (`CelebrationResponse`, `CelebrationWishResponse`). */
 export type CelebrationOccasion = "BIRTHDAY" | "TOP_PERFORMER";
 
-export type CelebrationGift = "CAKE" | "FLOWERS" | "COFFEE" | "BALLOON" | "TROPHY" | "HEART" | "CLAP" | "STAR";
-
 export type CelebrationWish = {
   id: string;
   senderId: string;
   senderName: string;
   senderAvatarUrl: string | null;
-  gift: CelebrationGift;
-  message: string | null;
+  message: string;
+  /** One emoji, or null. */
+  reaction: string | null;
+  /** Key of an animated sticker bundled in the app (e.g. "confetti-burst"), or null. */
+  sticker: string | null;
   createdAt: string;
 };
 
@@ -35,6 +36,25 @@ export type Celebration = {
 export type SendWishRequest = {
   occasionKey: string;
   recipientId: string;
-  gift: CelebrationGift;
-  message?: string;
+  /** Required, at most 300 characters. */
+  message: string;
+  /** One emoji (no letters or spaces), at most 32 UTF-16 units. */
+  reaction?: string;
+  /** Lowercase kebab-case sticker key, at most 40 characters. */
+  sticker?: string;
 };
+
+/** GET /celebrations/wishes/received (`ReceivedWishResponse`): a wish to you, with what it was for. */
+export type ReceivedWish = {
+  occasion: CelebrationOccasion;
+  /** Wishes with the same key are for the same celebration. */
+  occasionKey: string;
+  /** "Birthday 2026", or the award period ("November 2026"), or "Top performer" once the award is gone. */
+  occasionLabel: string;
+  /** Your place (1–3) for TOP_PERFORMER. */
+  rank: number | null;
+  wish: CelebrationWish;
+};
+
+/** Received wishes of one celebration, for the Celebrations screen. */
+export type ReceivedWishGroup = Omit<ReceivedWish, "wish"> & { wishes: CelebrationWish[] };

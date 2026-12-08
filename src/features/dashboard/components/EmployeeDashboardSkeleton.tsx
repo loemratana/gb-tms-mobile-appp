@@ -37,10 +37,8 @@ export function EmployeeDashboardSkeleton() {
         <View className="rounded-xl bg-subtle p-1">
           <View className="h-9" />
         </View>
-        <View className="mt-3 bg-surface" style={{ borderRadius: componentRadius.list }}>
-          <View className="overflow-hidden" style={{ borderRadius: componentRadius.list }}>
-            <TaskListSkeleton count={3} />
-          </View>
+        <View className="mt-3 overflow-hidden bg-surface" style={{ borderRadius: componentRadius.list }}>
+          <TaskListSkeleton count={3} />
         </View>
       </View>
     </View>

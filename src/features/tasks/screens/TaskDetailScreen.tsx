@@ -20,7 +20,9 @@ import { TaskReviewBar } from "@/features/tasks/components/detail/TaskReviewBar"
 import { TaskReminderSheet, type TaskReminderSheetRef } from "@/features/tasks/components/reminders/TaskReminderSheet";
 import { PersonPickerSheet } from "@/features/tasks/components/shared/PersonPickerSheet";
 import { useTaskDetailScreen } from "@/features/tasks/hooks/useTaskDetailScreen";
+import { getReportsTo, standInNote } from "@/features/tasks/utils/taskReporting";
 import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
+import { Button } from "@/shared/ui/Button";
 import { StateView } from "@/shared/ui/StateView";
 
 /**
@@ -73,6 +75,8 @@ export default function TaskDetailScreen() {
     );
   }
 
+  const hasBottomBar = (!detail.showReviewBar && detail.isAssignee && Boolean(taskResponse)) || detail.showReviewBar;
+
   return (
     <View className="flex-1 bg-screen">
       <TaskDetailHeader
@@ -85,10 +89,10 @@ export default function TaskDetailScreen() {
         className="flex-1"
         showsVerticalScrollIndicator={false}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ paddingBottom: 110 + Math.max(insets.bottom, 8) }}
+        contentContainerStyle={{ paddingBottom: (hasBottomBar ? 110 : 24) + Math.max(insets.bottom, 8) }}
         refreshControl={<RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />}
       >
-        <View className="bg-surface px-4 pb-5 pt-2">
+        <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
           <TaskDetailHero
             task={task}
             parentTask={detail.parentTask}
@@ -100,7 +104,7 @@ export default function TaskDetailScreen() {
           />
         </View>
 
-        <View className="mt-4 gap-4 px-4">
+        <View className="mt-3 gap-3 px-4">
           <TaskKeyFacts
             task={task}
             isOverdue={detail.isOverdue}
@@ -109,6 +113,9 @@ export default function TaskDetailScreen() {
             completedSubtaskCount={detail.completedSubtasks}
             onChangePriority={detail.isManagerView ? actions.openPriorityPicker : undefined}
             onReassign={detail.canReassign ? reassign.start : undefined}
+            reportsTo={taskResponse ? getReportsTo(taskResponse) : []}
+            reportsToNote={taskResponse ? standInNote(taskResponse) : null}
+            onChangeReviewer={detail.reviewerPicker.canChange ? detail.reviewerPicker.open : undefined}
           />
 
           <TaskDetailSections detail={detail} />
@@ -137,6 +144,48 @@ export default function TaskDetailScreen() {
 
       <TaskReminderSheet ref={reminderSheetRef} taskId={id} />
 
+      {/* Whoever the work is reported to reviews it, an employee who created the task included. */}
+      {detail.isReviewer ? (
+        <>
+          <ApproveSubmissionModal
+            visible={review.approveModalVisible}
+            taskTitle={task.title}
+            submitting={review.reviewLoading}
+            onClose={() => review.setApproveModalVisible(false)}
+            onConfirm={(comment) => void review.approve(comment)}
+          />
+          <RejectReasonModal
+            visible={review.rejectModalVisible}
+            taskTitle={task.title}
+            submitting={review.reviewLoading}
+            onClose={() => review.setRejectModalVisible(false)}
+            onConfirm={(reason) => void review.reject(reason)}
+          />
+        </>
+      ) : null}
+
+      {detail.reviewerPicker.canChange ? (
+        <PersonPickerSheet
+          visible={detail.reviewerPicker.isPickerVisible}
+          title="Who else can approve it?"
+          onClose={detail.reviewerPicker.close}
+          people={detail.reviewerPicker.options}
+          isLoading={detail.reviewerPicker.isLoading}
+          selectionMode="single"
+          selectedId={taskResponse?.reviewer?.id}
+          onSelect={detail.reviewerPicker.select}
+          footer={
+            taskResponse?.reviewer ? (
+              <Button
+                label="Remove reviewer (only you review)"
+                variant="outline"
+                onPress={detail.reviewerPicker.clear}
+              />
+            ) : undefined
+          }
+        />
+      ) : null}
+
       {detail.isManagerView ? (
         <>
           <ManagerTaskActionsSheet
@@ -154,20 +203,6 @@ export default function TaskDetailScreen() {
               onSelect={actions.changePriority}
             />
           ) : null}
-          <ApproveSubmissionModal
-            visible={review.approveModalVisible}
-            taskTitle={task.title}
-            submitting={review.reviewLoading}
-            onClose={() => review.setApproveModalVisible(false)}
-            onConfirm={(comment) => void review.approve(comment)}
-          />
-          <RejectReasonModal
-            visible={review.rejectModalVisible}
-            taskTitle={task.title}
-            submitting={review.reviewLoading}
-            onClose={() => review.setRejectModalVisible(false)}
-            onConfirm={(reason) => void review.reject(reason)}
-          />
           <PersonPickerSheet
             visible={reassign.isPickerVisible}
             title="Reassign to"

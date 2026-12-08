@@ -29,7 +29,9 @@ function CalendarTaskCard({ response, onPress }: CalendarTaskCardProps) {
   const isClosed = task.status === "done" || task.status === "cancelled";
   const statusLabel = overdue ? "Overdue" : REAL_STATUS_LABELS[response.status];
   const progress = getTaskDisplayProgress(task);
-  const isShowingProgress = task.status === "in_progress" && progress > 0 && progress < 100;
+  // Every task but cancelled ones shows its bar: to do at its real value (often 0%), done full.
+  const isShowingProgress = task.status !== "cancelled";
+  const shownProgress = task.status === "done" ? 100 : progress;
   const comments = task.commentCount ?? 0;
   const attachments = task.attachmentCount ?? 0;
   const hasCounts = comments > 0 || attachments > 0;
@@ -40,7 +42,7 @@ function CalendarTaskCard({ response, onPress }: CalendarTaskCardProps) {
       onPress={() => onPress?.(response)}
       android_ripple={getAndroidRipple()}
       accessibilityRole="button"
-      accessibilityLabel={`Task: ${task.title}, ${statusLabel}, ${getPriorityLabel(task.priority)} priority${isShowingProgress ? `, ${progress}% done` : ""}`}
+      accessibilityLabel={`Task: ${task.title}, ${statusLabel}, ${getPriorityLabel(task.priority)} priority${isShowingProgress ? `, ${shownProgress}% done` : ""}`}
       className={`overflow-hidden rounded-2xl bg-surface px-4 py-3.5 ${pressFeedback.showsPressedHighlight ? "active:bg-field" : ""}`}
       style={{ opacity: isClosed ? 0.7 : 1 }}
     >
@@ -69,9 +71,9 @@ function CalendarTaskCard({ response, onPress }: CalendarTaskCardProps) {
       {isShowingProgress ? (
         <View className="mt-3 flex-row items-center gap-2.5">
           <View className="flex-1">
-            <ProgressBar value={progress} tone={tone} height={4} accessibilityLabel="Task progress" />
+            <ProgressBar value={shownProgress} tone={tone} height={8} accessibilityLabel="Task progress" />
           </View>
-          <Text className="text-label font-medium text-fg-soft">{progress}%</Text>
+          <Text className="text-label font-medium text-fg-soft">{shownProgress}%</Text>
         </View>
       ) : null}
 

@@ -6,8 +6,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { StateView } from "@/shared/ui/StateView";
-import { Tabs, type TabOption } from "@/shared/ui/Tabs";
+import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
 import { canAccessManagerArea, getTeamMemberPathForRole } from "@/features/auth/utils/navigation";
+import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
+import { PeriodChip } from "@/features/team/components/PeriodChip";
 import { TeamHeader } from "@/features/team/components/TeamHeader";
 import { TeamListSkeleton } from "@/features/team/components/TeamListSkeleton";
 import { TeamMemberRow } from "@/features/team/components/TeamMemberRow";
@@ -16,12 +18,17 @@ import { useTeamPerformance } from "@/features/team/hooks/useTeamPerformance";
 import { useTeamRoster, type TeamScope } from "@/features/team/hooks/useTeamRoster";
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 import { formatSelection } from "@/features/team/utils/leaderboardPeriod";
+import {
+  TEAM_PERFORMANCE_PRESETS,
+  formatPerformanceRange,
+  type PerformanceRange,
+} from "@/features/team/utils/performancePeriod";
 import { sortByPerformance } from "@/features/team/utils/teamPerformance";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useBackAction } from "@/shared/hooks/useBackAction";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 
-const SCOPE_TABS: TabOption<TeamScope>[] = [
+const SCOPE_TABS: SegmentOption<TeamScope>[] = [
   { value: "department", label: "Teammates" },
   { value: "directReports", label: "Direct reports" },
 ];
@@ -45,7 +52,11 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
   // This month's ranking (last month while nobody is rated yet); direct reports sit in the viewer's
   // department, so it covers both tabs.
   const hasPerformance = Boolean(me?.department?.id);
-  const performance = useTeamPerformance(hasPerformance);
+  // null = "now" (this month, or last month while nobody is rated yet); otherwise the chosen days.
+  const [range, setRange] = useState<PerformanceRange | null>(null);
+  const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
+  const performance = useTeamPerformance(hasPerformance, range);
+  const periodLabel = range ? formatPerformanceRange(range) : formatSelection(performance.selection);
   const members = useMemo(
     () => sortByPerformance(roster.visibleMembers, performance.entriesByUserId),
     [roster.visibleMembers, performance.entriesByUserId],
@@ -61,7 +72,7 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
     if (hasPerformance) performance.refetch();
   };
 
-  const contentStyle = { paddingTop: 16, paddingBottom: bottomInset ?? insets.bottom + 16 };
+  const contentStyle = { paddingTop: 8, paddingBottom: bottomInset ?? insets.bottom + 16 };
   const refreshControl = <RefreshControl refreshing={roster.isRefreshing} onRefresh={refresh} />;
 
   const header = (
@@ -79,7 +90,7 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
 
   const scopeTabs = isManager ? (
     <View className="mb-3 px-4">
-      <Tabs options={SCOPE_TABS} value={isReportsScope ? "directReports" : "department"} onChange={setScope} />
+      <SegmentedControl options={SCOPE_TABS} value={isReportsScope ? "directReports" : "department"} onChange={setScope} />
     </View>
   ) : null;
 
@@ -116,6 +127,15 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
           meta={roster.query ? `${roster.visibleMembers.length} of ${roster.members.length}` : String(roster.members.length)}
         />
       </View>
+      {hasPerformance ? (
+        <View className="mb-3 px-4">
+          <PeriodChip
+            label={periodLabel}
+            accessibilityHint="Choose the dates the ratings cover"
+            onPress={() => setIsRangeSheetOpen(true)}
+          />
+        </View>
+      ) : null}
       {hasPerformance && performance.isLastMonth ? (
         <Text className="mb-2 px-4 text-caption text-fg-soft">
           Performance for {formatSelection(performance.selection)} · no ratings yet this month
@@ -138,7 +158,12 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
         keyExtractor={(member) => member.id}
         extraData={performance}
         renderItem={({ item: member, index }) => (
-          <View className="bg-surface">
+          // One white rounded card holds the whole list: round the first and last rows.
+          <View
+            className={`mx-4 overflow-hidden bg-surface ${index === 0 ? "rounded-t-2xl" : ""} ${
+              index === members.length - 1 ? "rounded-b-2xl" : ""
+            }`}
+          >
             <TeamMemberRow
               member={member}
               performance={performance.entriesByUserId.get(member.id)}
@@ -169,6 +194,21 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
         refreshing={roster.isRefreshing}
         onRefresh={refresh}
       />
+
+      {hasPerformance ? (
+        <PerformanceRangeSheet
+          visible={isRangeSheetOpen}
+          title="Ratings period"
+          presets={TEAM_PERFORMANCE_PRESETS}
+          value={range ?? { kind: "month" }}
+          onClose={() => setIsRangeSheetOpen(false)}
+          onApply={(next) => {
+            // "This month" goes back to the automatic month, which falls back to last month early on.
+            setRange(next.kind === "month" ? null : next);
+            setIsRangeSheetOpen(false);
+          }}
+        />
+      ) : null}
     </View>
   );
 }

@@ -146,6 +146,9 @@ export const colors = {
   get border() {
     return themeTokens.line.DEFAULT;
   },
+  get borderStrong() {
+    return themeTokens.line.strong;
+  },
   get divider() {
     return themeTokens.line.soft;
   },
@@ -175,9 +178,7 @@ export const colors = {
   },
 
   get overlay() {
-
     return themeTokens.overlay;
-
   },
 } as const;
 

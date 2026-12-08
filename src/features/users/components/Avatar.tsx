@@ -4,7 +4,7 @@ import { Text, View } from "react-native";
 
 import { getRemoteImageSource } from "@/shared/lib/remoteImage";
 import { useAuthStore } from "@/features/auth/stores/authStore";
-import { colors } from "@/shared/ui/theme";
+import { colors, toneColors, type Tone } from "@/shared/ui/theme";
 
 export type AvatarSize = 24 | 28 | 32 | 36 | 40 | 44 | 48 | 52 | 64 | 72 | 88;
 
@@ -34,7 +34,16 @@ function initialsOf(name: string): string {
   return letters.toUpperCase();
 }
 
-/** Person photo, or their initials on a brand tint when there's no photo. */
+/** Soft tints for initials; each person keeps the same one, so lists are easy to scan. */
+const INITIALS_TONES: Tone[] = ["info", "success", "warning", "violet", "error"];
+
+function toneFor(name: string): Tone {
+  let hash = 0;
+  for (const character of name) hash = (hash * 31 + character.charCodeAt(0)) | 0;
+  return INITIALS_TONES[Math.abs(hash) % INITIALS_TONES.length];
+}
+
+/** Person photo, or their initials on a soft colour picked from their name when there's no photo. */
 export function Avatar({ name, imageUrl, size = 36 }: AvatarProps) {
   const accessToken = useAuthStore((state) => state.token);
   const imageSource = getRemoteImageSource(imageUrl, accessToken);
@@ -52,14 +61,17 @@ export function Avatar({ name, imageUrl, size = 36 }: AvatarProps) {
     );
   }
 
+  const tone = toneColors[toneFor(name)];
   return (
     <View
-      className="items-center justify-center rounded-full bg-brand-subtle"
-      style={{ width: size, height: size }}
+      className="items-center justify-center rounded-full"
+      style={{ width: size, height: size, backgroundColor: tone.subtle }}
       accessible
       accessibilityLabel={name}
     >
-      <Text className={`${INITIALS_TEXT[size]} font-bold text-brand-strong`}>{initialsOf(name)}</Text>
+      <Text className={`${INITIALS_TEXT[size]} font-bold`} style={{ color: tone.fg }}>
+        {initialsOf(name)}
+      </Text>
     </View>
   );
 }

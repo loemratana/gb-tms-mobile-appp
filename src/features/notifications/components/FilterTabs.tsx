@@ -3,7 +3,6 @@ import { View } from "react-native";
 
 import { Chip } from "@/shared/ui/Chip";
 import type { NotificationFilter } from "@/features/notifications/types/notification.types";
-import { palette } from "@/shared/ui/theme";
 
 const TABS: { key: NotificationFilter; label: string }[] = [
   { key: "all", label: "All" },
@@ -31,7 +30,6 @@ export function FilterTabs({ active, onChange, counts }: FilterTabsProps) {
           <Chip
             key={tab.key}
             label={tab.label}
-            color={palette.gray[900]}
             count={counts?.[tab.key] || undefined}
             isActive={active === tab.key}
             onPress={() => onChange(tab.key)}

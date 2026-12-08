@@ -1,9 +1,38 @@
 import { Pressable, Text, View } from "react-native";
 
 import { Icon, type IconName } from "@/shared/ui/Icon";
-import { colors as themeColors, iconSize, palette, toneColors, type Tone, withAlpha } from "@/shared/ui/theme";
+import {
+  colors as themeColors,
+  iconSize,
+  isDarkMode,
+  toneColors,
+  type Tone,
+  withAlpha,
+} from "@/shared/ui/theme";
 
 import { SkeletonBlock, SkeletonText } from "./Skeleton";
+
+const WHITE_INK = "#FFFFFF";
+
+/**
+ * Stat cards keep their own bright fills (the app's original status colours) so the dashboard
+ * stays as it was when the status tokens were darkened for text and tags.
+ */
+const CARD_FILLS: Partial<Record<Tone, { light: string; dark: string }>> = {
+  info: { light: "#2563EB", dark: "#3B82F6" },
+  success: { light: "#16A34A", dark: "#22C55E" },
+  warning: { light: "#D97706", dark: "#F59E0B" },
+  error: { light: "#DC2626", dark: "#EF4444" },
+  violet: { light: "#7C3AED", dark: "#8B5CF6" },
+  /** A calm slate card for totals that sit beside every status colour. */
+  faint: { light: "#334155", dark: "#48484A" },
+};
+
+function getCardFill(tone: Tone): string {
+  const fill = CARD_FILLS[tone];
+  if (!fill) return toneColors[tone].color;
+  return isDarkMode() ? fill.dark : fill.light;
+}
 
 export type StatCardProps = {
   title: string;
@@ -14,11 +43,11 @@ export type StatCardProps = {
   onPress?: () => void;
 };
 
-/** One headline number with its label. Solid tone background, white text, small radius. */
+/** One headline number with its label. Solid tone background, WCAG-checked ink, small radius. */
 export function StatCard({ title, value, icon, tone = "neutral", onPress }: StatCardProps) {
-  // Neutral's tone colour is a light grey; the darker secondary text grey keeps white text readable.
-  const background = tone === "neutral" ? themeColors.textSecondary : toneColors[tone].color;
-  const ink = palette.white;
+  const background = tone === "neutral" ? themeColors.card : getCardFill(tone);
+  // Coloured cards always use white ink so the dashboard reads as one consistent set.
+  const ink = tone === "neutral" ? themeColors.text : WHITE_INK;
 
   return (
     <Pressable

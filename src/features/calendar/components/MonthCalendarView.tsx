@@ -199,7 +199,7 @@ export function MonthCalendarView({
           />
         </View>
 
-        <View className="flex-row flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 border-t border-line-soft bg-field px-3.5 py-2.5">
+        <View className="flex-row flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 px-3.5 pb-3.5 pt-1">
           {LEGEND_TONES.map((item) => (
             <View key={item.tone} className="flex-row items-center gap-1.5">
               <View
@@ -234,7 +234,7 @@ export function MonthCalendarView({
           {!hasNothing ? (
             <View className="flex-row items-center gap-1.5">
               {selectedDayMeetings.length > 0 ? (
-                <View className="rounded-full bg-brand-subtle px-2.5 py-1">
+                <View className="rounded-md bg-brand-subtle px-2 py-0.5">
                   <Text className="text-micro font-semibold text-brand-strong">
                     {selectedDayMeetings.length}{" "}
                     {selectedDayMeetings.length === 1 ? "meeting" : "meetings"}
@@ -242,7 +242,7 @@ export function MonthCalendarView({
                 </View>
               ) : null}
               {selectedDayTasks.length > 0 ? (
-                <View className="rounded-full bg-surface px-2.5 py-1">
+                <View className="rounded-md bg-surface px-2 py-0.5">
                   <Text className="text-micro font-semibold text-fg-sub">
                     {selectedDayTasks.length} {selectedDayTasks.length === 1 ? "task" : "tasks"}
                   </Text>
@@ -266,7 +266,7 @@ export function MonthCalendarView({
           <View className="gap-4">
             {selectedDayMeetings.length > 0 ? (
               <View className="gap-2">
-                <Text className="px-0.5 text-micro font-semibold uppercase tracking-wider text-fg-faint">
+                <Text className="px-0.5 text-caption font-semibold text-fg-soft">
                   Meetings
                 </Text>
                 {selectedDayMeetings.map((meeting) => (
@@ -277,7 +277,7 @@ export function MonthCalendarView({
 
             {selectedDayTasks.length > 0 ? (
               <View className="gap-2">
-                <Text className="px-0.5 text-micro font-semibold uppercase tracking-wider text-fg-faint">
+                <Text className="px-0.5 text-caption font-semibold text-fg-soft">
                   Tasks due
                 </Text>
                 <CalendarTaskList tasks={selectedDayTasks} onTaskPress={onTaskPress} />
