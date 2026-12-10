@@ -29,8 +29,11 @@
     },
     "production": {
       "autoIncrement": true,
+      "android": {
+        "buildType": "apk"
+      },
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://taskmanagement-api-341x.onrender.com/api/v1",
+        "EXPO_PUBLIC_API_URL": "http://170.70.8.50:8082/api/v1",
         "SENTRY_DISABLE_AUTO_UPLOAD": "true"
       }
     }
