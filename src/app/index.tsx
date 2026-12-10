@@ -1,6 +1,6 @@
 import { Redirect } from "expo-router";
 
-import { getDashboardPathForRole } from "@/features/auth/utils/navigation";
+import { getDashboardPath } from "@/features/auth/utils/navigation";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 
 export default function Index() {
@@ -11,5 +11,5 @@ export default function Index() {
     return <Redirect href="/auth/sign-in" />;
   }
 
-  return <Redirect href={getDashboardPathForRole(user.role)} />;
+  return <Redirect href={getDashboardPath()} />;
 }

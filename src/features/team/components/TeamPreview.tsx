@@ -1,8 +1,7 @@
 import { useRouter } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 
-import { useAuthStore } from "@/features/auth/stores/authStore";
-import { getTeamPathForRole } from "@/features/auth/utils/navigation";
+import { getTeamPath } from "@/features/auth/utils/navigation";
 import { Avatar } from "@/features/users/components/Avatar";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
@@ -53,7 +52,6 @@ function PreviewCardSkeleton() {
 /** Dashboard strip of the viewer's department: horizontally scrolling teammate cards. */
 export function TeamPreview({ onSeeAll, onMemberPress }: TeamPreviewProps) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const { status, team, members } = useTeamRoster("department");
 
   // No department (or the profile failed) — the full Team screen explains why; the dashboard just omits the strip.
@@ -64,7 +62,7 @@ export function TeamPreview({ onSeeAll, onMemberPress }: TeamPreviewProps) {
       onSeeAll();
       return;
     }
-    if (role) router.push(getTeamPathForRole(role));
+    router.push(getTeamPath());
   };
 
   return (

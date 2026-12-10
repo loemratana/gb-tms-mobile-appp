@@ -5,8 +5,7 @@ import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { Screen } from "@/shared/ui/layout/Screen";
 import { SubmissionList } from "@/features/tasks/components/submissions/SubmissionList";
 import { usePendingReviewSubmissions } from "@/features/tasks/hooks/useSubmissions";
-import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
-import { useAuthStore } from "@/features/auth/stores/authStore";
+import { getTaskDetailPath } from "@/features/auth/utils/navigation";
 import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
 const PAGE_SIZE = 50;
@@ -18,7 +17,6 @@ const PAGE_SIZE = 50;
  */
 export default function ReviewQueueScreen() {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const { data, isLoading, isError, refetch } = usePendingReviewSubmissions({ size: PAGE_SIZE });
   useRefetchOnFocus(refetch);
 
@@ -39,7 +37,7 @@ export default function ReviewQueueScreen() {
         emptyMessage="When someone submits work on a task you created, it waits here for your review."
         showSubmitter
         onOpenSubmission={(submission) => {
-          if (role) router.push(getTaskDetailPathForRole(role, submission.taskId));
+          router.push(getTaskDetailPath(submission.taskId));
         }}
       />
     </Screen>

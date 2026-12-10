@@ -4,18 +4,20 @@ import { useMemo, useState } from "react";
 import { RefreshControl, ScrollView, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { StateView } from "@/shared/ui/StateView";
-import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedControl";
-import { canAccessManagerArea, getTeamMemberPathForRole } from "@/features/auth/utils/navigation";
+import { IconButton } from "@/shared/ui/IconButton";
+import { useCapabilities } from "@/features/auth/hooks/useCapabilities";
+import { getTeamMemberPath } from "@/features/auth/utils/navigation";
+import { canViewAllReports } from "@/features/auth/utils/permissions";
 import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
-import { PeriodChip } from "@/features/team/components/PeriodChip";
+import { ReportFilterBar } from "@/features/team/components/ReportFilterBar";
 import { TeamHeader } from "@/features/team/components/TeamHeader";
 import { TeamListSkeleton } from "@/features/team/components/TeamListSkeleton";
 import { TeamMemberRow } from "@/features/team/components/TeamMemberRow";
 import { TeamState } from "@/features/team/components/TeamState";
 import { useTeamPerformance } from "@/features/team/hooks/useTeamPerformance";
 import { useTeamRoster, type TeamScope } from "@/features/team/hooks/useTeamRoster";
+import type { ReportFilter } from "@/features/team/types/reportFilter.types";
 import type { TeamRosterMember } from "@/features/team/types/team.types";
 import { formatSelection } from "@/features/team/utils/leaderboardPeriod";
 import {
@@ -26,12 +28,6 @@ import {
 import { sortByPerformance } from "@/features/team/utils/teamPerformance";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useBackAction } from "@/shared/hooks/useBackAction";
-import { useAuthStore } from "@/features/auth/stores/authStore";
-
-const SCOPE_TABS: SegmentOption<TeamScope>[] = [
-  { value: "department", label: "Teammates" },
-  { value: "directReports", label: "Direct reports" },
-];
 
 type TeamScreenProps = {
   bottomInset?: number;
@@ -39,32 +35,42 @@ type TeamScreenProps = {
 
 export default function TeamScreen({ bottomInset }: TeamScreenProps) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const insets = useSafeAreaInsets();
   const backAction = useBackAction();
-  // Managers can narrow the list to the people who report to them; everyone else sees the department.
-  const isManager = role ? canAccessManagerArea(role) : false;
+  // Anyone allowed to see others' tasks (team, department or all) can narrow the list to the people who
+  // report to them; everyone else sees the department.
+  const { canViewTeamTasks: canSeeReports } = useCapabilities();
   const [scope, setScope] = useState<TeamScope>("department");
-  const isReportsScope = isManager && scope === "directReports";
-  const roster = useTeamRoster(isReportsScope ? "directReports" : "department");
+  const isReportsScope = canSeeReports && scope === "directReports";
   const { data: me } = useCurrentUser();
-  // Rankings are per department, so performance shows only for viewers who belong to one.
+  // Teammates tab: viewers with reports:view:all may open any department, everyone may narrow it to
+  // a position. Direct reports always sit in the viewer's own department, unfiltered.
+  const canPickDepartment = canViewAllReports(me);
+  const [filter, setFilter] = useState<ReportFilter>({});
+  const departmentOverride = isReportsScope ? undefined : filter.departmentId;
+  const departmentId = departmentOverride ?? me?.department?.id;
+  const positionId = isReportsScope ? undefined : filter.positionId;
+  const roster = useTeamRoster(isReportsScope ? "directReports" : "department", departmentOverride);
+  // Rankings are per department, so performance shows only once there is one.
   // This month's ranking (last month while nobody is rated yet); direct reports sit in the viewer's
   // department, so it covers both tabs.
-  const hasPerformance = Boolean(me?.department?.id);
+  const hasPerformance = Boolean(departmentId);
   // null = "now" (this month, or last month while nobody is rated yet); otherwise the chosen days.
   const [range, setRange] = useState<PerformanceRange | null>(null);
   const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
-  const performance = useTeamPerformance(hasPerformance, range);
+  // The department is always sent: with none, the server ranks the whole company for some viewers.
+  const performance = useTeamPerformance(hasPerformance, range, { departmentId, positionId });
   const periodLabel = range ? formatPerformanceRange(range) : formatSelection(performance.selection);
-  const members = useMemo(
-    () => sortByPerformance(roster.visibleMembers, performance.entriesByUserId),
-    [roster.visibleMembers, performance.entriesByUserId],
-  );
+  // A ranking for one position lists exactly the people holding it, so it narrows the roster too
+  // (once loaded: while loading or failed, keep everyone rather than flash an empty list).
+  const isPositionFiltered = Boolean(positionId) && !performance.isLoading && !performance.isError;
+  const members = useMemo(() => {
+    const ranked = sortByPerformance(roster.visibleMembers, performance.entriesByUserId);
+    return isPositionFiltered ? ranked.filter((member) => performance.entriesByUserId.has(member.id)) : ranked;
+  }, [roster.visibleMembers, performance.entriesByUserId, isPositionFiltered]);
 
   const openMemberById = (memberId: string) => {
-    if (!role) return;
-    router.push(getTeamMemberPathForRole(role, memberId));
+    router.push(getTeamMemberPath(memberId));
   };
   const openMember = (member: TeamRosterMember) => openMemberById(member.id);
   const refresh = () => {
@@ -84,15 +90,42 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
         query={roster.query}
         onChangeQuery={roster.setQuery}
         onBack={backAction}
+        actions={
+          canSeeReports ? (
+            // Toggles between the whole department and only the people who report to this manager.
+            <IconButton
+              icon={isReportsScope ? "people" : "git-network-outline"}
+              variant={isReportsScope ? "brand" : "surface"}
+              accessibilityLabel={isReportsScope ? "Show all teammates" : "Show direct reports"}
+              onPress={() => setScope(isReportsScope ? "department" : "directReports")}
+            />
+          ) : null
+        }
       />
     </>
   );
 
-  const scopeTabs = isManager ? (
+  // Department (viewers who may pick one), position (Teammates tab) and the ratings period, in one bar.
+  const filterBar = (
     <View className="mb-3 px-4">
-      <SegmentedControl options={SCOPE_TABS} value={isReportsScope ? "directReports" : "department"} onChange={setScope} />
+      <ReportFilterBar
+        value={{ departmentId, positionId }}
+        onChange={setFilter}
+        showDepartment={canPickDepartment && !isReportsScope}
+        fixedDepartmentId={departmentId}
+        showPosition={!isReportsScope}
+        period={
+          hasPerformance
+            ? {
+                label: periodLabel,
+                accessibilityHint: "Choose the dates the ratings cover",
+                onPress: () => setIsRangeSheetOpen(true),
+              }
+            : undefined
+        }
+      />
     </View>
-  ) : null;
+  );
 
   // Loading and problem states are short and fixed, so a plain scroll view (with pull-to-refresh) is enough.
   if (roster.status !== "ready") {
@@ -105,7 +138,8 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
           contentContainerStyle={{ flexGrow: 1, ...contentStyle }}
           refreshControl={refreshControl}
         >
-          {scopeTabs}
+          {/* Lets a viewer who may see every department pick one, e.g. when they have none of their own. */}
+          {canPickDepartment && !isReportsScope ? filterBar : null}
           {roster.status === "loading" ? (
             <TeamListSkeleton count={6} />
           ) : (
@@ -120,25 +154,15 @@ export default function TeamScreen({ bottomInset }: TeamScreenProps) {
 
   const listHeader = (
     <View>
-      {scopeTabs}
-      <View className="mb-2 px-4">
-        <SectionHeader
-          title={isReportsScope ? "Direct reports" : "Teammates"}
-          meta={roster.query ? `${roster.visibleMembers.length} of ${roster.members.length}` : String(roster.members.length)}
-        />
-      </View>
-      {hasPerformance ? (
-        <View className="mb-3 px-4">
-          <PeriodChip
-            label={periodLabel}
-            accessibilityHint="Choose the dates the ratings cover"
-            onPress={() => setIsRangeSheetOpen(true)}
-          />
-        </View>
+      {filterBar}
+      {roster.query || isPositionFiltered ? (
+        <Text className="mb-2 px-4 text-caption text-fg-soft">
+          Showing {members.length} of {roster.members.length}
+        </Text>
       ) : null}
       {hasPerformance && performance.isLastMonth ? (
         <Text className="mb-2 px-4 text-caption text-fg-soft">
-          Performance for {formatSelection(performance.selection)} · no ratings yet this month
+          Showing {formatSelection(performance.selection)} · no ratings yet this month
         </Text>
       ) : null}
       {performance.isError ? (

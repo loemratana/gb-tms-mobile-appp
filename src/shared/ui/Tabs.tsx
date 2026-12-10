@@ -11,12 +11,12 @@ type TabsProps<T extends string> = {
 };
 
 /**
- * Basic horizontal tabs: equal-width text labels with an underline under the active one.
+ * Basic horizontal tabs: equal-width rounded pills; the active one is tinted brand.
  * Switches between content sections on the same screen.
  */
 export function Tabs<T extends string>({ options, value, onChange }: TabsProps<T>) {
   return (
-    <View className="flex-row border-b border-line" accessibilityRole="tablist">
+    <View className="flex-row gap-2" accessibilityRole="tablist">
       {options.map((option) => {
         const isActive = option.value === value;
         return (
@@ -29,12 +29,13 @@ export function Tabs<T extends string>({ options, value, onChange }: TabsProps<T
             accessibilityRole="tab"
             accessibilityState={{ selected: isActive }}
             accessibilityLabel={option.label}
-            className="min-h-11 flex-1 items-center justify-center py-2 active:opacity-70"
+            className={`min-h-10 flex-1 items-center justify-center rounded-full px-3 py-2 ${
+              isActive ? "bg-brand-subtle" : "bg-field active:opacity-70"
+            }`}
           >
             <Text className={`text-body-sm ${isActive ? "font-semibold text-brand-strong" : "font-medium text-fg-soft"}`}>
               {option.label}
             </Text>
-            {isActive ? <View className="absolute -bottom-px left-3 right-3 h-0.5 rounded-full bg-brand" /> : null}
           </Pressable>
         );
       })}

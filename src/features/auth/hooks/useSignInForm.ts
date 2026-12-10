@@ -3,7 +3,7 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { type Control, type FieldErrors, useForm } from "react-hook-form";
 
-import { getDashboardPathForRole } from "@/features/auth/utils/navigation";
+import { getDashboardPath } from "@/features/auth/utils/navigation";
 import {
   signInSchema,
   type SignInFormValues,
@@ -38,8 +38,8 @@ export function useSignInForm(): SignInForm {
     setFormError(null);
 
     try {
-      const user = await signIn(values);
-      router.replace(getDashboardPathForRole(user.role));
+      await signIn(values);
+      router.replace(getDashboardPath());
     } catch (error) {
       setFormError(
         error instanceof Error ? error.message : "Unable to sign in."

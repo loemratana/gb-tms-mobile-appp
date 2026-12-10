@@ -61,7 +61,7 @@ export default function TasksScreen({
         return;
       }
       router.push({
-        pathname: "/(employee)/tasks/[id]",
+        pathname: "/(main)/tasks/[id]",
         params: { id: task.id },
       });
     },

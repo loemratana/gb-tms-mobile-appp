@@ -2,23 +2,21 @@ import { useRouter } from "expo-router";
 import { Alert } from "react-native";
 
 import { toast } from "@/shared/stores/toastStore";
-import { getMeetingFormPathForRole } from "@/features/auth/utils/navigation";
+import { getMeetingFormPath } from "@/features/auth/utils/navigation";
 import { useCancelBooking, useMeeting } from "@/features/meetings/hooks/useMeetings";
 import { getApiErrorMessage } from "@/shared/api";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** One meeting with its attendees, plus edit / cancel for the organizer (or an admin). */
 export function useMeetingDetail(id: string | undefined) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const query = useMeeting(id);
   const cancelMutation = useCancelBooking();
   const meeting = query.data;
   const canEdit = Boolean(meeting?.canEdit);
 
   const edit = () => {
-    if (!role || !meeting) return;
-    router.push(getMeetingFormPathForRole(role, { bookingId: meeting.id }));
+    if (!meeting) return;
+    router.push(getMeetingFormPath({ bookingId: meeting.id }));
   };
 
   const confirmCancel = () => {

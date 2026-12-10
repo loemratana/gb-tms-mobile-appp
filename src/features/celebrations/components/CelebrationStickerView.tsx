@@ -1,6 +1,6 @@
-import LottieView from "lottie-react-native";
-import { Platform, Text, UIManager, View } from "react-native";
+import { Text, View } from "react-native";
 
+import { LottieAnimation } from "@/shared/ui/LottieAnimation";
 import { findSticker } from "@/features/celebrations/utils/stickers";
 
 const FALLBACK_EMOJI: Record<string, string> = {
@@ -10,10 +10,6 @@ const FALLBACK_EMOJI: Record<string, string> = {
   fireworks: "🎆",
   hearts: "💖",
 };
-
-const isLottieNativeAvailable =
-  Platform.OS === "web" ||
-  (typeof UIManager?.hasViewManagerConfig === "function" && UIManager.hasViewManagerConfig("LottieAnimationView"));
 
 type CelebrationStickerViewProps = {
   sticker: string | null | undefined;
@@ -35,11 +31,13 @@ export function CelebrationStickerView({ sticker, size }: CelebrationStickerView
       accessibilityLabel={`${found.label} sticker`}
       style={{ width: size, height: size, alignItems: "center", justifyContent: "center" }}
     >
-      {isLottieNativeAvailable ? (
-        <LottieView source={found.source} autoPlay loop style={{ width: size, height: size }} />
-      ) : (
-        <Text style={{ fontSize: Math.round(size * 0.56) }}>{FALLBACK_EMOJI[found.key] ?? "🎉"}</Text>
-      )}
+      <LottieAnimation
+        source={found.source}
+        autoPlay
+        loop
+        style={{ width: size, height: size }}
+        fallback={<Text style={{ fontSize: Math.round(size * 0.56) }}>{FALLBACK_EMOJI[found.key] ?? "🎉"}</Text>}
+      />
     </View>
   );
 }

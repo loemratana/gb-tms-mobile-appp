@@ -28,9 +28,9 @@ import {
 } from "@/shared/ui/BottomSheet";
 import { Icon } from "@/shared/ui/Icon";
 import {
-  getCelebrationsPathForRole,
-  getMeetingDetailPathForRole,
-  getTaskDetailPathForRole,
+  getCelebrationsPath,
+  getMeetingDetailPath,
+  getTaskDetailPath,
 } from "@/features/auth/utils/navigation";
 import { FilterTabs } from "./FilterTabs";
 import {
@@ -48,7 +48,6 @@ import type {
   Notification,
   NotificationFilter,
 } from "@/features/notifications/types/notification.types";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import { queryClient } from "@/config/query.config";
 import { celebrationKeys } from "@/features/celebrations/hooks/useCelebrations";
 import { useNotificationStore } from "@/features/notifications/stores/notificationStore";
@@ -153,7 +152,7 @@ function EmptyState({ isFiltered }: { isFiltered: boolean }) {
       <Text className="mt-1 text-center text-caption leading-5 text-fg-soft">
         {isFiltered
           ? "No notifications match this filter."
-          : "Task updates, comments and reminders will show up here."}
+          : "Task updates and reminders will show up here."}
       </Text>
     </View>
   );
@@ -171,7 +170,6 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
 
     const animationConfigs = useSheetAnimationConfigs();
 
-    const userRole = useAuthStore((s) => s.user?.role);
     const notifications = useNotificationStore((s) => s.notifications);
     const isLoadingNotifications = useNotificationStore((s) => s.isLoading);
     const unreadCount = useNotificationStore((s) => s.unreadCount);
@@ -191,7 +189,6 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
       return {
         all: unread.length,
         tasks: filterNotifications(unread, "tasks").length,
-        comments: filterNotifications(unread, "comments").length,
         updates: filterNotifications(unread, "updates").length,
       };
     }, [notifications]);
@@ -222,23 +219,22 @@ export const NotificationBottomSheet = forwardRef<NotificationBottomSheetRef>(
         }
         sheetRef.current?.dismiss();
 
-        if (!userRole) return;
         if (notification.type === "CELEBRATION") {
           // A wish to you: the Celebrations screen lists every wish received, also after the day.
           void queryClient.invalidateQueries({ queryKey: celebrationKeys.all });
-          router.push(getCelebrationsPathForRole(userRole));
+          router.push(getCelebrationsPath());
           return;
         }
         if (notification.meetingId) {
-          router.push(getMeetingDetailPathForRole(userRole, notification.meetingId));
+          router.push(getMeetingDetailPath(notification.meetingId));
           return;
         }
         // Otherwise only TASK-referencing notifications carry a target.
         if (!notification.taskId) return;
 
-        router.push(getTaskDetailPathForRole(userRole, notification.taskId));
+        router.push(getTaskDetailPath(notification.taskId));
       },
-      [markAsRead, router, userRole]
+      [markAsRead, router]
     );
 
     const handleLongPress = useCallback((notification: Notification) => {

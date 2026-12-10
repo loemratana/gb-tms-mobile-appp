@@ -12,21 +12,32 @@ type SearchInputProps = {
   onChangeText: (text: string) => void;
   placeholder?: string;
   accessibilityLabel?: string;
+  /**
+   * `surface` (default): white, for grey screens and headers.
+   * `field`: grey fill, for white sheets and modals where a white field would disappear.
+   */
+  tone?: "surface" | "field";
 };
 
 /** iOS shows "Cancel" beside a focused search field; Android leaves it to the system back gesture. */
 const SHOWS_CANCEL = Platform.OS === "ios";
 
+const FOCUS_BORDER_WIDTH = 1.5;
+
 /**
- * The app's one search field: slim (38pt), rounded 10, a clear button inside, and on iOS a Cancel
- * button while typing. Khmer-safe (see `UncontrolledTextInput`).
+ * The app's one search field: 44pt pill, no border or shadow, a blue outline while typing, a clear
+ * button inside, and on iOS a Cancel button while typing. Khmer-safe (see `UncontrolledTextInput`).
+ *
+ * Styles that change with focus are plain style objects: NativeWind class changes on a focused
+ * input don't always repaint on iOS.
  */
 export const SearchInput = forwardRef<TextInputInstance, SearchInputProps>(function SearchInput(
-  { value, onChangeText, placeholder = "Search", accessibilityLabel = "Search" },
+  { value, onChangeText, placeholder = "Search", accessibilityLabel = "Search", tone = "surface" },
   ref,
 ) {
   const [isFocused, setIsFocused] = useState(false);
   const inputRef = typeof ref === "object" ? ref : null;
+  const isSurface = tone === "surface";
 
   const handleCancel = () => {
     onChangeText("");
@@ -36,10 +47,18 @@ export const SearchInput = forwardRef<TextInputInstance, SearchInputProps>(funct
   return (
     <View className="flex-row items-center gap-3">
       <View
-        className="min-w-0 flex-1 flex-row items-center border border-line bg-surface px-3"
-        style={{ height: layout.searchHeight, borderRadius: componentRadius.search }}
+        className="min-w-0 flex-1 flex-row items-center px-4"
+        style={[
+          {
+            height: layout.searchHeight,
+            borderRadius: componentRadius.search,
+            borderWidth: FOCUS_BORDER_WIDTH,
+            borderColor: isFocused ? colors.brand : "transparent",
+            backgroundColor: isSurface ? colors.surface : colors.inputBg,
+          },
+        ]}
       >
-        <Icon name="search-outline" size={iconSize.inline} color={colors.textSubtle} />
+        <Icon name="search-outline" size={iconSize.inline} color={isFocused ? colors.brand : colors.textSubtle} />
         <UncontrolledTextInput
           ref={ref}
           value={value}
@@ -62,15 +81,15 @@ export const SearchInput = forwardRef<TextInputInstance, SearchInputProps>(funct
             hitSlop={12}
             accessibilityRole="button"
             accessibilityLabel="Clear search"
-            className="ml-1 h-[18px] w-[18px] items-center justify-center rounded-full bg-line-strong"
+            className="ml-1"
           >
-            <Icon name="close" size={12} color={colors.textInverse} />
+            <Icon name="close-circle" size={18} color={colors.textSubtle} />
           </Pressable>
         ) : null}
       </View>
       {SHOWS_CANCEL && isFocused ? (
         <Pressable onPress={handleCancel} hitSlop={10} accessibilityRole="button" accessibilityLabel="Cancel search">
-          <Text className="text-body text-brand">Cancel</Text>
+          <Text className="text-body font-medium text-brand">Cancel</Text>
         </Pressable>
       ) : null}
     </View>

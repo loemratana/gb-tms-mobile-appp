@@ -48,7 +48,7 @@ type AuthState = {
   changePassword: (input: ChangePasswordInput) => Promise<void>;
   /**
    * Applies a fresh GET /users/me to the session, so a role/name/avatar change made by an admin
-   * takes effect without signing out (the route guards follow `user.role`).
+   * takes effect without signing out (screens follow the permissions in the same profile).
    */
   syncFromProfile: (profile: UserProfile) => void;
 };

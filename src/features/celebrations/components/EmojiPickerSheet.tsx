@@ -76,6 +76,7 @@ export function EmojiPickerSheet({ visible, onClose, onSelect }: EmojiPickerShee
     <ModalSheet visible={visible} title="Choose emoji" onClose={onClose} maxHeight="75%">
       <View className="gap-3">
         <SearchInput
+          tone="field"
           value={query}
           onChangeText={setQuery}
           placeholder="Search emoji…"

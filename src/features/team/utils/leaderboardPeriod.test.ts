@@ -17,5 +17,6 @@ describe("toLeaderboardParams", () => {
     const november = { period: "MONTHLY", year: 2026, number: 11 } as const;
     expect(toLeaderboardParams(november)).toEqual({ from: "2026-11-01", to: "2026-11-30" });
     expect(toLeaderboardParams(november, "d1")).toEqual({ departmentId: "d1", from: "2026-11-01", to: "2026-11-30" });
+    expect(toLeaderboardParams(november, undefined, "p1")).toEqual({ positionId: "p1", from: "2026-11-01", to: "2026-11-30" });
   });
 });

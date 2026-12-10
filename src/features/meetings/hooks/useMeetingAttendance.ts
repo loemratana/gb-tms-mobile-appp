@@ -6,13 +6,11 @@ import { useAttendance, useMarkAttendance } from "@/features/meetings/hooks/useA
 import type { AttendanceEntry, AttendanceStatus } from "@/features/meetings/types/meeting.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { getApiErrorMessage } from "@/shared/api";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import { toast } from "@/shared/stores/toastStore";
 
 /** Attendance on the meeting detail: counts, my status, check-in / QR actions and the organizer checklist. */
 export function useMeetingAttendance(bookingId: string) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const { data: currentUser } = useCurrentUser();
   const query = useAttendance(bookingId);
   const markMutation = useMarkAttendance(bookingId);
@@ -43,7 +41,7 @@ export function useMeetingAttendance(bookingId: string) {
     canShowCode,
     pendingUserId: markMutation.isPending ? markMutation.variables?.userId : undefined,
     setStatus,
-    openScanner: () => role && router.push(getMeetingScanPath(role)),
-    openCode: () => role && router.push(getMeetingCheckInCodePath(role, bookingId)),
+    openScanner: () => router.push(getMeetingScanPath()),
+    openCode: () => router.push(getMeetingCheckInCodePath(bookingId)),
   };
 }

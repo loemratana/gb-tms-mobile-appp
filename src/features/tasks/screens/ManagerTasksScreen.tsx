@@ -57,7 +57,7 @@ export default function ManagerTasksScreen() {
   const handleTaskPress = useCallback(
     (task: Task) => {
       router.push({
-        pathname: "/(manager)/tasks/[id]",
+        pathname: "/(main)/tasks/[id]",
         params: { id: task.id },
       });
     },

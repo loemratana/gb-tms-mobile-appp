@@ -20,7 +20,7 @@ export const componentRadius = {
   /** Grouped list sections (rows on a white surface). */
   list: 14,
   /** Search field. */
-  search: 10,
+  search: 999,
   chip: radius.full,
   avatar: radius.full,
   sheet: radius["2xl"],

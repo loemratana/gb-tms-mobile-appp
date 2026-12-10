@@ -15,7 +15,7 @@ export function Icon({ name, size = DEFAULT_ICON_SIZE, color, style, accessibili
   const glyph = ICON_MAP[name];
   const codepoint = glyph ? MATERIAL_SYMBOL_GLYPHS[glyph.md] : undefined;
 
-  if (!glyph || codepoint === undefined) {
+  if (!glyph || glyph.isIoniconEverywhere || codepoint === undefined) {
     return <Ionicons name={name} size={size} color={color} style={style} accessibilityLabel={accessibilityLabel} />;
   }
 

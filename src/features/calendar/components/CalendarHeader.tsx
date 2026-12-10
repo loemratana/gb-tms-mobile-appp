@@ -1,62 +1,82 @@
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
 
-import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
-import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
+import { ScreenHeader } from "@/shared/ui/layout/ScreenHeader";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
-import type { MonthSummary } from "@/features/calendar/utils/calendarTasks";
+import { Icon } from "@/shared/ui/Icon";
+import { colors } from "@/shared/ui/theme";
 
-export type CalendarViewMode = "schedule" | "month";
+export type CalendarViewMode = "timeline" | "month";
 
 const VIEW_OPTIONS: { value: CalendarViewMode; label: string }[] = [
-  { value: "schedule", label: "Schedule" },
   { value: "month", label: "Month" },
+  { value: "timeline", label: "Timeline" },
 ];
 
 type CalendarHeaderProps = {
   viewMode: CalendarViewMode;
+  /** Month name, shown large. */
   title: string;
-  summary: MonthSummary | null;
+  /** Empty for the current year, so the title stays a single word. */
+  year: string;
+  hasActiveFilter: boolean;
   onViewModeChange: (mode: CalendarViewMode) => void;
   onToday: () => void;
-  onPreviousMonth: () => void;
-  onNextMonth: () => void;
+  /** What the arrows step through: months in Month view, weeks in Timeline. */
+  stepUnit: "month" | "week";
+  onPrevious: () => void;
+  onNext: () => void;
+  onOpenOptions: () => void;
 };
 
-function MonthSummaryLine({ summary }: { summary: MonthSummary }) {
-  return (
-    <Text className="mt-0.5 text-caption text-fg-soft" numberOfLines={1}>
-      {summary.meetings > 0 ? `${summary.meetings} ${summary.meetings === 1 ? "meeting" : "meetings"} · ` : ""}
-      {summary.total} {summary.total === 1 ? "task" : "tasks"} due
-      {summary.overdue > 0 ? <Text className="font-semibold text-error"> · {summary.overdue} overdue</Text> : null}
-      {summary.done > 0 ? <Text> · {summary.done} done</Text> : null}
-    </Text>
-  );
-}
-
-/** Month title with prev / next / Today, the month's meetings and task counts, and the Schedule / Month switch. */
+/**
+ * Month title with previous / next, Today and calendar options on the right, the Month / Timeline
+ * switch.
+ */
 export function CalendarHeader({
   viewMode,
   title,
-  summary,
+  year,
+  hasActiveFilter,
   onViewModeChange,
   onToday,
-  onPreviousMonth,
-  onNextMonth,
+  stepUnit,
+  onPrevious,
+  onNext,
+  onOpenOptions,
 }: CalendarHeaderProps) {
   return (
     <ScreenHeader
       title={title}
       titleSize="heading"
-      subtitle={summary ? <MonthSummaryLine summary={summary} /> : undefined}
+      subtitle={year || undefined}
       actions={
-        <View className="flex-row items-center gap-1">
-          {/* Both views show one month, so both can step through months. */}
-          <IconButton icon="chevron-back" variant="surface" accessibilityLabel="Previous month" onPress={onPreviousMonth} />
-          <IconButton icon="chevron-forward" variant="surface" accessibilityLabel="Next month" onPress={onNextMonth} />
-          <View className="ml-1">
-            <Button label="Today" variant="outline" size="sm" isFullWidth={false} onPress={onToday} />
+        <View className="flex-row items-center gap-1.5">
+          <View className="h-10 flex-row items-center rounded-full bg-surface">
+            <Pressable onPress={onPrevious} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Previous ${stepUnit}`} className="h-10 w-9 items-center justify-center rounded-l-full active:bg-line">
+              <Icon name="chevron-back" size={18} color={colors.text} />
+            </Pressable>
+            <View className="h-4 w-px bg-line" />
+            <Pressable onPress={onNext} hitSlop={4} accessibilityRole="button" accessibilityLabel={`Next ${stepUnit}`} className="h-10 w-9 items-center justify-center rounded-r-full active:bg-line">
+              <Icon name="chevron-forward" size={18} color={colors.text} />
+            </Pressable>
           </View>
+          <Pressable
+            onPress={onToday}
+            hitSlop={6}
+            accessibilityRole="button"
+            accessibilityLabel="Go to today"
+            className="h-10 items-center justify-center rounded-full bg-brand-subtle px-3.5 active:opacity-70"
+          >
+            <Text className="text-caption font-semibold text-brand-strong">Today</Text>
+          </Pressable>
+          <IconButton
+            icon="options-outline"
+            variant="surface"
+            hasIndicator={hasActiveFilter}
+            accessibilityLabel={hasActiveFilter ? "Calendar options, filter applied" : "Calendar options"}
+            onPress={onOpenOptions}
+          />
         </View>
       }
     >

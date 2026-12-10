@@ -1,20 +1,19 @@
 import { useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { Icon } from "@/shared/ui/Icon";
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
 import { PerformanceCard } from "@/features/team/components/PerformanceCard";
 import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
+import { PeriodChip } from "@/features/team/components/PeriodChip";
 import {
   DEFAULT_PERFORMANCE_RANGE,
   formatPerformanceRange,
-  getRangeEndpoints,
+  formatPeriodDates,
   toPerformanceParams,
   type PerformanceRange,
 } from "@/features/team/utils/performancePeriod";
 import { useUserPerformance } from "@/features/users/hooks/useUsers";
-import { colors } from "@/shared/ui/theme";
 
 type PerformanceOverviewProps = {
   /** Section heading, e.g. "Performance" or "My performance". */
@@ -35,8 +34,7 @@ export function PerformanceOverview({ title, userId, range: controlledRange }: P
   const performance = performanceQuery.data;
 
   const chipLabel = range.kind === "custom" ? "Custom" : formatPerformanceRange(range);
-  const { from, to } = getRangeEndpoints(range);
-  const datesLabel = range.kind === "all" ? "All tasks so far" : `${from} – ${to}`;
+  const datesLabel = formatPeriodDates(range);
 
   const handleApplyRange = (next: PerformanceRange) => {
     setRange(next);
@@ -57,17 +55,11 @@ export function PerformanceOverview({ title, userId, range: controlledRange }: P
           ) : null}
         </View>
         {hasOwnPicker ? (
-        <Pressable
-          onPress={() => setIsRangeSheetOpen(true)}
-          accessibilityRole="button"
-          accessibilityLabel={`Period: ${chipLabel}, ${datesLabel}`}
-          accessibilityHint="Choose the dates for these numbers"
-          className="flex-row items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 active:bg-field"
-        >
-          <Icon name="calendar-outline" size={14} color={colors.brandStrong} />
-          <Text className="text-label font-semibold text-brand-strong">{chipLabel}</Text>
-          <Icon name="chevron-down" size={14} color={colors.brandStrong} />
-        </Pressable>
+          <PeriodChip
+            label={chipLabel}
+            accessibilityHint={`${datesLabel}. Choose the dates for these numbers`}
+            onPress={() => setIsRangeSheetOpen(true)}
+          />
         ) : null}
       </View>
 

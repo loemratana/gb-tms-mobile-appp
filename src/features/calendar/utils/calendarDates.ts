@@ -34,31 +34,23 @@ export function isInMonth(dateKey: string, monthDate: Date): boolean {
   return dateKey.startsWith(toDateKey(monthDate).slice(0, 7));
 }
 
-/** Monday-to-Sunday week containing `referenceDate`. */
-function getWeekDays(referenceDate: Date): Date[] {
+/** Monday-to-Sunday week containing `referenceDate`, the same week start as the month grid. */
+export function getWeekDays(referenceDate: Date): Date[] {
   const day = referenceDate.getDay();
   const mondayOffset = day === 0 ? -6 : 1 - day;
   const monday = addDays(referenceDate, mondayOffset);
   return Array.from({ length: 7 }, (_, index) => addDays(monday, index));
 }
 
-function getIsoWeekNumber(date: Date): number {
-  const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-  const dayNum = target.getUTCDay() || 7;
-  target.setUTCDate(target.getUTCDate() + 4 - dayNum);
-  const yearStart = new Date(Date.UTC(target.getUTCFullYear(), 0, 1));
-  return Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
-}
-
-/** e.g. "Week 51, December 18 - 24" for the Mon–Sun week containing `referenceDate`. */
-export function formatWeekDividerLabel(referenceDate: Date): string {
-  const days = getWeekDays(referenceDate);
-  const start = days[0];
-  const end = days[6];
-  const startLabel = start.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  const endLabel =
-    start.getMonth() === end.getMonth()
-      ? `${end.getDate()}`
-      : end.toLocaleDateString("en-US", { month: "long", day: "numeric" });
-  return `Week ${getIsoWeekNumber(start)}, ${startLabel} - ${endLabel}`;
+/**
+ * The dates to load meetings for: the month on screen plus the selected day's week, since the week
+ * view can run into the month before or after.
+ */
+export function getCalendarFetchRange(monthDate: Date, selectedDate: Date): { from: string; to: string } {
+  const week = getWeekDays(selectedDate);
+  const monthStart = toDateKey(startOfMonth(monthDate));
+  const monthEnd = toDateKey(endOfMonth(monthDate));
+  const weekStart = toDateKey(week[0]);
+  const weekEnd = toDateKey(week[6]);
+  return { from: weekStart < monthStart ? weekStart : monthStart, to: weekEnd > monthEnd ? weekEnd : monthEnd };
 }

@@ -9,7 +9,7 @@ import { Badge } from "@/shared/ui/Badge";
 import { Button } from "@/shared/ui/Button";
 import { IconButton } from "@/shared/ui/IconButton";
 import { StateView } from "@/shared/ui/StateView";
-import { getCelebrationsPathForRole, getMyProgressPathForRole, getSettingsPathForRole } from "@/features/auth/utils/navigation";
+import { getCelebrationsPath, getMyProgressPath, getSettingsPath } from "@/features/auth/utils/navigation";
 import {
   EditProfileBottomSheet,
   type EditProfileBottomSheetRef,
@@ -19,9 +19,8 @@ import { SettingsGroup, SettingsRow } from "@/features/profile/components/Settin
 import { useProfile } from "@/features/profile/hooks/useProfile";
 import { useSignOutConfirmation } from "@/features/profile/hooks/useSignOutConfirmation";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import type { ProfileDetail } from "@/features/profile/utils/profile";
-import { colors, toneColors } from "@/shared/ui/theme";
+import { colors, componentRadius, toneColors } from "@/shared/ui/theme";
 
 /** Icon square colour per detail, iOS Settings style. Functions: read on render so they follow light/dark. */
 const DETAIL_ICON_BACKGROUND: Record<ProfileDetail["key"], () => string> = {
@@ -36,7 +35,6 @@ const DETAIL_ICON_BACKGROUND: Record<ProfileDetail["key"], () => string> = {
 /** Profile tab for both roles: who you are, your performance, a way into Settings, and sign-out. */
 export default function ProfileScreen() {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const tabBarInset = useTabBarInset();
   const editSheetRef = useRef<EditProfileBottomSheetRef>(null);
   const profile = useProfile();
@@ -44,7 +42,7 @@ export default function ProfileScreen() {
   const { user } = profile;
 
   const openSettings = () => {
-    if (role) router.push(getSettingsPathForRole(role));
+    router.push(getSettingsPath());
   };
 
   const header = (
@@ -91,7 +89,7 @@ export default function ProfileScreen() {
         refreshControl={<RefreshControl refreshing={profile.isRefreshing} onRefresh={profile.refetch} />}
       >
         {/* Identity */}
-        <View className="items-center bg-surface px-4 pb-6 pt-3">
+        <View className="mx-4 items-center bg-surface px-4 py-5" style={{ borderRadius: componentRadius.list }}>
           <Avatar name={user.name || "?"} imageUrl={user.avatarUrl} size={88} />
           <Text
             className="mt-3 text-display font-bold text-fg text-center"
@@ -117,7 +115,7 @@ export default function ProfileScreen() {
         </View>
 
         {/* Performance */}
-        <View className="px-4">
+        <View className="-mt-2 px-4">
           <PerformanceOverview title="My performance" userId={profile.currentUser?.id} />
         </View>
 
@@ -145,14 +143,14 @@ export default function ProfileScreen() {
             iconBackground={toneColors.warning.color}
             label="My progress"
             description="On-time streak and weekly recap"
-            onPress={role ? () => router.push(getMyProgressPathForRole(role)) : undefined}
+            onPress={() => router.push(getMyProgressPath())}
           />
           <SettingsRow
             icon="gift"
             iconBackground={toneColors.error.color}
             label="Celebrations"
             description="Birthdays, top places and wishes you received"
-            onPress={role ? () => router.push(getCelebrationsPathForRole(role)) : undefined}
+            onPress={() => router.push(getCelebrationsPath())}
           />
         </SettingsGroup>
 

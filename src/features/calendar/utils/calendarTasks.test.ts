@@ -1,6 +1,7 @@
+import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse, TaskStatus } from "@/features/tasks/types/task.types";
 
-import { getDayStatusTone, isTaskOverdue } from "./calendarTasks";
+import { filterCalendarItems, getDayIndicators, getDayStatusTone, groupCalendarTasks, isTaskOverdue } from "./calendarTasks";
 
 const FUTURE_DAY = "2999-01-01";
 const PAST_DAY = "2000-01-01";
@@ -47,5 +48,63 @@ describe("isTaskOverdue", () => {
   it("never calls closed work overdue", () => {
     expect(isTaskOverdue(task("APPROVED", PAST_DAY))).toBe(false);
     expect(isTaskOverdue(task("CANCELLED", PAST_DAY))).toBe(false);
+  });
+});
+
+describe("getDayIndicators", () => {
+  it("lists tasks most urgent first, then meetings", () => {
+    const result = getDayIndicators([task("DONE"), task("TODO")], 1);
+    expect(result.items).toEqual([
+      { kind: "task", tone: "warning" },
+      { kind: "task", tone: "success" },
+      { kind: "meeting" },
+    ]);
+    expect(result.total).toBe(3);
+    expect(result.extraCount).toBe(0);
+  });
+
+  it("caps at three and counts the rest", () => {
+    const result = getDayIndicators([task("TODO"), task("TODO"), task("DONE")], 2);
+    expect(result.items).toHaveLength(3);
+    expect(result.extraCount).toBe(2);
+  });
+
+  it("is empty for a free day", () => {
+    expect(getDayIndicators([], 0)).toEqual({ items: [], extraCount: 0, total: 0 });
+  });
+});
+
+describe("filterCalendarItems", () => {
+  const tasks = [task("TODO")];
+  const meetings = [{ id: "m1", date: FUTURE_DAY }] as BookingResponse[];
+
+  it("shows everything by default", () => {
+    expect(filterCalendarItems(tasks, meetings, "all")).toEqual({ tasks, meetings });
+  });
+
+  it("shows only tasks or only meetings", () => {
+    expect(filterCalendarItems(tasks, meetings, "tasks")).toEqual({ tasks, meetings: [] });
+    expect(filterCalendarItems(tasks, meetings, "meetings")).toEqual({ tasks: [], meetings });
+  });
+});
+
+describe("groupCalendarTasks", () => {
+  it("puts overdue first and done last, skipping empty groups", () => {
+    const groups = groupCalendarTasks([task("DONE"), task("TODO"), task("IN_PROGRESS", PAST_DAY), task("APPROVED")]);
+    expect(groups.map((group) => [group.key, group.tasks.length])).toEqual([
+      ["overdue", 1],
+      ["todo", 1],
+      ["done", 2],
+    ]);
+  });
+
+  it("treats blocked and sent-back work as still to do", () => {
+    const groups = groupCalendarTasks([task("BLOCKED"), task("REJECTED")]);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].key).toBe("todo");
+  });
+
+  it("is empty with no tasks", () => {
+    expect(groupCalendarTasks([])).toEqual([]);
   });
 });

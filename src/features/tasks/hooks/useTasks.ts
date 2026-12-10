@@ -6,11 +6,11 @@ import {
   getTaskById,
   getTaskCounts,
   getTaskReminderSettings,
-  listTaskComments,
   searchAllTasks,
   searchTasks,
 } from "@/features/tasks/services/tasks.service";
 import type { PageResponse, TaskResponse, TaskSearchParams } from "@/features/tasks/types/task.types";
+import type { ReportFilter } from "@/features/team/types/reportFilter.types";
 
 export const taskKeys = {
   all: ["tasks"] as const,
@@ -20,7 +20,6 @@ export const taskKeys = {
   allPages: (params: TaskSearchParams) => [...taskKeys.lists(), "all-pages", params] as const,
   details: () => [...taskKeys.all, "detail"] as const,
   detail: (id: string) => [...taskKeys.details(), id] as const,
-  comments: (id: string) => [...taskKeys.detail(id), "comments"] as const,
   attachments: (id: string) => [...taskKeys.detail(id), "attachments"] as const,
   submissions: (id: string) => [...taskKeys.detail(id), "submissions"] as const,
   reminderSettings: (id: string) =>
@@ -28,7 +27,8 @@ export const taskKeys = {
   /** Aggregates (dashboards). Grouped so one invalidation refreshes them all. */
   summaries: () => [...taskKeys.all, "summary"] as const,
   counts: (params: TaskSearchParams) => [...taskKeys.summaries(), "counts", params] as const,
-  managerAssignedKpi: () => [...taskKeys.summaries(), "assigned-kpi"] as const,
+  managerAssignedKpi: (dates?: { from: string; to: string }, filter?: ReportFilter) =>
+    [...taskKeys.summaries(), "assigned-kpi", dates ?? "all", filter ?? {}] as const,
 };
 
 /** A task was created/changed/deleted: refresh every list and every dashboard number. */
@@ -88,20 +88,6 @@ export function useTask(id: string | undefined) {
   });
 }
 
-/** How often an open comment thread checks for new messages from the other people on the task. */
-const COMMENT_POLL_MS = 15_000;
-
-export function useTaskComments(id: string | undefined, pollMs: number = COMMENT_POLL_MS) {
-  return useQuery({
-    queryKey: taskKeys.comments(id ?? ""),
-    queryFn: () => listTaskComments(id as string),
-    enabled: Boolean(id),
-    // No push channel for comments yet, so poll while the screen is open (paused in the background).
-    refetchInterval: pollMs,
-    refetchIntervalInBackground: false,
-  });
-}
-
 export function useTaskAttachments(id: string | undefined) {
   return useQuery({
     queryKey: taskKeys.attachments(id ?? ""),
@@ -118,10 +104,16 @@ export function useTaskReminderSettings(id: string | undefined) {
   });
 }
 
-export function useManagerAssignedKpi() {
+/**
+ * KPIs for tasks the user assigned; pass a due-date range to count only tasks due in it, and a filter
+ * to narrow them to a department and/or position.
+ */
+export function useManagerAssignedKpi(dates?: { from: string; to: string }, filter?: ReportFilter) {
   return useQuery({
-    queryKey: taskKeys.managerAssignedKpi(),
-    queryFn: getManagerAssignedKpi,
+    queryKey: taskKeys.managerAssignedKpi(dates, filter),
+    queryFn: () => getManagerAssignedKpi(dates, filter),
+    // Keep the numbers on screen while a new period or filter loads.
+    placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
 }

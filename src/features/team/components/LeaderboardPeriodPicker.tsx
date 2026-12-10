@@ -17,7 +17,7 @@ import { colors } from "@/shared/ui/theme";
 type LeaderboardPeriodPickerProps = {
   value: LeaderboardSelection;
   onChange: (selection: LeaderboardSelection) => void;
-  /** "tabs" shows Monthly / Quarterly as basic underlined tabs instead of the pill switch. */
+  /** "tabs" shows Monthly / Quarterly as separate rounded tabs instead of the sliding switch. */
   appearance?: "segmented" | "tabs";
 };
 

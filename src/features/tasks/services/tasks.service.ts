@@ -1,13 +1,12 @@
 import { api, type ApiEnvelope } from "@/shared/api";
+import type { ReportFilter } from "@/features/team/types/reportFilter.types";
 import type {
   AssignMultipleUsersRequest,
   AssignTaskRequest,
-  CreateTaskCommentRequest,
   CreateTaskRequest,
   ManagerAssignedKpiResponse,
   PageResponse,
   TaskAssignmentResponse,
-  TaskCommentResponse,
   TaskCountsResponse,
   TaskReminderSettingsResponse,
   TaskResponse,
@@ -140,29 +139,18 @@ export async function updateTaskReminderSettings(
   return data.data;
 }
 
-export async function addTaskComment(
-  taskId: string,
-  input: CreateTaskCommentRequest
-): Promise<TaskCommentResponse> {
-  const { data } = await api.post<ApiEnvelope<TaskCommentResponse>>(
-    `/tasks/${taskId}/comments`,
-    input
-  );
-  return data.data;
-}
-
-export async function listTaskComments(
-  taskId: string
-): Promise<TaskCommentResponse[]> {
-  const { data } = await api.get<ApiEnvelope<TaskCommentResponse[]>>(
-    `/tasks/${taskId}/comments`
-  );
-  return data.data;
-}
-
-export async function getManagerAssignedKpi(): Promise<ManagerAssignedKpiResponse> {
+/**
+ * `from`/`to` ("YYYY-MM-DD", inclusive) count only tasks due in that range; leave them out for every task.
+ * `filter` narrows them to a department (the task's) and/or position (the assignee's); as these are the
+ * user's own assigned tasks, any department or position is allowed.
+ */
+export async function getManagerAssignedKpi(
+  dates?: { from: string; to: string },
+  filter?: ReportFilter,
+): Promise<ManagerAssignedKpiResponse> {
   const { data } = await api.get<ApiEnvelope<ManagerAssignedKpiResponse>>(
-    "/tasks/me/assigned-kpi"
+    "/tasks/me/assigned-kpi",
+    { params: { ...dates, ...filter } },
   );
   // The server omits `data` when it's null; React Query rejects undefined, so surface it as an error state.
   if (data?.data == null) {

@@ -12,15 +12,17 @@ import {
  * The department's ranking for "now": this month, or last month while nobody is rated yet this
  * month (early in a month nobody has a task due or delivered yet, and every row would be empty).
  *
- * @param departmentId omit for the viewer's own department
+ * @param departmentId omit for the viewer's own department (the whole company for viewers with
+ *   reports:view:all, so pass it whenever one department is meant)
+ * @param positionId only people holding this position
  */
-export function useCurrentLeaderboard(departmentId: string | undefined, enabled = true) {
+export function useCurrentLeaderboard(departmentId: string | undefined, enabled = true, positionId?: string) {
   const thisMonth = useMemo(() => currentSelection("MONTHLY"), []);
   const lastMonth = useMemo(() => shiftSelection(thisMonth, -1), [thisMonth]);
 
-  const current = useLeaderboard(toLeaderboardParams(thisMonth, departmentId), enabled);
+  const current = useLeaderboard(toLeaderboardParams(thisMonth, departmentId, positionId), enabled);
   const nobodyRatedYet = Boolean(current.data && !current.data.entries.some((entry) => entry.rated));
-  const previous = useLeaderboard(toLeaderboardParams(lastMonth, departmentId), enabled && nobodyRatedYet);
+  const previous = useLeaderboard(toLeaderboardParams(lastMonth, departmentId, positionId), enabled && nobodyRatedYet);
 
   // Fall back only when last month actually has someone rated; otherwise this month (all unrated) is the truth.
   const useLastMonth = nobodyRatedYet && Boolean(previous.data?.entries.some((entry) => entry.rated));

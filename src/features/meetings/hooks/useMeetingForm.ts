@@ -5,7 +5,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { Alert } from "react-native";
 
 import { toDateKey } from "@/features/calendar/utils/calendarDates";
-import { getMeetingDetailPathForRole } from "@/features/auth/utils/navigation";
+import { getMeetingDetailPath } from "@/features/auth/utils/navigation";
 import { useDepartmentTree } from "@/features/departments/hooks/useDepartments";
 import {
   useAvailableRooms,
@@ -36,7 +36,6 @@ import { useTaskSchedulePicker, type PickerTarget } from "@/features/tasks/hooks
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useDebouncedValue } from "@/shared/hooks/useDebouncedValue";
 import { getApiErrorMessage } from "@/shared/api";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import { toast } from "@/shared/stores/toastStore";
 
 const DEFAULT_DURATION_MINUTES = 60;
@@ -158,7 +157,6 @@ function toRequest(values: MeetingFormValues): BookingRequest {
  */
 export function useMeetingForm(params: MeetingFormParams, booking?: BookingResponse) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const bookingId = booking?.id;
   const { data: currentUser } = useCurrentUser();
   const departmentTree = useDepartmentTree();
@@ -307,10 +305,10 @@ export function useMeetingForm(params: MeetingFormParams, booking?: BookingRespo
           ? await updateMutation.mutateAsync({ id: bookingId, input: request })
           : await createMutation.mutateAsync(request);
 
-        if (bookingId || !role) {
+        if (bookingId) {
           router.back();
         } else {
-          router.replace(getMeetingDetailPathForRole(role, saved.id));
+          router.replace(getMeetingDetailPath(saved.id));
         }
         const title = bookingId ? "Meeting updated" : "Meeting created";
         const where = describeMeetingPlace(getMeetingPlace(saved));
@@ -325,7 +323,7 @@ export function useMeetingForm(params: MeetingFormParams, booking?: BookingRespo
         toast.error(bookingId ? "Couldn't update meeting" : "Couldn't create the meeting", getApiErrorMessage(error));
       }
     })();
-  }, [handleSubmit, bookingId, updateMutation, createMutation, role, router]);
+  }, [handleSubmit, bookingId, updateMutation, createMutation, router]);
 
   return {
     isEdit: Boolean(booking),

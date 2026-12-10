@@ -6,7 +6,7 @@ export const RATING_DISPLAY: Record<PerformanceRating, { label: string; tone: To
   GOOD: { label: "Good", tone: "info" },
   AVERAGE: { label: "Average", tone: "warning" },
   NEEDS_IMPROVEMENT: { label: "Needs improvement", tone: "error" },
-  NO_DATA: { label: "No tasks yet", tone: "neutral" },
+  NO_DATA: { label: "Not rated yet", tone: "neutral" },
 };
 
 /** "3.5 days", "1 day", or "—" when nothing was completed in the period. */

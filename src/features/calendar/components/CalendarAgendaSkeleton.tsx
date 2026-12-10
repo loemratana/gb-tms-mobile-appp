@@ -1,29 +1,29 @@
+import { Fragment } from "react";
 import { View } from "react-native";
 
 import { SkeletonBlock, SkeletonCircle, SkeletonText } from "@/shared/ui/Skeleton";
 import { avatarSize } from "@/shared/ui/theme";
 
-/** Placeholder for calendar day cards (meetings and tasks). */
-export function CalendarAgendaSkeleton({ count = 3 }: { count?: number }) {
+/** Placeholder for a day: heading, then checklist rows in one white group. */
+export function CalendarAgendaSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <View className="gap-2.5" accessibilityLabel="Loading schedule">
-      {Array.from({ length: count }).map((_, index) => (
-        <View key={index} className="rounded-xl bg-surface">
-          <View className="flex-row overflow-hidden rounded-xl">
-            <View className="w-1 bg-subtle" />
-            <View className="min-w-0 flex-1 gap-2.5 px-3.5 py-3">
-              <View className="flex-row items-center gap-2.5">
-                <SkeletonCircle size={18} />
-                <SkeletonText className="text-body-sm font-semibold" width="68%" />
+    <View accessibilityLabel="Loading schedule">
+      <SkeletonText className="mb-2 ml-1 text-body font-semibold" width="30%" />
+      <View className="overflow-hidden rounded-2xl bg-surface">
+        {Array.from({ length: count }).map((_, index) => (
+          <Fragment key={index}>
+            {index > 0 ? <View className="ml-[50px] h-px bg-line-soft" /> : null}
+            <View className="flex-row items-center gap-3 px-4 py-3">
+              <SkeletonCircle size={22} />
+              <View className="min-w-0 flex-1 gap-1.5">
+                <SkeletonText className="text-body-sm font-medium" width="70%" />
+                <SkeletonBlock width={96} height={10} radius={999} />
               </View>
-              <View className="flex-row items-center justify-between pl-[28px]">
-                <SkeletonBlock width={76} height={22} radius={999} />
-                <SkeletonCircle size={avatarSize.row} />
-              </View>
+              <SkeletonCircle size={avatarSize.row} />
             </View>
-          </View>
-        </View>
-      ))}
+          </Fragment>
+        ))}
+      </View>
     </View>
   );
 }

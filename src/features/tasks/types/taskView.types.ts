@@ -69,7 +69,6 @@ export interface Task {
   parentId?: string;
   subtasks?: TaskSubtaskSummary[];
   activities?: TaskActivity[];
-  commentCount?: number;
   attachmentCount?: number;
   /** The server's overdue flag (business timezone); undefined from older servers. */
   isOverdue?: boolean;

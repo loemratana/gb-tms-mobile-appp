@@ -7,7 +7,6 @@ import type { NotificationFilter } from "@/features/notifications/types/notifica
 const TABS: { key: NotificationFilter; label: string }[] = [
   { key: "all", label: "All" },
   { key: "tasks", label: "Tasks" },
-  { key: "comments", label: "Comments" },
   { key: "updates", label: "Updates" },
 ];
 

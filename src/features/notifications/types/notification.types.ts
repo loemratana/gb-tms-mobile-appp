@@ -15,7 +15,7 @@ export type NotificationType =
   /** Announcements and maintenance notices; the server title says it all. */
   | "SYSTEM";
 
-export type NotificationFilter = "all" | "tasks" | "comments" | "updates";
+export type NotificationFilter = "all" | "tasks" | "updates";
 
 export type TaskStatus = "TODO" | "IN_PROGRESS" | "DONE";
 

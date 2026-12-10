@@ -64,7 +64,6 @@ export const TaskRow = memo(function TaskRow({
   const canConfirm = Boolean(onConfirm) && isAssignedToMe && task.status === "todo";
   const progress = getTaskDisplayProgress(task);
   const completedSubtasks = subtasks?.filter((subtask) => subtask.status === "done").length ?? 0;
-  const comments = task.commentCount ?? 0;
   const attachments = task.attachmentCount ?? 0;
 
   // Only the details that say something: subtask count and the note. Progress gets its own bar below.
@@ -137,15 +136,9 @@ export const TaskRow = memo(function TaskRow({
           </View>
         ) : null}
 
-        {comments > 0 || attachments > 0 || (showsStatus && (task.priority === "high" || task.priority === "urgent")) ? (
+        {attachments > 0 || (showsStatus && (task.priority === "high" || task.priority === "urgent")) ? (
           <View className="mt-1.5 flex-row items-center gap-3">
             {showsStatus ? <PriorityFlag priority={task.priority} /> : null}
-            {comments > 0 ? (
-              <View className="flex-row items-center gap-1" accessible accessibilityLabel={`${comments} comments`}>
-                <Icon name="chatbubble-outline" size={iconSize.inline - 2} color={colors.textSubtle} />
-                <Text className="text-label text-fg-soft">{comments}</Text>
-              </View>
-            ) : null}
             {attachments > 0 ? (
               <View className="flex-row items-center gap-1" accessible accessibilityLabel={`${attachments} files`}>
                 <Icon name="attach" size={iconSize.inline - 2} color={colors.textSubtle} />

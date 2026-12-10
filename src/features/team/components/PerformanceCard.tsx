@@ -1,17 +1,17 @@
 import { Text, View } from "react-native";
 
 import { Icon } from "@/shared/ui/Icon";
-import { Badge } from "@/shared/ui/Badge";
 import { PerformanceChart } from "@/features/team/components/PerformanceChart";
+import { StarRating } from "@/features/team/components/StarRating";
 import { RATING_DISPLAY, formatAvgDays, getAssignedSlices } from "@/features/team/utils/performanceDisplay";
 import type { UserPerformanceResponse } from "@/features/users/types/user.types";
-import { colors } from "@/shared/ui/theme";
+import { colors, toneColors } from "@/shared/ui/theme";
 
 type PerformanceCardProps = {
   performance: UserPerformanceResponse;
 };
 
-/** One person's performance for the chosen period: rating and score, and a doughnut of assigned → completed / overdue / open. */
+/** One person's performance for the chosen period: score and rating, then what happened to their assigned tasks. */
 export function PerformanceCard({ performance }: PerformanceCardProps) {
   const { tasks } = performance;
 
@@ -27,26 +27,36 @@ export function PerformanceCard({ performance }: PerformanceCardProps) {
 
   const rating = RATING_DISPLAY[performance.rating];
   const score = Math.max(0, Math.min(100, Math.round(performance.performanceScore)));
-  const slices = getAssignedSlices(performance);
 
   return (
     <View className="rounded-2xl bg-surface p-4">
-      <View className="mb-4 flex-row items-center justify-between">
-        <Badge label={rating.label} tone={rating.tone} hasDot />
-        <Text className="text-caption text-fg-soft" accessibilityLabel={`Performance score ${score} out of 100`}>
-          Score <Text className="font-bold text-fg">{score}</Text>/100
-        </Text>
+      <View
+        className="flex-row items-center justify-between"
+        accessible
+        accessibilityLabel={`Score ${score} out of 100, ${rating.label}`}
+      >
+        <View>
+          <View className="flex-row items-baseline gap-1">
+            <Text className="text-display font-bold text-fg">{score}</Text>
+            <Text className="text-caption text-fg-soft">/ 100</Text>
+          </View>
+          <Text className="text-caption font-semibold" style={{ color: toneColors[rating.tone].fg }}>
+            {rating.label}
+          </Text>
+        </View>
+        {performance.stars !== null ? <StarRating value={performance.stars} size={16} /> : null}
       </View>
+
+      <View className="my-4 h-px" style={{ backgroundColor: colors.divider }} />
 
       <PerformanceChart
         title="Assigned tasks"
-        slices={slices}
+        slices={getAssignedSlices(performance)}
         centerValue={tasks.total}
         centerCaption="assigned"
-        totalLabel="Assigned"
       />
 
-      <View className="mt-4 flex-row items-center justify-between border-t border-line-soft pt-3">
+      <View className="mt-4 flex-row items-center justify-between rounded-xl bg-field px-3 py-2.5">
         <Text className="text-caption text-fg-soft">Average time to finish</Text>
         <Text className="text-caption font-semibold text-fg">{formatAvgDays(performance.effort.avgCompletionDays)}</Text>
       </View>

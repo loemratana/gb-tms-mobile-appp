@@ -2,8 +2,7 @@ import { useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { Text, View } from "react-native";
 
-import { useAuthStore } from "@/features/auth/stores/authStore";
-import { getSubmitWorkPathForRole, getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
+import { getSubmitWorkPath, getTaskDetailPath } from "@/features/auth/utils/navigation";
 import { FocusCard } from "@/features/dashboard/components/FocusCard";
 import { useMyDay } from "@/features/dashboard/hooks/useMyDay";
 import { summarizeMyDay, type FocusItem } from "@/features/dashboard/utils/myDay";
@@ -24,25 +23,23 @@ type MyDaySectionProps = {
  */
 export function MyDaySection({ userId }: MyDaySectionProps) {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const day = useMyDay(userId);
   const changeStatus = useChangeAnyTaskStatus();
   const [startingId, setStartingId] = useState<string | null>(null);
 
   const openTask = useCallback(
     (taskId: string) => {
-      if (role) router.push(getTaskDetailPathForRole(role, taskId));
+      router.push(getTaskDetailPath(taskId));
     },
-    [role, router],
+    [router],
   );
 
   const runAction = useCallback(
     async (item: FocusItem) => {
-      if (!role) return;
       switch (item.action) {
         case "submit":
         case "resubmit":
-          router.push(getSubmitWorkPathForRole(role, item.task.id));
+          router.push(getSubmitWorkPath(item.task.id));
           return;
         case "open":
           openTask(item.task.id);
@@ -60,7 +57,7 @@ export function MyDaySection({ userId }: MyDaySectionProps) {
           }
       }
     },
-    [changeStatus, day, openTask, role, router],
+    [changeStatus, day, openTask, router],
   );
 
   if (day.isLoading) {

@@ -6,8 +6,8 @@ import { SkeletonCircle, SkeletonText } from "@/shared/ui/Skeleton";
 function TeamMemberRowSkeleton({ hasDivider }: { hasDivider: boolean }) {
   return (
     <View className="flex-row items-center gap-3 px-4 py-3">
-      {hasDivider ? <View className="absolute left-[72px] right-0 top-0 h-px bg-line-soft" /> : null}
-      <SkeletonCircle size={44} />
+      {hasDivider ? <View className="absolute left-[80px] right-0 top-0 h-px bg-line-soft" /> : null}
+      <SkeletonCircle size={52} />
       <View className="min-w-0 flex-1">
         <SkeletonText className="text-body font-semibold" width="55%" />
         <View className="mt-0.5">

@@ -10,25 +10,25 @@ import Animated, {
   SlideOutRight,
 } from "react-native-reanimated";
 
-import { getMeetingDetailPathForRole, getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
+import { getMeetingDetailPath, getTaskDetailPath } from "@/features/auth/utils/navigation";
 import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
-import { AgendaCalendarView } from "@/features/calendar/components/AgendaCalendarView";
 import { CalendarAgendaSkeleton } from "@/features/calendar/components/CalendarAgendaSkeleton";
+import { CalendarFilterSheet } from "@/features/calendar/components/CalendarFilterSheet";
 import { CalendarHeader } from "@/features/calendar/components/CalendarHeader";
 import type { CalendarViewMode } from "@/features/calendar/components/CalendarHeader";
 import { MonthCalendarView } from "@/features/calendar/components/MonthCalendarView";
+import { WeekCalendarView } from "@/features/calendar/components/WeekCalendarView";
 import {
   TaskOverviewBottomSheet,
   type TaskOverviewBottomSheetRef,
 } from "@/features/calendar/components/TaskOverviewBottomSheet";
 import { useCalendarMeetings } from "@/features/calendar/hooks/useCalendarMeetings";
 import { useCalendarTasks } from "@/features/calendar/hooks/useCalendarTasks";
-import { getMonthSummary } from "@/features/calendar/utils/calendarTasks";
-import { startOfMonth, toDateKey } from "@/features/calendar/utils/calendarDates";
+import { filterCalendarItems, type CalendarItemFilter } from "@/features/calendar/utils/calendarTasks";
+import { addDays, getCalendarFetchRange, getWeekDays, startOfMonth, toDateKey } from "@/features/calendar/utils/calendarDates";
 import { useTabBarInset } from "@/shared/ui/navigation/useTabBarInset";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse } from "@/features/tasks/types/task.types";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** -1 = went to an earlier month, 1 = a later month, 0 = jumped (today / switched mode) — sets the slide direction. */
 type NavDirection = -1 | 0 | 1;
@@ -45,10 +45,9 @@ function RetryBanner({ message, onRetry }: { message: string; onRetry: () => voi
   );
 }
 
-/** Shared calendar tab: your meetings and task due dates together, as a month list (Schedule) or a month grid. */
+/** Shared calendar tab: your meetings and task due dates together, as a month grid or a week timeline. */
 export default function CalendarScreen() {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const tabBarInset = useTabBarInset();
   const overviewSheetRef = useRef<TaskOverviewBottomSheetRef>(null);
 
@@ -57,11 +56,15 @@ export default function CalendarScreen() {
   const [selectedDate, setSelectedDate] = useState(today);
   const [monthDate, setMonthDate] = useState(() => startOfMonth(today));
   const [navDirection, setNavDirection] = useState<NavDirection>(0);
+  const [itemFilter, setItemFilter] = useState<CalendarItemFilter>("all");
+  const [isOptionsOpen, setIsOptionsOpen] = useState(false);
 
   const { tasks, isLoading, isError, refetch } = useCalendarTasks();
-  const calendarMeetings = useCalendarMeetings(monthDate);
+  const fetchRange = getCalendarFetchRange(monthDate, selectedDate);
+  const calendarMeetings = useCalendarMeetings(fetchRange.from, fetchRange.to);
   const pullToRefresh = usePullToRefresh(() => Promise.all([refetch(), calendarMeetings.refetch()]));
   const { meetings } = calendarMeetings;
+  const visible = useMemo(() => filterCalendarItems(tasks, meetings, itemFilter), [tasks, meetings, itemFilter]);
 
   const goToday = () => {
     const now = new Date();
@@ -79,6 +82,8 @@ export default function CalendarScreen() {
   const handleViewModeChange = (mode: CalendarViewMode) => {
     setNavDirection(0);
     setViewMode(mode);
+    // The week view follows the selected day, so line the title month up with it.
+    setMonthDate(startOfMonth(selectedDate));
   };
 
   const handleMonthGridChange = (date: Date) => {
@@ -92,27 +97,32 @@ export default function CalendarScreen() {
     setMonthDate(next);
   };
 
+  const handleWeekStep = (step: -1 | 1) => {
+    const next = addDays(selectedDate, step * 7);
+    setNavDirection(step);
+    setSelectedDate(next);
+    setMonthDate(startOfMonth(next));
+  };
+
+  const handleStep = (step: -1 | 1) => (viewMode === "timeline" ? handleWeekStep(step) : handleMonthStep(step));
+
   const handleTaskPress = (task: TaskResponse) => {
     overviewSheetRef.current?.present(task);
   };
 
   const handleMeetingPress = (meeting: BookingResponse) => {
-    if (!role) return;
-    router.push(getMeetingDetailPathForRole(role, meeting.id));
+    router.push(getMeetingDetailPath(meeting.id));
   };
 
   const handleViewFullDetails = (task: TaskResponse) => {
-    if (!role) return;
-    router.push(getTaskDetailPathForRole(role, task.id));
+    router.push(getTaskDetailPath(task.id));
   };
 
-  const title = monthDate.toLocaleDateString("en-US", { month: "long", year: "numeric" });
-  const summary = useMemo(
-    () => (isLoading ? null : getMonthSummary(tasks, meetings, monthDate)),
-    [isLoading, tasks, meetings, monthDate],
-  );
+  const title = monthDate.toLocaleDateString("en-US", { month: "long" });
+  const year = monthDate.getFullYear() === new Date().getFullYear() ? "" : String(monthDate.getFullYear());
 
-  const contentKey = `${viewMode}-${toDateKey(monthDate)}`;
+  const contentKey =
+    viewMode === "timeline" ? `timeline-${toDateKey(getWeekDays(selectedDate)[0])}` : `month-${toDateKey(monthDate)}`;
   const entering =
     navDirection === 1
       ? SlideInRight.duration(220)
@@ -131,11 +141,14 @@ export default function CalendarScreen() {
       <CalendarHeader
         viewMode={viewMode}
         title={title}
-        summary={summary}
+        year={year}
+        hasActiveFilter={itemFilter !== "all"}
+        onOpenOptions={() => setIsOptionsOpen(true)}
         onViewModeChange={handleViewModeChange}
         onToday={goToday}
-        onPreviousMonth={() => handleMonthStep(-1)}
-        onNextMonth={() => handleMonthStep(1)}
+        stepUnit={viewMode === "timeline" ? "week" : "month"}
+        onPrevious={() => handleStep(-1)}
+        onNext={() => handleStep(1)}
       />
 
       <ScrollView
@@ -143,7 +156,7 @@ export default function CalendarScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{
           paddingHorizontal: 16,
-          paddingTop: 16,
+          paddingTop: 12,
           paddingBottom: tabBarInset + 16,
         }}
         refreshControl={<RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />}
@@ -158,11 +171,13 @@ export default function CalendarScreen() {
               <RetryBanner message="Couldn't load meetings. Tap to retry." onRetry={calendarMeetings.refetch} />
             ) : null}
 
-            {viewMode === "schedule" ? (
-              <AgendaCalendarView
-                monthDate={monthDate}
-                tasks={tasks}
-                meetings={meetings}
+            {viewMode === "timeline" ? (
+              <WeekCalendarView
+                selectedDate={selectedDate}
+                tasks={visible.tasks}
+                meetings={visible.meetings}
+                onSelectDate={handleSelectDate}
+                onWeekStep={handleWeekStep}
                 onTaskPress={handleTaskPress}
                 onMeetingPress={handleMeetingPress}
               />
@@ -172,8 +187,8 @@ export default function CalendarScreen() {
               <MonthCalendarView
                 monthDate={monthDate}
                 selectedDate={selectedDate}
-                tasks={tasks}
-                meetings={meetings}
+                tasks={visible.tasks}
+                meetings={visible.meetings}
                 onSelectDate={handleSelectDate}
                 onMonthChange={handleMonthGridChange}
                 onTaskPress={handleTaskPress}
@@ -183,6 +198,13 @@ export default function CalendarScreen() {
           </Animated.View>
         )}
       </ScrollView>
+
+      <CalendarFilterSheet
+        visible={isOptionsOpen}
+        value={itemFilter}
+        onChange={setItemFilter}
+        onClose={() => setIsOptionsOpen(false)}
+      />
 
       <TaskOverviewBottomSheet ref={overviewSheetRef} onViewFullDetails={handleViewFullDetails} />
     </View>

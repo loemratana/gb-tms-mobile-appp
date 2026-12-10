@@ -5,7 +5,7 @@ import { ScrollView, Text, View } from "react-native";
 import { Icon } from "@/shared/ui/Icon";
 import { Avatar } from "@/features/users/components/Avatar";
 import { Button } from "@/shared/ui/Button";
-import { getTeamMemberPathForRole } from "@/features/auth/utils/navigation";
+import { getTeamMemberPath } from "@/features/auth/utils/navigation";
 import { TopPerformersModal, type PodiumPerformer } from "@/features/dashboard/components/TopPerformersModal";
 import { StarRating } from "@/features/team/components/StarRating";
 import { useAward, useMarkAwardSeen, usePendingAwards } from "@/features/team/hooks/usePerformanceAwards";
@@ -135,7 +135,7 @@ export function PerformanceAwardPopup() {
 
   const openMember = (performer: AwardPodiumPerformer) => {
     close();
-    if (role) router.push(getTeamMemberPathForRole(role, performer.userId));
+    router.push(getTeamMemberPath(performer.userId));
   };
 
   if (!award) return null;

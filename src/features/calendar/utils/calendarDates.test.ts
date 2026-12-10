@@ -1,4 +1,4 @@
-import { addDays, endOfMonth, formatWeekDividerLabel, isInMonth, isSameDay, parseDateKey, toDateKey } from "./calendarDates";
+import { addDays, endOfMonth, getCalendarFetchRange, getWeekDays, isInMonth, isSameDay, parseDateKey, toDateKey } from "./calendarDates";
 
 describe("date keys", () => {
   it("round-trips a local date through YYYY-MM-DD", () => {
@@ -26,20 +26,24 @@ describe("date keys", () => {
   });
 });
 
-describe("formatWeekDividerLabel", () => {
-  it("labels the Monday-to-Sunday week within one month", () => {
-    expect(formatWeekDividerLabel(new Date(2026, 11, 17))).toBe("Week 51, December 14 - 20");
+describe("getWeekDays", () => {
+  it("runs Monday to Sunday", () => {
+    const days = getWeekDays(new Date(2026, 11, 10)).map(toDateKey);
+    expect(days[0]).toBe("2026-12-07");
+    expect(days[6]).toBe("2026-12-13");
+  });
+});
+
+describe("getCalendarFetchRange", () => {
+  it("is the month when the week sits inside it", () => {
+    expect(getCalendarFetchRange(new Date(2026, 11, 1), new Date(2026, 11, 10))).toEqual({ from: "2026-12-01", to: "2026-12-31" });
   });
 
-  it("names both months when the week spans two", () => {
-    expect(formatWeekDividerLabel(new Date(2026, 11, 2))).toBe("Week 49, November 30 - December 6");
+  it("stretches to a week that crosses into the next month", () => {
+    expect(getCalendarFetchRange(new Date(2026, 11, 1), new Date(2026, 11, 30))).toEqual({ from: "2026-12-01", to: "2027-01-03" });
   });
 
-  it("uses ISO week numbers at the year end (2026 has 53 weeks)", () => {
-    expect(formatWeekDividerLabel(new Date(2027, 0, 1))).toBe("Week 53, December 28 - January 3");
-  });
-
-  it("treats Sunday as the end of the week, not the start", () => {
-    expect(formatWeekDividerLabel(new Date(2026, 11, 20))).toBe("Week 51, December 14 - 20");
+  it("stretches back to a week that starts in the month before", () => {
+    expect(getCalendarFetchRange(new Date(2026, 11, 1), new Date(2026, 11, 2))).toEqual({ from: "2026-11-30", to: "2026-12-31" });
   });
 });

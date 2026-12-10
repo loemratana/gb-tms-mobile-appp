@@ -76,10 +76,8 @@ export type TaskResponse = {
   /** 0–100. The server derives it from status and subtasks; older servers sent null. */
   progress: number | null;
   /** Cheap counts for list/card views, always populated. */
-  commentCount?: number;
   attachmentCount?: number;
-  /** Full comment/attachment lists — only populated on the single-task detail endpoint (GET /tasks/{id}). */
-  comments?: TaskCommentResponse[];
+  /** Full attachment list — only populated on the single-task detail endpoint (GET /tasks/{id}). */
   attachments?: TaskAttachmentResponse[];
 };
 
@@ -203,21 +201,6 @@ export type UpdateTaskReminderSettingsRequest = {
   enabled?: boolean;
   timezone?: string;
   reminderTimes?: string[];
-};
-
-export type TaskCommentResponse = {
-  id: string;
-  taskId?: string;
-  content: string;
-  author: TaskParticipant | null;
-  createdAt: string;
-  updatedAt?: string;
-  /** Client-only: shown right away while the send is in flight (optimistic update). */
-  pending?: boolean;
-};
-
-export type CreateTaskCommentRequest = {
-  content: string;
 };
 
 /** Completion-rate KPI derived from the caller's own assigned tasks — no manager score or rank. */

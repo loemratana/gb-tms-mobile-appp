@@ -70,9 +70,14 @@ export function selectionDates(selection: LeaderboardSelection): { from: string;
   };
 }
 
-export function toLeaderboardParams(selection: LeaderboardSelection, departmentId?: string): LeaderboardParams {
+export function toLeaderboardParams(
+  selection: LeaderboardSelection,
+  departmentId?: string,
+  positionId?: string,
+): LeaderboardParams {
   return {
     ...(departmentId ? { departmentId } : {}),
+    ...(positionId ? { positionId } : {}),
     ...selectionDates(selection),
   };
 }

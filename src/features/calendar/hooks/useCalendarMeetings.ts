@@ -1,4 +1,3 @@
-import { endOfMonth, startOfMonth, toDateKey } from "@/features/calendar/utils/calendarDates";
 import { useMyMeetingsInRange } from "@/features/meetings/hooks/useMeetings";
 import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
@@ -10,9 +9,9 @@ type CalendarMeetings = {
   refetch: () => Promise<unknown>;
 };
 
-/** The current user's confirmed meetings in the month containing `monthDate`. */
-export function useCalendarMeetings(monthDate: Date): CalendarMeetings {
-  const query = useMyMeetingsInRange(toDateKey(startOfMonth(monthDate)), toDateKey(endOfMonth(monthDate)));
+/** The current user's confirmed meetings between two `YYYY-MM-DD` dates (see `getCalendarFetchRange`). */
+export function useCalendarMeetings(from: string, to: string): CalendarMeetings {
+  const query = useMyMeetingsInRange(from, to);
   useRefetchOnFocus(query.refetch);
 
   return {

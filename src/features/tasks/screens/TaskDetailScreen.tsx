@@ -26,7 +26,7 @@ import { Button } from "@/shared/ui/Button";
 import { StateView } from "@/shared/ui/StateView";
 
 /**
- * Task detail for both roles. Everyone sees the task, comments, attachments and (when assigned)
+ * Task detail for both roles. Everyone sees the task, attachments and (when assigned)
  * Submit Work; managers additionally get review, reassign and the actions sheet.
  * Data and actions live in `useTaskDetailScreen`; this file is layout only.
  */
@@ -81,7 +81,7 @@ export default function TaskDetailScreen() {
     <View className="flex-1 bg-screen">
       <TaskDetailHeader
         onBack={actions.goBack}
-        onMore={detail.isManagerView ? actions.openActions : undefined}
+        onMore={detail.canManageTasks ? actions.openActions : undefined}
         onReminder={actions.openReminderSettings}
       />
 
@@ -111,7 +111,7 @@ export default function TaskDetailScreen() {
             isGroupTask={detail.isGroupTask}
             subtaskCount={detail.countableSubtaskCount}
             completedSubtaskCount={detail.completedSubtasks}
-            onChangePriority={detail.isManagerView ? actions.openPriorityPicker : undefined}
+            onChangePriority={detail.canManageTasks ? actions.openPriorityPicker : undefined}
             onReassign={detail.canReassign ? reassign.start : undefined}
             reportsTo={taskResponse ? getReportsTo(taskResponse) : []}
             reportsToNote={taskResponse ? standInNote(taskResponse) : null}
@@ -186,7 +186,7 @@ export default function TaskDetailScreen() {
         />
       ) : null}
 
-      {detail.isManagerView ? (
+      {detail.canManageTasks ? (
         <>
           <ManagerTaskActionsSheet
             ref={actionsSheetRef}

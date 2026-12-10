@@ -19,6 +19,11 @@ export type PlatformGlyph = {
   md: AndroidSymbol;
   /** Draw the Material Symbol filled (matches a `.fill` SF Symbol); outlined otherwise. */
   isFilled?: boolean;
+  /**
+   * Draw the rounded Ionicon on every platform instead of the SF / Material glyph — for icons that
+   * should look the same everywhere (the stars of a rating).
+   */
+  isIoniconEverywhere?: boolean;
 };
 
 export const ICON_MAP: Partial<Record<IconName, PlatformGlyph>> = {
@@ -78,9 +83,9 @@ export const ICON_MAP: Partial<Record<IconName, PlatformGlyph>> = {
   "notifications-off-outline": { sf: "bell.slash", md: "notifications_off" },
   alarm: { sf: "alarm.fill", md: "alarm", isFilled: true },
   "alarm-outline": { sf: "alarm", md: "alarm" },
-  star: { sf: "star.fill", md: "star", isFilled: true },
-  "star-outline": { sf: "star", md: "star" },
-  "star-half": { sf: "star.leadinghalf.filled", md: "star_half", isFilled: true },
+  star: { sf: "star.fill", md: "star", isFilled: true, isIoniconEverywhere: true },
+  "star-outline": { sf: "star", md: "star", isIoniconEverywhere: true },
+  "star-half": { sf: "star.leadinghalf.filled", md: "star_half", isFilled: true, isIoniconEverywhere: true },
   sparkles: { sf: "sparkles", md: "auto_awesome" },
   "ellipse-outline": { sf: "circle", md: "radio_button_unchecked" },
 

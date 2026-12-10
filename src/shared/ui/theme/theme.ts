@@ -71,7 +71,7 @@ export const layout = {
   hitSlop: spacing[2],
 
   /** Search field (iOS-style, slimmer than a form input). */
-  searchHeight: 38,
+  searchHeight: 44,
   /** Filter pills and segmented controls. */
   segmentHeight: 32,
   /** List rows (task, settings, people). */

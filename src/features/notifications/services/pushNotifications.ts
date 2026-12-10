@@ -15,10 +15,10 @@ import {
 } from "@/features/notifications/services/push.service";
 import { queryClient } from "@/config/query.config";
 import {
-  canAccessManagerArea,
-  getCelebrationsPathForRole,
-  getMeetingDetailPathForRole,
-  getTaskDetailPathForRole,
+  getCelebrationsPath,
+  getMeetingDetailPath,
+  getTaskDetailPath,
+  getTasksTabPath,
 } from "@/features/auth/utils/navigation";
 import { meetingKeys } from "@/features/meetings/hooks/useMeetings";
 import { taskKeys } from "@/features/tasks/hooks/useTasks";
@@ -212,8 +212,8 @@ function navigateToNotificationTarget(data: NotificationData): void {
   const referenceId = typeof data?.referenceId === "string" ? data.referenceId : "";
   if (!referenceId && !LIST_TARGETS.has(referenceType)) return;
 
-  const role = getSignedInRole();
-  if (!role) return;
+  // Only while signed in: the routes exist only then.
+  if (!getSignedInRole()) return;
 
   const target = `${referenceType}:${referenceId}`;
   const now = Date.now();
@@ -221,23 +221,19 @@ function navigateToNotificationTarget(data: NotificationData): void {
   lastNavigation = { target, at: now };
 
   if (referenceType === "TASK") {
-    router.push(getTaskDetailPathForRole(role, referenceId));
+    router.push(getTaskDetailPath(referenceId));
   } else if (referenceType === "MEETING_BOOKING") {
-    router.push(getMeetingDetailPathForRole(role, referenceId));
+    router.push(getMeetingDetailPath(referenceId));
   } else if (referenceType === "OVERDUE_TASKS") {
-    // A manager's daily summary: the Tasks tab (what they assigned) on its Overdue filter.
-    router.push(
-      canAccessManagerArea(role)
-        ? { pathname: "/(manager)/(tabs)/tasks", params: { status: "overdue" } }
-        : { pathname: "/(employee)/(tabs)/my-tasks", params: { status: "overdue" } },
-    );
+    // A daily summary: the Tasks tab on its Overdue filter (what they assigned, if they can assign).
+    router.push(getTasksTabPath({ status: "overdue" }));
   } else if (referenceType === "PERFORMANCE_AWARD") {
     // The award shows as the top-performers popup, which appears once its pending list refreshes.
     void queryClient.invalidateQueries({ queryKey: awardKeys.pending() });
   } else if (referenceType === "CELEBRATION") {
     // A wish to you: the Celebrations screen lists every wish received, also after the day.
     void queryClient.invalidateQueries({ queryKey: celebrationKeys.all });
-    router.push(getCelebrationsPathForRole(role));
+    router.push(getCelebrationsPath());
   }
 }
 

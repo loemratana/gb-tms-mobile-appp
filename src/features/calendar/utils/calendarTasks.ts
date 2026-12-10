@@ -2,7 +2,7 @@ import type { BookingResponse } from "@/features/meetings/types/meeting.types";
 import type { TaskResponse, TaskStatus } from "@/features/tasks/types/task.types";
 import { apiTaskStatusTone, toneColors, type Tone } from "@/shared/ui/theme";
 
-import { addDays, formatWeekDividerLabel, isInMonth, parseDateKey, toDateKey } from "./calendarDates";
+import { toDateKey } from "./calendarDates";
 
 const CLOSED_STATUSES: readonly TaskStatus[] = ["DONE", "APPROVED", "CANCELLED"];
 
@@ -42,21 +42,6 @@ export function getDayStatusTone(tasks: readonly TaskResponse[]): Tone | null {
   return best;
 }
 
-export type MonthSummary = { total: number; overdue: number; done: number; meetings: number };
-
-/** Counts for the tasks due, and meetings held, in the month containing `monthDate`. */
-export function getMonthSummary(tasks: TaskResponse[], meetings: BookingResponse[], monthDate: Date): MonthSummary {
-  const summary: MonthSummary = { total: 0, overdue: 0, done: 0, meetings: 0 };
-  for (const task of tasks) {
-    if (!task.dueDate || !isInMonth(task.dueDate, monthDate)) continue;
-    summary.total += 1;
-    if (isTaskOverdue(task)) summary.overdue += 1;
-    if (task.status === "DONE" || task.status === "APPROVED") summary.done += 1;
-  }
-  summary.meetings = meetings.filter((meeting) => isInMonth(meeting.date, monthDate)).length;
-  return summary;
-}
-
 export function getTasksForDate(tasks: TaskResponse[], dateKey: string): TaskResponse[] {
   return tasks
     .filter((task) => task.dueDate === dateKey)
@@ -70,35 +55,72 @@ export function getMeetingsForDate(meetings: BookingResponse[], dateKey: string)
     .sort((a, b) => a.startTime.localeCompare(b.startTime));
 }
 
-export type AgendaEntry =
-  | { kind: "day"; date: Date; meetings: BookingResponse[]; tasks: TaskResponse[] }
-  | { kind: "gap"; label: string };
+/** One small bar in a month-grid day: a task in its status colour, or a meeting. */
+export type DayIndicator = { kind: "task"; tone: Tone } | { kind: "meeting" };
+
+export type DayIndicators = { items: DayIndicator[]; extraCount: number; total: number };
 
 /**
- * The month's days that have meetings or tasks due, in order, with a "Week N, ..." divider wherever
- * days are skipped. Tasks with no due date can't be placed on a calendar and are dropped.
+ * The bars a month-grid day shows: tasks most urgent first (same order as `getDayStatusTone`),
+ * then meetings, capped at `max`; `extraCount` is what didn't fit, for a "+N".
  */
-export function buildAgendaEntries(tasks: TaskResponse[], meetings: BookingResponse[], monthDate: Date): AgendaEntry[] {
-  const dayKeys = new Set<string>();
-  for (const task of tasks) if (task.dueDate && isInMonth(task.dueDate, monthDate)) dayKeys.add(task.dueDate);
-  for (const meeting of meetings) if (isInMonth(meeting.date, monthDate)) dayKeys.add(meeting.date);
+export function getDayIndicators(tasks: readonly TaskResponse[], meetingCount: number, max = 3): DayIndicators {
+  const taskItems: DayIndicator[] = tasks
+    .map((task) => getTaskTone(task))
+    .sort((a, b) => DAY_TONE_PRIORITY.indexOf(a) - DAY_TONE_PRIORITY.indexOf(b))
+    .map((tone) => ({ kind: "task", tone }));
+  const meetingItems: DayIndicator[] = Array.from({ length: meetingCount }, () => ({ kind: "meeting" }));
+  const all = [...taskItems, ...meetingItems];
+  return { items: all.slice(0, max), extraCount: Math.max(0, all.length - max), total: all.length };
+}
 
-  const entries: AgendaEntry[] = [];
-  let previousDate: Date | null = null;
+/** What the calendar shows, from the header's filter: everything, only due tasks, or only meetings. */
+export type CalendarItemFilter = "all" | "tasks" | "meetings";
 
-  for (const key of Array.from(dayKeys).sort()) {
-    const date = parseDateKey(key);
-    if (previousDate && date.getTime() - previousDate.getTime() > 86400000) {
-      entries.push({ kind: "gap", label: formatWeekDividerLabel(addDays(previousDate, 1)) });
-    }
-    entries.push({
-      kind: "day",
-      date,
-      meetings: getMeetingsForDate(meetings, key),
-      tasks: getTasksForDate(tasks, key),
-    });
-    previousDate = date;
+/** The tasks and meetings the calendar draws under `filter`. */
+export function filterCalendarItems(
+  tasks: TaskResponse[],
+  meetings: BookingResponse[],
+  filter: CalendarItemFilter,
+): { tasks: TaskResponse[]; meetings: BookingResponse[] } {
+  return {
+    tasks: filter === "meetings" ? [] : tasks,
+    meetings: filter === "tasks" ? [] : meetings,
+  };
+}
+
+export type CalendarTaskGroupKey = "overdue" | "todo" | "inProgress" | "review" | "done";
+
+export type CalendarTaskGroup = { key: CalendarTaskGroupKey; label: string; tone: Tone; tasks: TaskResponse[] };
+
+const TASK_GROUPS: readonly Omit<CalendarTaskGroup, "tasks">[] = [
+  { key: "overdue", label: "Overdue", tone: "error" },
+  { key: "todo", label: "To do", tone: "warning" },
+  { key: "inProgress", label: "In progress", tone: "info" },
+  { key: "review", label: "In review", tone: "violet" },
+  { key: "done", label: "Done", tone: "success" },
+];
+
+function getTaskGroupKey(task: TaskResponse): CalendarTaskGroupKey {
+  if (isTaskOverdue(task)) return "overdue";
+  switch (task.status) {
+    case "IN_PROGRESS":
+      return "inProgress";
+    case "IN_REVIEW":
+      return "review";
+    case "DONE":
+    case "APPROVED":
+    case "CANCELLED":
+      return "done";
+    default:
+      // To do, blocked, and work sent back for changes all still need starting (again).
+      return "todo";
   }
+}
 
-  return entries;
+/** A day's tasks under status headings, most urgent first (Overdue … Done); empty groups are left out. */
+export function groupCalendarTasks(tasks: readonly TaskResponse[]): CalendarTaskGroup[] {
+  return TASK_GROUPS.map((group) => ({ ...group, tasks: tasks.filter((task) => getTaskGroupKey(task) === group.key) })).filter(
+    (group) => group.tasks.length > 0,
+  );
 }

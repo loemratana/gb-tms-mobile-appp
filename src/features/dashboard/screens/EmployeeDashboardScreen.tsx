@@ -7,8 +7,6 @@ import { TabHeader } from "@/features/dashboard/components/TabHeader";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { StateView } from "@/shared/ui/StateView";
 import { StatsGrid } from "@/shared/ui/StatsGrid";
-import { canAssignTasks } from "@/features/auth/utils/permissions";
-import { AssignedByMeSection } from "@/features/dashboard/components/AssignedByMeSection";
 import { DashboardShortcuts } from "@/features/dashboard/components/DashboardShortcuts";
 import { MyWorkSection } from "@/features/dashboard/components/MyWorkSection";
 import { EmployeeDashboardSkeleton } from "@/features/dashboard/components/EmployeeDashboardSkeleton";
@@ -19,11 +17,13 @@ import { useTaskCounts } from "@/features/tasks/hooks/useTasks";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
+/**
+ * Dashboard for people who don't hand out tasks (no `tasks:assign:*`): their own tasks, reviews sent to
+ * them, and shortcuts. `DashboardScreen` picks it by permission.
+ */
 export default function EmployeeDashboardScreen() {
   const router = useRouter();
   const { data: currentUser } = useCurrentUser();
-  // Employees granted a tasks:assign:* permission (e.g. team leads) also see what they've handed out.
-  const canAssign = canAssignTasks(currentUser);
   const {
     tasks: myTasks,
     isLoading: isLoadingTasks,
@@ -44,7 +44,7 @@ export default function EmployeeDashboardScreen() {
 
   // Each card opens My Tasks on the tab that lists exactly the tasks it counted.
   const goToMyTasks = (status: StatusFilter) => () =>
-    router.push({ pathname: "/(employee)/(tabs)/my-tasks", params: { status } });
+    router.push({ pathname: "/(main)/(tabs)/tasks", params: { status } });
 
   const counts = useMemo(() => toTaskStatCounts(taskCounts), [taskCounts]);
 
@@ -85,14 +85,12 @@ export default function EmployeeDashboardScreen() {
           </View>
         )}
 
-        {canAssign ? <AssignedByMeSection /> : null}
-
         <DashboardShortcuts
           canReview
           isReviewQueueAlwaysShown={false}
-          onOpenReviewQueue={() => router.push("/(employee)/reviews")}
-          onOpenMySubmissions={() => router.push("/(employee)/submissions")}
-          onOpenTeam={() => router.push("/(employee)/team")}
+          onOpenReviewQueue={() => router.push("/(main)/reviews")}
+          onOpenMySubmissions={() => router.push("/(main)/submissions")}
+          onOpenTeam={() => router.push("/(main)/team")}
           teamSubtitle="Teammates in your department"
         />
 
@@ -101,7 +99,7 @@ export default function EmployeeDashboardScreen() {
             tasks={myTasks}
             onSeeAll={goToMyTasks("all")}
             onTaskPress={(task) =>
-              router.push({ pathname: "/(employee)/tasks/[id]", params: { id: task.id } })
+              router.push({ pathname: "/(main)/tasks/[id]", params: { id: task.id } })
             }
           />
         )}

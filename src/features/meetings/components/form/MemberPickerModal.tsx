@@ -112,7 +112,7 @@ export function MemberPickerModal({
     >
       <SegmentedControl options={TAB_OPTIONS} value={tab} onChange={setTab} />
       <View className="mt-3">
-        <SearchInput value={query} onChangeText={setQuery} placeholder={`Search ${tab}`} accessibilityLabel={`Search ${tab}`} />
+        <SearchInput tone="field" value={query} onChangeText={setQuery} placeholder={`Search ${tab}`} accessibilityLabel={`Search ${tab}`} />
       </View>
 
       {isLoading ? (

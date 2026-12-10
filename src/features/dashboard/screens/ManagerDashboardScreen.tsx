@@ -1,15 +1,12 @@
 import { useRouter } from "expo-router";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useMemo } from "react";
 import { View } from "react-native";
 
+import { useCapabilities } from "@/features/auth/hooks/useCapabilities";
 import { Screen } from "@/shared/ui/layout/Screen";
 import { StateView } from "@/shared/ui/StateView";
 import { TabHeader } from "@/features/dashboard/components/TabHeader";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
-import {
-  ManagerAnalyticsBottomSheet,
-  type ManagerAnalyticsBottomSheetRef,
-} from "@/features/dashboard/components/analytics/ManagerAnalyticsBottomSheet";
 import { DashboardShortcuts } from "@/features/dashboard/components/DashboardShortcuts";
 import { ManagerDashboardSkeleton } from "@/features/dashboard/components/ManagerDashboardSkeleton";
 import { MyWorkSection } from "@/features/dashboard/components/MyWorkSection";
@@ -23,11 +20,16 @@ import type { StatusFilter, Task } from "@/features/tasks/types/taskView.types";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { useRefetchOnFocus } from "@/shared/hooks/useRefetchOnFocus";
 
+/**
+ * Dashboard for people who hand out tasks (`tasks:assign:*`, whatever their role is called): what they
+ * assigned, reviews waiting, team analytics and their own work. `DashboardScreen` picks it by permission.
+ */
 export default function ManagerDashboardScreen() {
   const router = useRouter();
-  const analyticsSheetRef = useRef<ManagerAnalyticsBottomSheetRef>(null);
 
   const { data: currentUser, isLoading: isLoadingUser } = useCurrentUser();
+  // Features follow permissions, not the role name: a manager role without assign rights has no analytics.
+  const { canViewTeamAnalytics } = useCapabilities();
   const assignedById = currentUser?.id;
 
   // Overview numbers come from the server: counting the fetched page would stop at its 200-row cap.
@@ -49,98 +51,83 @@ export default function ManagerDashboardScreen() {
   useRefetchOnFocus(refetchDashboard);
   const statusCounts = useMemo(() => toTaskStatusCounts(taskCounts), [taskCounts]);
 
-  const openMemberDetails = (memberId: string) => {
-    analyticsSheetRef.current?.dismiss();
-    router.push({
-      pathname: "/(manager)/team/[id]",
-      params: { id: memberId },
-    });
-  };
-
   const openReviewQueue = () => {
-    router.push("/(manager)/reviews");
+    router.push("/(main)/reviews");
   };
 
   const openTask = (task: Task) => {
-    router.push({ pathname: "/(manager)/tasks/[id]", params: { id: task.id } });
+    router.push({ pathname: "/(main)/tasks/[id]", params: { id: task.id } });
   };
 
   const openTeamScreen = () => {
-    router.push("/(manager)/team");
+    router.push("/(main)/team");
   };
 
   // Each card opens Tasks on the tab that lists exactly the tasks it counted.
   const openTasksScreen = (status: StatusFilter) => {
-    router.push({ pathname: "/(manager)/(tabs)/tasks", params: { status } });
+    router.push({ pathname: "/(main)/(tabs)/tasks", params: { status } });
   };
 
   const isLoadingDashboard = isLoadingUser || isLoadingCounts;
 
   return (
-    <>
-      <Screen
-        onRefresh={refetchDashboard}
-        floatingTabBar
-        header={
-          <TabHeader
-            variant="profile"
-            onAnalyzePress={() => analyticsSheetRef.current?.present()}
-          />
-        }
-      >
-        {isLoadingDashboard ? (
-          <ManagerDashboardSkeleton />
-        ) : (
-          <View className="gap-6">
-            {isCountsError ? (
-              <StateView
-                variant="error"
-                title="Couldn't load your tasks"
-                message="Check your connection and try again."
-                actionLabel="Try again"
-                onPressAction={refetchDashboard}
-                isCompact
-              />
-            ) : (
-              <View>
-                <SectionHeader title="Overview" />
-                <TaskStatusStats counts={statusCounts} onPressStatus={openTasksScreen} />
-              </View>
-            )}
-            {pendingReviewCount > 0 ? (
-              <ReviewsWaitingCard count={pendingReviewCount} onPress={openReviewQueue} />
-            ) : null}
-            <DashboardShortcuts
-              canReview
-              onOpenReviewQueue={openReviewQueue}
-              onOpenMySubmissions={() => router.push("/(manager)/submissions")}
-              onOpenTeam={openTeamScreen}
-              teamSubtitle="Your direct reports and department"
+    <Screen
+      onRefresh={refetchDashboard}
+      floatingTabBar
+      header={
+        <TabHeader
+          variant="profile"
+          onAnalyzePress={canViewTeamAnalytics ? () => router.push("/(main)/team-analytics") : undefined}
+        />
+      }
+    >
+      {isLoadingDashboard ? (
+        <ManagerDashboardSkeleton />
+      ) : (
+        <View className="gap-6">
+          {isCountsError ? (
+            <StateView
+              variant="error"
+              title="Couldn't load your tasks"
+              message="Check your connection and try again."
+              actionLabel="Try again"
+              onPressAction={refetchDashboard}
+              isCompact
             />
-            {myWork.isError ? (
-              <StateView
-                variant="error"
-                title="Couldn't load your own tasks"
-                message="Check your connection and try again."
-                actionLabel="Try again"
-                onPressAction={myWork.refetch}
-                isCompact
-              />
-            ) : myWork.total > 0 ? (
-              <MyWorkSection
-                tasks={myWork.tasks}
-                onTaskPress={openTask}
-                onSeeAll={() => router.push("/(manager)/my-tasks")}
-              />
-            ) : null}
-          </View>
-        )}
-      </Screen>
-
-      <ManagerAnalyticsBottomSheet
-        ref={analyticsSheetRef}
-        onPressMember={openMemberDetails}
-      />
-    </>
+          ) : (
+            <View>
+              <SectionHeader title="Overview" />
+              <TaskStatusStats counts={statusCounts} onPressStatus={openTasksScreen} />
+            </View>
+          )}
+          {pendingReviewCount > 0 ? (
+            <ReviewsWaitingCard count={pendingReviewCount} onPress={openReviewQueue} />
+          ) : null}
+          <DashboardShortcuts
+            canReview
+            onOpenReviewQueue={openReviewQueue}
+            onOpenMySubmissions={() => router.push("/(main)/submissions")}
+            onOpenTeam={openTeamScreen}
+            teamSubtitle="Your direct reports and department"
+          />
+          {myWork.isError ? (
+            <StateView
+              variant="error"
+              title="Couldn't load your own tasks"
+              message="Check your connection and try again."
+              actionLabel="Try again"
+              onPressAction={myWork.refetch}
+              isCompact
+            />
+          ) : myWork.total > 0 ? (
+            <MyWorkSection
+              tasks={myWork.tasks}
+              onTaskPress={openTask}
+              onSeeAll={() => router.push("/(main)/my-tasks")}
+            />
+          ) : null}
+        </View>
+      )}
+    </Screen>
   );
 }

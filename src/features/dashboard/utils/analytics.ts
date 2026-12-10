@@ -1,14 +1,9 @@
 import type { ManagerAssignedKpiResponse } from "@/features/tasks/types/task.types";
-import { apiTaskStatusTone, toneColors } from "@/shared/ui/theme";
-
-export type TaskStatusDonutDatum = {
-  status: string;
-  label: string;
-  count: number;
-  color: string;
-};
 
 export type WeeklyProductivityDatum = {
+  /** "YYYY-MM-DD". */
+  date: string;
+  /** Short weekday, e.g. "Wed". */
   day: string;
   completed: number;
 };
@@ -21,36 +16,6 @@ export type EmployeeWorkloadDatum = {
   tasks: number;
 };
 
-const STATUS_DISPLAY: Record<string, { label: string; color: string }> = {
-  TODO: { label: "To do", get color() { return toneColors[apiTaskStatusTone.TODO].color; } },
-  IN_PROGRESS: { label: "In progress", get color() { return toneColors[apiTaskStatusTone.IN_PROGRESS].color; } },
-  IN_REVIEW: { label: "In review", get color() { return toneColors[apiTaskStatusTone.IN_REVIEW].color; } },
-  DONE: { label: "Done", get color() { return toneColors[apiTaskStatusTone.DONE].color; } },
-  REJECTED: { label: "Rejected", get color() { return toneColors[apiTaskStatusTone.REJECTED].color; } },
-};
-
-/** Status breakdown for tasks THIS manager assigned (from the assigned-KPI response). */
-export function toManagerAssignedStatusDonutData(
-  kpi: ManagerAssignedKpiResponse,
-): TaskStatusDonutDatum[] {
-  const counts: Record<string, number> = {
-    TODO: kpi.todoTasks,
-    IN_PROGRESS: kpi.pendingTasks,
-    IN_REVIEW: kpi.reviewTasks,
-    DONE: kpi.doneTasks,
-    REJECTED: kpi.rejectedTasks,
-  };
-
-  return Object.entries(counts)
-    .filter(([, count]) => count > 0)
-    .map(([status, count]) => ({
-      status,
-      label: STATUS_DISPLAY[status]?.label ?? status,
-      count,
-      color: STATUS_DISPLAY[status]?.color ?? toneColors.faint.color,
-    }));
-}
-
 /** Day-of-week label per ISO date, e.g. "2026-09-02" -> "Wed". */
 function dayLabel(isoDate: string): string {
   const date = new Date(`${isoDate}T00:00:00`);
@@ -62,6 +27,7 @@ export function toManagerAssignedWeeklyProductivityData(
   kpi: ManagerAssignedKpiResponse,
 ): WeeklyProductivityDatum[] {
   return kpi.weeklyCompletions.map((item) => ({
+    date: item.date,
     day: dayLabel(item.date),
     completed: item.count,
   }));
@@ -77,4 +43,39 @@ export function toManagerAssignedEmployeeWorkloadData(
     avatarUrl: member.avatarUrl ?? null,
     tasks: member.taskCount,
   }));
+}
+
+/** Open tasks per person across everyone with assigned work, rounded; 0 when nobody has any. */
+export function getAverageWorkload(kpi: ManagerAssignedKpiResponse): number {
+  const members = kpi.memberWorkload;
+  if (members.length === 0) return 0;
+  return Math.round(members.reduce((sum, member) => sum + member.taskCount, 0) / members.length);
+}
+
+export type PersonProgressDatum = {
+  id: string;
+  name: string;
+  avatarUrl: string | null;
+  done: number;
+  overdue: number;
+  /** Not done and not overdue. */
+  open: number;
+  total: number;
+};
+
+/** People with the most assigned tasks first, each split into done, overdue and still open. */
+export function toPersonProgressData(kpi: ManagerAssignedKpiResponse, limit = 5): PersonProgressDatum[] {
+  return kpi.topPerformers
+    .filter((member) => member.totalTasks > 0)
+    .map((member) => ({
+      id: member.memberId,
+      name: member.memberName,
+      avatarUrl: member.avatarUrl,
+      done: member.completedTasks,
+      overdue: member.overdueTasks,
+      open: Math.max(member.totalTasks - member.completedTasks - member.overdueTasks, 0),
+      total: member.totalTasks,
+    }))
+    .sort((a, b) => b.total - a.total)
+    .slice(0, limit);
 }

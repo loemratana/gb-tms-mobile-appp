@@ -1,49 +1,42 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
-import { RefreshControl, ScrollView, Text, View } from "react-native";
+import { RefreshControl, ScrollView, View } from "react-native";
 
 import { StackHeader } from "@/shared/ui/layout/StackHeader";
 import { usePullToRefresh } from "@/shared/hooks/usePullToRefresh";
-import { Avatar } from "@/features/users/components/Avatar";
-import { Badge } from "@/shared/ui/Badge";
 import { IconButton } from "@/shared/ui/IconButton";
 import { ModalSheet } from "@/shared/ui/ModalSheet";
 import { SectionHeader } from "@/shared/ui/SectionHeader";
 import { SkeletonBlock, SkeletonCircle } from "@/shared/ui/Skeleton";
 import { StateView } from "@/shared/ui/StateView";
-import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
+import { getTaskDetailPath } from "@/features/auth/utils/navigation";
 import { canViewUserPerformance } from "@/features/auth/utils/permissions";
 import { TaskRow, TaskRowSeparator } from "@/features/tasks/components/list/TaskRow";
 import { TaskListSkeleton } from "@/features/tasks/components/list/TaskRowSkeleton";
 import { componentRadius } from "@/shared/ui/theme";
+import { MemberRankProfile } from "@/features/team/components/MemberRankProfile";
 import { MemberRatingCard } from "@/features/team/components/MemberRatingCard";
 import { PerformanceRangeSheet } from "@/features/team/components/PerformanceRangeSheet";
-import { PeriodChip } from "@/features/team/components/PeriodChip";
 import { PerformanceOverview } from "@/features/team/components/PerformanceOverview";
+import { useMemberRanking } from "@/features/team/hooks/useMemberRanking";
 import { useTeamMemberDetail } from "@/features/team/hooks/useTeamMemberDetail";
 import {
   DEFAULT_PERFORMANCE_RANGE,
   formatPerformanceRange,
-  getRangeEndpoints,
   type PerformanceRange,
 } from "@/features/team/utils/performancePeriod";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { formatBirthday } from "@/features/celebrations/utils/celebration.utils";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Loading placeholder shaped like the profile section + task list. */
 function MemberDetailSkeleton() {
   return (
     <View className="gap-6">
-      <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
-        <View className="flex-row items-center gap-4">
-          <SkeletonCircle size={64} />
-          <View className="flex-1 gap-2">
-            <SkeletonBlock height={18} className="w-2/3" />
-            <SkeletonBlock height={13} className="w-1/3" />
-            <SkeletonBlock height={20} radius={999} className="w-1/2" />
-          </View>
-        </View>
+      <View className="mx-4 mt-2 items-center gap-2 rounded-2xl bg-surface px-4 pb-4 pt-5">
+        <SkeletonCircle size={100} />
+        <SkeletonBlock height={20} className="mt-2 w-1/2" />
+        <SkeletonBlock height={13} className="w-1/3" />
+        <SkeletonBlock height={64} radius={12} className="mt-2 w-full" />
       </View>
       <View className="gap-3 px-4">
         <SkeletonBlock height={16} className="w-1/3" />
@@ -61,19 +54,19 @@ export default function TeamMemberDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: currentUser } = useCurrentUser();
-  const viewerRole = useAuthStore((state) => state.user?.role);
   // One period for the whole screen: the performance numbers and the task list below follow it.
   const [range, setRange] = useState<PerformanceRange>(DEFAULT_PERFORMANCE_RANGE);
   const [isRangeSheetOpen, setIsRangeSheetOpen] = useState(false);
   const detail = useTeamMemberDetail(id, range);
+  // Their place in the department ranking, for the same period as the rest of the screen.
+  const ranking = useMemberRanking(id, detail.member?.department?.id, range);
   const pullToRefresh = usePullToRefresh(detail.refresh);
   const { member } = detail;
   const [isRatingVisible, setIsRatingVisible] = useState(false);
 
   const goBack = () => router.back();
   const openTask = (taskId: string) => {
-    if (!viewerRole) return;
-    router.push(getTaskDetailPathForRole(viewerRole, taskId));
+    router.push(getTaskDetailPath(taskId));
   };
 
   if (detail.isLoadingMember) {
@@ -109,8 +102,6 @@ export default function TeamMemberDetailScreen() {
 
   const departmentId = member.department?.id;
   const birthday = formatBirthday(member.birthday, member.age);
-  const { from, to } = getRangeEndpoints(range);
-  const periodDates = range.kind === "all" ? "All tasks so far" : `${from} – ${to}`;
   const isAllTime = range.kind === "all";
 
   return (
@@ -119,14 +110,24 @@ export default function TeamMemberDetailScreen() {
         title="Team member"
         onBack={goBack}
         actions={
-          departmentId ? (
+          <View className="flex-row items-center gap-2">
+            {/* Period filter: drives the ranking, the performance numbers and the task list. */}
             <IconButton
-              icon="star"
-              variant="brand"
-              accessibilityLabel="Star rating"
-              onPress={() => setIsRatingVisible(true)}
+              icon="options-outline"
+              variant={isAllTime ? "surface" : "brand"}
+              hasIndicator={!isAllTime}
+              accessibilityLabel={`Filter by period, ${formatPerformanceRange(range)}`}
+              onPress={() => setIsRangeSheetOpen(true)}
             />
-          ) : null
+            {departmentId ? (
+              <IconButton
+                icon="star"
+                variant="brand"
+                accessibilityLabel="Star rating"
+                onPress={() => setIsRatingVisible(true)}
+              />
+            ) : null}
+          </View>
         }
       />
 
@@ -136,43 +137,34 @@ export default function TeamMemberDetailScreen() {
         contentContainerStyle={{ paddingBottom: 32 }}
         refreshControl={<RefreshControl refreshing={pullToRefresh.isRefreshing} onRefresh={pullToRefresh.onRefresh} />}
       >
-        {/* Profile card */}
-        <View className="mx-4 mt-2 rounded-2xl bg-surface p-4">
-          <View className="flex-row items-center gap-4">
-            <Avatar name={member.fullName} imageUrl={member.avatarUrl} size={64} />
-            <View className="min-w-0 flex-1">
-              <Text className="text-heading font-bold text-fg" numberOfLines={2}>
-                {member.fullName}
-              </Text>
-              <Text className="mt-0.5 text-body-sm text-fg-soft" numberOfLines={1}>
-                {member.position?.name ?? "Team member"}
-              </Text>
-              <View className="mt-2 flex-row flex-wrap gap-1.5">
-                {detail.isMemberManager ? <Badge label="Manager" tone="success" /> : null}
-                <Badge label={member.department?.name ?? "No department"} icon="business" />
-                {birthday ? <Badge label={`🎂 ${birthday}`} tone="warning" /> : null}
-              </View>
-            </View>
-          </View>
+        {/* Leaderboard profile: avatar in a medal ring, rank, score and stars for the period. */}
+        <View className="mx-4 mt-2">
+          <MemberRankProfile
+            name={member.fullName}
+            avatarUrl={member.avatarUrl}
+            position={member.position?.name ?? "Team member"}
+            tags={[
+              ...(detail.isMemberManager ? [{ label: "Manager", tone: "success" as const }] : []),
+              { label: member.department?.name ?? "No department", icon: "business" as const },
+              ...(birthday ? [{ label: `🎂 ${birthday}`, tone: "warning" as const }] : []),
+            ]}
+            entry={ranking.entry}
+            ratedCount={ranking.ratedCount}
+            periodLabel={ranking.periodLabel}
+            isRankingLoading={ranking.isLoading}
+            hasRanking={Boolean(departmentId)}
+          />
         </View>
 
         {/* Detailed performance: only for the person themselves or someone with users:view (the server's
             rule). Without that the request is refused, so employees see a teammate's star rating only. */}
-        {/* Period: drives both the performance numbers and the task list. */}
-        <View className="mt-4 flex-row items-center justify-between gap-3 px-4">
-          <Text className="min-w-0 flex-1 text-caption text-fg-soft" numberOfLines={1}>
-            {periodDates}
-          </Text>
-          <PeriodChip
-            label={formatPerformanceRange(range)}
-            accessibilityHint="Choose the dates for performance and tasks"
-            onPress={() => setIsRangeSheetOpen(true)}
-          />
-        </View>
-
         {canViewUserPerformance(currentUser, id) ? (
-          <View className="mt-4 px-4">
-            <PerformanceOverview title="Performance" userId={id} range={range} />
+          <View className="mt-3 px-4">
+            <PerformanceOverview
+              title={`Performance · ${formatPerformanceRange(range)}`}
+              userId={id}
+              range={range}
+            />
           </View>
         ) : null}
 

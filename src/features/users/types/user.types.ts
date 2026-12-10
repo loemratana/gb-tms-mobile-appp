@@ -177,8 +177,11 @@ export type UserPerformanceResponse = {
     firstPassApprovalRate: number;
     avgRoundsPerTask: number;
   };
-  /** 0-100: 40% completion, 30% on-time, 30% first-pass approval. */
+  /** 0-100, the same score as the department leaderboard; 0 when nothing counted. */
   performanceScore: number;
+  /** 1-5 in half steps, as on the leaderboard; null when not rated. */
+  stars: number | null;
+  /** Follows the stars; NO_DATA when not rated. */
   rating: PerformanceRating;
   statusBreakdown: { status: string; count: number }[];
   priorityBreakdown: { priority: string; total: number; completed: number; overdue: number; completionRate: number }[];

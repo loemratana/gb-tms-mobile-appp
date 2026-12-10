@@ -34,14 +34,18 @@ type TeamRoster = {
   refresh: () => Promise<void>;
 };
 
-export function useTeamRoster(scope: TeamScope = "department"): TeamRoster {
+/**
+ * @param departmentOverride another department to list (callers with reports:view:all pick one);
+ *   omit for the viewer's own
+ */
+export function useTeamRoster(scope: TeamScope = "department", departmentOverride?: string): TeamRoster {
   const isReportsScope = scope === "directReports";
   const [query, setQuery] = useState("");
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const meQuery = useCurrentUser();
   const me = meQuery.data;
-  const departmentId = me?.department?.id;
+  const departmentId = departmentOverride ?? me?.department?.id;
 
   const departmentQuery = useDepartment(departmentId);
   const membersQuery = useDepartmentMembers(isReportsScope ? undefined : departmentId);

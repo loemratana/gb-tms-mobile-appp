@@ -1,10 +1,10 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { requireOptionalNativeModule } from "expo-modules-core";
 import { Tabs } from "expo-router";
 import { NativeTabs } from "expo-router/native-tabs";
 import { Platform } from "react-native";
 
-import { Icon } from "@/shared/ui/Icon";
 import { APP_FONT_FAMILY, colors } from "@/shared/ui/theme";
 
 import type { TabIconConfig } from "./tabIcons";
@@ -23,8 +23,8 @@ export const canUseNativeTabs =
   !isExpoGo && (Platform.OS !== "android" || Boolean(requireOptionalNativeModule("ExpoFontUtils")));
 
 /**
- * The bottom tab bar, drawn by the platform: a UITabBar on iOS (Liquid Glass on iOS 26) and a
- * Material 3 navigation bar on Android (falling back to JS Tabs if native tab support is absent).
+ * The bottom tab bar, drawn by the platform with the same rounded Ionicons: a UITabBar on iOS (Liquid
+ * Glass on iOS 26) and a Material 3 navigation bar on Android (falling back to JS Tabs if native tab support is absent).
  */
 export function AppTabs<TabName extends string>({ tabs, badgeCounts }: AppTabsProps<TabName>) {
   const entries = Object.entries(tabs) as [TabName, TabIconConfig][];
@@ -57,8 +57,8 @@ export function AppTabs<TabName extends string>({ tabs, badgeCounts }: AppTabsPr
                 tabBarBadge: badgeCount > 0 ? (badgeCount > 99 ? "99+" : badgeCount) : undefined,
                 tabBarBadgeStyle: { backgroundColor: colors.danger, color: colors.textInverse },
                 tabBarIcon: ({ focused, size }) => (
-                  <Icon
-                    name={focused ? tab.fallbackIcon.selected : tab.fallbackIcon.default}
+                  <Ionicons
+                    name={focused ? tab.ion.selected : tab.ion.default}
                     size={size}
                     color={focused ? colors.brand : colors.textMuted}
                   />
@@ -89,7 +89,13 @@ export function AppTabs<TabName extends string>({ tabs, badgeCounts }: AppTabsPr
         const badgeCount = badgeCounts?.[name] ?? 0;
         return (
           <NativeTabs.Trigger key={name} name={name}>
-            <NativeTabs.Trigger.Icon sf={tab.sf} md={tab.md} />
+            {/* The same rounded Ionicons on iOS and Android, outline at rest and filled when selected. */}
+            <NativeTabs.Trigger.Icon
+              src={{
+                default: <NativeTabs.Trigger.VectorIcon family={Ionicons} name={tab.ion.default} />,
+                selected: <NativeTabs.Trigger.VectorIcon family={Ionicons} name={tab.ion.selected} />,
+              }}
+            />
             <NativeTabs.Trigger.Label>{tab.label}</NativeTabs.Trigger.Label>
             {badgeCount > 0 ? (
               <NativeTabs.Trigger.Badge>{badgeCount > 99 ? "99+" : String(badgeCount)}</NativeTabs.Trigger.Badge>

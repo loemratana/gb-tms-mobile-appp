@@ -1,32 +1,44 @@
 import type { ReactNode } from "react";
-import { Text, View } from "react-native";
+import { Pressable, Text, View } from "react-native";
+
+import { Icon, type IconName } from "@/shared/ui/Icon";
+import { colors } from "@/shared/ui/theme";
 
 type ChartSectionProps = {
   title: string;
-  /** One line of context under the title, e.g. "Last 7 days". */
-  subtitle?: string;
-  /** Right of the title, e.g. a total. */
+  icon: IconName;
+  /** Quiet text right of the title, e.g. a total. Hidden when there's an action. */
   meta?: string;
+  /** "See all ›" right of the title, e.g. to open the Team ranking. */
+  onPressSeeAll?: () => void;
   children: ReactNode;
 };
 
-/**
- * One block of the analytics report: a heading and its chart, laid straight on the page.
- * No card or shadow — the report reads as one clean page, not a stack of widgets.
- */
-export function ChartSection({ title, subtitle, meta, children }: ChartSectionProps) {
+/** One white card of the analytics report: a small icon and title on top, then its content. */
+export function ChartSection({ title, icon, meta, onPressSeeAll, children }: ChartSectionProps) {
   return (
-    <View>
-      <View className="flex-row items-start justify-between gap-3">
-        <View className="min-w-0 flex-1">
-          <Text className="text-headline font-semibold text-fg" accessibilityRole="header">
-            {title}
-          </Text>
-          {subtitle ? <Text className="mt-0.5 text-label text-fg-soft">{subtitle}</Text> : null}
-        </View>
-        {meta ? <Text className="text-body-sm font-semibold text-fg-sub">{meta}</Text> : null}
+    <View className="rounded-2xl bg-surface p-4">
+      <View className="mb-4 flex-row items-center gap-2.5">
+        <Icon name={icon} size={20} color={colors.textSubtle} />
+        <Text className="min-w-0 flex-1 text-body font-semibold text-fg" accessibilityRole="header" numberOfLines={1}>
+          {title}
+        </Text>
+        {onPressSeeAll ? (
+          <Pressable
+            onPress={onPressSeeAll}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={`See all ${title.toLowerCase()}`}
+            className="flex-row items-center gap-0.5 active:opacity-60"
+          >
+            <Text className="text-caption font-medium text-fg-soft">See all</Text>
+            <Icon name="chevron-forward" size={14} color={colors.textSubtle} />
+          </Pressable>
+        ) : meta ? (
+          <Text className="text-caption text-fg-soft">{meta}</Text>
+        ) : null}
       </View>
-      <View className="mt-4">{children}</View>
+      {children}
     </View>
   );
 }

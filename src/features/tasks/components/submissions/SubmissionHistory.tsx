@@ -13,6 +13,8 @@ import type {
   SubmissionFileResponse,
   TaskSubmissionResponse,
 } from "@/features/tasks/types/submission.types";
+import type { TaskParticipant } from "@/features/tasks/types/task.types";
+import { buildApprovalFlow } from "@/features/tasks/utils/submissionFlow";
 import { formatFileSize, getDocumentIcon } from "@/features/tasks/types/workUpdate.types";
 import {
   SUBMISSION_STATUS_STYLE,
@@ -22,6 +24,8 @@ import { getRemoteImageSource, getRemoteImageUrl } from "@/shared/lib/remoteImag
 import { useAuthStore } from "@/features/auth/stores/authStore";
 import { colors } from "@/shared/ui/theme";
 import { toast } from "@/shared/stores/toastStore";
+
+import { SubmissionApprovalFlow } from "./SubmissionApprovalFlow";
 
 async function openFile(file: SubmissionFileResponse) {
   try {
@@ -38,6 +42,12 @@ type AttachmentHandlers = {
   accessToken: string | null;
   onOpenImage: (image: SubmissionFileResponse) => void;
   onOpenFile: (file: SubmissionFileResponse) => void;
+};
+
+/** Who the work goes to, and everyone on the task (to find avatars by id). */
+type FlowPeople = {
+  reviewers: TaskParticipant[];
+  people: TaskParticipant[];
 };
 
 /** The one place a submission's review status is shown. */
@@ -130,39 +140,11 @@ function SubmissionContent({
   );
 }
 
-/** The reviewer's answer, like a reply under the submission. */
-function ReviewFooter({ submission }: { submission: TaskSubmissionResponse }) {
-  if (submission.status === "PENDING") {
-    return (
-      <View className="mt-3 flex-row items-center gap-2">
-        <Icon name="time-outline" size={16} color={colors.warning} />
-        <Text className="text-label text-fg-soft">Waiting for a reviewer</Text>
-      </View>
-    );
-  }
-
-  const isApproved = submission.status === "APPROVED";
-  const reviewer = submission.reviewedByName ?? "A reviewer";
-
+/** The approval path under the submission: submitted → approval → completed, with avatars. */
+function ApprovalSection({ submission, reviewers, people }: { submission: TaskSubmissionResponse } & FlowPeople) {
   return (
-    <View className="mt-3 rounded-xl bg-field px-3 py-2.5">
-      <View className="flex-row items-center gap-2">
-        <Icon
-          name={isApproved ? "checkmark-circle" : "close-circle"}
-          size={16}
-          color={isApproved ? colors.success : colors.danger}
-        />
-        <Text className="min-w-0 flex-1 text-label text-fg-soft" numberOfLines={1}>
-          <Text className="font-semibold text-fg">{reviewer}</Text>
-          {isApproved ? " approved this" : " asked for changes"}
-        </Text>
-        {submission.reviewedAt ? (
-          <Text className="text-micro text-fg-faint">{formatSubmissionDateTime(submission.reviewedAt)}</Text>
-        ) : null}
-      </View>
-      {submission.reviewComment ? (
-        <Text className="mt-1.5 pl-6 text-caption text-fg-sub">{submission.reviewComment}</Text>
-      ) : null}
+    <View className="mt-4 border-t border-line-soft pt-4">
+      <SubmissionApprovalFlow steps={buildApprovalFlow(submission, reviewers, people)} />
     </View>
   );
 }
@@ -193,12 +175,17 @@ function SubmissionHeader({
 }
 
 /** The latest round, shown in full. */
-function LatestSubmission({ submission, ...handlers }: { submission: TaskSubmissionResponse } & AttachmentHandlers) {
+function LatestSubmission({
+  submission,
+  reviewers,
+  people,
+  ...handlers
+}: { submission: TaskSubmissionResponse } & AttachmentHandlers & FlowPeople) {
   return (
     <View>
       <SubmissionHeader submission={submission} />
       <SubmissionContent submission={submission} {...handlers} />
-      <ReviewFooter submission={submission} />
+      <ApprovalSection submission={submission} reviewers={reviewers} people={people} />
     </View>
   );
 }
@@ -209,13 +196,15 @@ function EarlierSubmission({
   isExpanded,
   hasDivider,
   onToggle,
+  reviewers,
+  people,
   ...handlers
 }: {
   submission: TaskSubmissionResponse;
   isExpanded: boolean;
   hasDivider: boolean;
   onToggle: () => void;
-} & AttachmentHandlers) {
+} & AttachmentHandlers & FlowPeople) {
   return (
     <View className={hasDivider ? "border-t border-line-soft" : ""}>
       <Pressable
@@ -235,7 +224,7 @@ function EarlierSubmission({
       {isExpanded ? (
         <View className="pb-3">
           <SubmissionContent submission={submission} {...handlers} />
-          <ReviewFooter submission={submission} />
+          <ApprovalSection submission={submission} reviewers={reviewers} people={people} />
         </View>
       ) : null}
     </View>
@@ -249,6 +238,10 @@ type SubmissionHistoryProps = {
   onRetry: () => void;
   /** Off when a tab already says "Submissions" right above. */
   showTitle?: boolean;
+  /** Who can approve; shown with avatars while a submission waits. */
+  reviewers?: TaskParticipant[];
+  /** Everyone on the task, so submitter and reviewer avatars can be found. */
+  people?: TaskParticipant[];
 };
 
 /** Submitted work for a task: the latest round in full, earlier rounds as compact lines. */
@@ -258,6 +251,8 @@ export function SubmissionHistory({
   isError,
   onRetry,
   showTitle = true,
+  reviewers = [],
+  people = [],
 }: SubmissionHistoryProps) {
   const accessToken = useAuthStore((state) => state.token);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
@@ -318,7 +313,7 @@ export function SubmissionHistory({
     }
     return (
       <View className="gap-5">
-        <LatestSubmission submission={latest} {...handlers} />
+        <LatestSubmission submission={latest} reviewers={reviewers} people={people} {...handlers} />
 
         {earlier.length > 0 ? (
           <View>
@@ -333,6 +328,8 @@ export function SubmissionHistory({
                   isExpanded={expandedIds.has(submission.id)}
                   hasDivider={index > 0}
                   onToggle={() => toggle(submission.id)}
+                  reviewers={reviewers}
+                  people={people}
                   {...handlers}
                 />
               ))}

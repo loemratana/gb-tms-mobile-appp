@@ -59,15 +59,20 @@ export function formatPerformanceRange(range: PerformanceRange): string {
 }
 
 /**
- * The period's two ends as display labels, so every choice reads "From … To …":
- * "All time" has no start ("Beginning") and ends today.
+ * The period's actual dates, short and without the current year: "1–9 Dec", "10 Nov – 9 Dec",
+ * "3 Nov 2025 – 9 Dec". "All time" has no dates, so it reads "Every task".
  */
-export function getRangeEndpoints(range: PerformanceRange, today: Date = new Date()): { from: string; to: string } {
-  const params = toPerformanceParams(range, today);
-  return {
-    from: params.from ? formatDay(params.from, true) : "Beginning",
-    to: params.to ? formatDay(params.to, true) : "Today",
-  };
+export function formatPeriodDates(range: PerformanceRange, today: Date = new Date()): string {
+  const { from, to } = toPerformanceParams(range, today);
+  if (!from || !to) return "Every task";
+  const currentYear = String(today.getFullYear());
+  const showYear = (dateKey: string) => dateKey.slice(0, 4) !== currentYear;
+  if (from === to) return formatDay(from, showYear(from));
+  if (from.slice(0, 7) === to.slice(0, 7)) {
+    return `${Number(from.slice(8))}–${formatDay(to, showYear(to))}`;
+  }
+  const isSameYear = from.slice(0, 4) === to.slice(0, 4);
+  return `${formatDay(from, !isSameYear || showYear(from))} – ${formatDay(to, showYear(to))}`;
 }
 
 type PeriodMarking = {
@@ -96,4 +101,17 @@ export function buildRangeMarks(
     };
   }
   return marks;
+}
+
+/**
+ * The range as leaderboard dates, or undefined when it has no start ("All time"): the ranking needs
+ * both ends, so callers fall back to the current month.
+ */
+export function toLeaderboardDates(
+  range: PerformanceRange | null | undefined,
+  today: Date = new Date(),
+): { from: string; to: string } | undefined {
+  if (!range) return undefined;
+  const { from, to } = toPerformanceParams(range, today);
+  return from && to ? { from, to } : undefined;
 }

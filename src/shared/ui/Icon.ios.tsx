@@ -10,7 +10,7 @@ export function Icon({ name, size = DEFAULT_ICON_SIZE, color, style, accessibili
   const ionicon = (
     <Ionicons name={name} size={size} color={color} style={style} accessibilityLabel={accessibilityLabel} />
   );
-  if (!glyph) return ionicon;
+  if (!glyph || glyph.isIoniconEverywhere) return ionicon;
 
   return (
     <SymbolView

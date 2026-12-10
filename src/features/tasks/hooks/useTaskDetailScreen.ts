@@ -2,20 +2,17 @@ import { useRouter } from "expo-router";
 import { useCallback, useEffect, useMemo, useState, type RefObject } from "react";
 import { Alert } from "react-native";
 
+import { useCapabilities } from "@/features/auth/hooks/useCapabilities";
 import { canDeleteTasks } from "@/features/auth/utils/permissions";
 import {
-  canAccessManagerArea,
-  getSubmitWorkPathForRole,
-  getTaskCommentsPathForRole,
-  getTaskDetailPathForRole,
+  getSubmitWorkPath,
+  getTaskDetailPath,
 } from "@/features/auth/utils/navigation";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 import type { ManagerTaskActionsSheetRef } from "@/features/tasks/components/detail/ManagerTaskActionsSheet";
 import type { TaskPrioritySheetRef } from "@/features/tasks/components/detail/TaskPrioritySheet";
 import type { TaskReminderSheetRef } from "@/features/tasks/components/reminders/TaskReminderSheet";
 import { useAssignableUsers } from "@/features/tasks/hooks/useAssignableUsers";
 import { useTaskSubmissions } from "@/features/tasks/hooks/useSubmissions";
-import { useTaskConversation } from "@/features/tasks/hooks/useTaskConversation";
 import { useAssignTask, useDeleteTask, useUpdateTask } from "@/features/tasks/hooks/useTaskMutations";
 import { useTaskReview } from "@/features/tasks/hooks/useTaskReview";
 import { useTaskReviewerPicker } from "@/features/tasks/hooks/useTaskReviewerPicker";
@@ -23,19 +20,20 @@ import { useTask, useTaskAttachments, useTasks } from "@/features/tasks/hooks/us
 import type { Priority } from "@/features/tasks/types/task.types";
 import { getCountableSubtasks, isTaskOverdue, resolveTaskSubtasks } from "@/features/tasks/utils/task.utils";
 import { mapTaskResponseToEmployeeTask } from "@/features/tasks/utils/taskResponseAdapter";
-import { isReportedTo } from "@/features/tasks/utils/taskReporting";
+import { collectTaskPeople } from "@/features/tasks/utils/submissionFlow";
+import { getReportsTo, isReportedTo } from "@/features/tasks/utils/taskReporting";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
 import { getApiErrorMessage } from "@/shared/api";
 import { toast } from "@/shared/stores/toastStore";
 
 /**
  * Roughly the stack push animation. Heavy work (the department task page and the lower sections:
- * submissions, comments, attachments) waits until it's done so tapping a task slides in immediately.
+ * submissions, attachments) waits until it's done so tapping a task slides in immediately.
  */
 const SCREEN_SETTLE_DELAY_MS = 350;
 
 /** The lower part of the screen shows one of these at a time instead of one long scroll. */
-export type DetailSection = "work" | "comments" | "files";
+export type DetailSection = "work" | "files";
 
 /** The screen's bottom sheets; the screen owns the refs and renders the sheets. */
 export type TaskDetailSheetRefs = {
@@ -52,8 +50,9 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
   const router = useRouter();
   const { data: taskResponse, isLoading, isError, refetch } = useTask(id);
   const { data: currentUser } = useCurrentUser();
-  const role = useAuthStore((state) => state.user?.role);
-  const isManagerView = role ? canAccessManagerArea(role) : false;
+  // Reassign, priority, the actions menu and removing others' files go with the right to assign tasks,
+  // whatever the role is called (the server checks each action too).
+  const { canAssignTasks: canManageTasks } = useCapabilities();
   // Managers can be assigned tasks too — they submit work the same way employees do. On a shared
   // task every collaborator can submit, not just the primary assignee.
   const isAssignee = Boolean(
@@ -65,7 +64,6 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
   const isGroupTask = Boolean(taskResponse?.groupTask);
   const isSharedTask = !isGroupTask && (taskResponse?.assignees?.length ?? 0) > 1;
   const { data: attachments, refetch: refetchAttachments } = useTaskAttachments(id);
-  const conversation = useTaskConversation(id);
   const assignMutation = useAssignTask(id ?? "");
   const updateTaskMutation = useUpdateTask(id ?? "");
   const deleteTaskMutation = useDeleteTask(id ?? "");
@@ -103,7 +101,7 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
   // Same people the server lets this user assign: everyone for admins, the department or the
   // direct reports for narrower scopes.
   const { scope: assignScope, options: reassignOptions, isLoading: isLoadingReassignOptions } =
-    useAssignableUsers(isManagerView);
+    useAssignableUsers(canManageTasks);
   const [isReassignPickerVisible, setIsReassignPickerVisible] = useState(false);
   const [activeSection, setActiveSection] = useState<DetailSection>("work");
 
@@ -131,24 +129,32 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
   const isReviewer = isReportedTo(taskResponse, currentUser?.id);
   const showReviewBar = isReviewer && review.isReviewPending && !review.isOwnSubmission;
   const reviewerPicker = useTaskReviewerPicker(taskResponse, currentUser?.id);
+  // For the submissions approval flow: who approves, and everyone whose avatar might appear in it.
+  const submissionReviewers = useMemo(() => (taskResponse ? getReportsTo(taskResponse) : []), [taskResponse]);
+  const taskPeople = useMemo(
+    () =>
+      taskResponse
+        ? collectTaskPeople([
+            taskResponse.assignee,
+            taskResponse.assignees,
+            taskResponse.creator,
+            taskResponse.reviewer,
+            submissionReviewers,
+          ])
+        : [],
+    [taskResponse, submissionReviewers],
+  );
 
   const openTask = useCallback(
     (taskId: string) => {
-      if (role) router.push(getTaskDetailPathForRole(role, taskId));
+      router.push(getTaskDetailPath(taskId));
     },
-    [role, router],
-  );
-
-  const openChat = useCallback(
-    (options?: { focus?: boolean }) => {
-      if (role && id) router.push(getTaskCommentsPathForRole(role, id, options));
-    },
-    [role, id, router],
+    [router],
   );
 
   const openSubmitWork = useCallback(() => {
-    if (role && id) router.push(getSubmitWorkPathForRole(role, id));
-  }, [role, id, router]);
+    if (id) router.push(getSubmitWorkPath(id));
+  }, [id, router]);
 
   const openActions = useCallback(() => actionsSheetRef.current?.present(), [actionsSheetRef]);
   const openReminderSettings = useCallback(() => reminderSheetRef.current?.present(), [reminderSheetRef]);
@@ -232,10 +238,10 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
     }
   }, [isGroupTask, taskResponse]);
 
-  // Pull-to-refresh: the task, its submissions, comments and files, together.
+  // Pull-to-refresh: the task, its submissions and files, together.
   const refreshAll = useCallback(
-    () => Promise.all([refetch(), refetchSubmissions(), conversation.refetch(), refetchAttachments()]),
-    [refetch, refetchSubmissions, conversation, refetchAttachments],
+    () => Promise.all([refetch(), refetchSubmissions(), refetchAttachments()]),
+    [refetch, refetchSubmissions, refetchAttachments],
   );
 
   return {
@@ -247,15 +253,14 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
     isError,
     refetch,
     currentUser,
-    isManagerView,
+    canManageTasks,
     isAssignee,
     isGroupTask,
     isSharedTask,
     isOverdue,
     canDelete,
-    canReassign: isManagerView && !isGroupTask,
+    canReassign: canManageTasks && !isGroupTask,
     attachments: attachments ?? [],
-    conversation,
     parentTask,
     subtasks,
     subtaskTasks,
@@ -268,6 +273,8 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
     isLoadingSubmissions,
     isSubmissionsError,
     refetchSubmissions,
+    submissionReviewers,
+    taskPeople,
     review,
     showReviewBar,
     isReviewer,
@@ -283,7 +290,6 @@ export function useTaskDetailScreen(id: string, { actionsSheetRef, reminderSheet
     actions: {
       goBack: () => router.back(),
       openTask,
-      openChat,
       openSubmitWork,
       openActions,
       openReminderSettings,

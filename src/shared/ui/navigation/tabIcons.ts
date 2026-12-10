@@ -1,49 +1,40 @@
-import type { AndroidSymbol, SFSymbol } from "expo-symbols";
+import type Ionicons from "@expo/vector-icons/Ionicons";
+import type { ComponentProps } from "react";
 
-import type { IconName } from "@/shared/ui/Icon";
+type IoniconName = ComponentProps<typeof Ionicons>["name"];
 
 export type TabIconConfig = {
   label: string;
-  /** SF Symbol pair for the iOS tab bar: outline at rest, filled when selected (HIG convention). */
-  sf: { default: SFSymbol; selected: SFSymbol };
-  /** Material Symbol for the Android navigation bar; the active indicator marks the selected tab. */
-  md: AndroidSymbol;
-  /** Fallback icon names used when the JS tab bar renders (e.g. Expo Go or older native builds). */
-  fallbackIcon: { default: IconName; selected: IconName };
+  /**
+   * Rounded Ionicons for the tab bar on both platforms (and the JS fallback bar): outline at rest,
+   * filled when selected.
+   */
+  ion: { default: IoniconName; selected: IoniconName };
 };
 
 const DASHBOARD_TAB: TabIconConfig = {
   label: "Dashboard",
-  sf: { default: "square.grid.2x2", selected: "square.grid.2x2.fill" },
-  md: "dashboard",
-  fallbackIcon: { default: "grid-outline", selected: "grid" },
+  ion: { default: "home-outline", selected: "home" },
 };
 const TASKS_TAB: TabIconConfig = {
   label: "Tasks",
-  sf: { default: "checkmark.square", selected: "checkmark.square.fill" },
-  md: "task_alt",
-  fallbackIcon: { default: "checkbox-outline", selected: "checkbox" },
+  ion: { default: "clipboard-outline", selected: "clipboard" },
 };
 const MEETINGS_TAB: TabIconConfig = {
   label: "Meetings",
-  sf: { default: "person.2", selected: "person.2.fill" },
-  md: "groups",
-  fallbackIcon: { default: "people-outline", selected: "people" },
+  ion: { default: "chatbubbles-outline", selected: "chatbubbles" },
 };
 const CALENDAR_TAB: TabIconConfig = {
   label: "Calendar",
-  sf: { default: "calendar", selected: "calendar" },
-  md: "calendar_month",
-  fallbackIcon: { default: "calendar-outline", selected: "calendar" },
+  ion: { default: "calendar-outline", selected: "calendar" },
 };
 const PROFILE_TAB: TabIconConfig = {
   label: "Profile",
-  sf: { default: "person.crop.circle", selected: "person.crop.circle.fill" },
-  md: "account_circle",
-  fallbackIcon: { default: "person-outline", selected: "person" },
+  ion: { default: "person-circle-outline", selected: "person-circle" },
 };
 
-export const MANAGER_TAB_ICONS = {
+/** One tab bar for everyone; what each tab shows follows the user's permissions. */
+export const APP_TAB_ICONS = {
   dashboard: DASHBOARD_TAB,
   tasks: TASKS_TAB,
   meetings: MEETINGS_TAB,
@@ -51,14 +42,4 @@ export const MANAGER_TAB_ICONS = {
   profile: PROFILE_TAB,
 } as const satisfies Record<string, TabIconConfig>;
 
-export type ManagerTabName = keyof typeof MANAGER_TAB_ICONS;
-
-export const EMPLOYEE_TAB_ICONS = {
-  dashboard: DASHBOARD_TAB,
-  "my-tasks": TASKS_TAB,
-  meetings: MEETINGS_TAB,
-  calendar: CALENDAR_TAB,
-  profile: PROFILE_TAB,
-} as const satisfies Record<string, TabIconConfig>;
-
-export type EmployeeTabName = keyof typeof EMPLOYEE_TAB_ICONS;
+export type AppTabName = keyof typeof APP_TAB_ICONS;

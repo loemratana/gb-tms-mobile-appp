@@ -22,10 +22,10 @@ export function PeriodChip({ label, accessibilityHint, onPress }: PeriodChipProp
       className="flex-row items-center gap-1.5 self-start rounded-full bg-surface px-3 py-1.5 active:bg-field"
     >
       <Icon name="calendar-outline" size={14} color={colors.brandStrong} />
-      <Text className="text-label font-semibold text-brand-strong" numberOfLines={1}>
+      <Text className="text-label font-semibold text-fg-sub" numberOfLines={1}>
         {label}
       </Text>
-      <Icon name="chevron-down" size={14} color={colors.brandStrong} />
+      <Icon name="chevron-down" size={14} color={colors.textMuted} />
     </Pressable>
   );
 }

@@ -4,9 +4,8 @@ import { useCallback, useState } from "react";
 
 import { toDateKey, parseDateKey } from "@/features/calendar/utils/calendarDates";
 import {
-  canAccessManagerArea,
-  getMeetingDetailPathForRole,
-  getMeetingFormPathForRole,
+  getMeetingDetailPath,
+  getMeetingFormPath,
   getRoomManagementPath,
 } from "@/features/auth/utils/navigation";
 import { canBookRooms, canManageRooms } from "@/features/auth/utils/permissions";
@@ -18,16 +17,13 @@ import type { BookingResponse, RoomResponse } from "@/features/meetings/types/me
 import { isPastDay } from "@/features/meetings/utils/meetingTime";
 import { useTaskSchedulePicker } from "@/features/tasks/hooks/useTaskSchedulePicker";
 import { useCurrentUser } from "@/features/users/hooks/useUsers";
-import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /** Everything the Meetings tab needs: schedule, rooms, the date picker and navigation. */
 export function useMeetingsScreen() {
   const router = useRouter();
-  const role = useAuthStore((state) => state.user?.role);
   const { data: currentUser } = useCurrentUser();
   const canBook = canBookRooms(currentUser);
-  // Room admin screens live in the manager area, which admins use.
-  const canManage = canManageRooms(currentUser) && Boolean(role && canAccessManagerArea(role));
+  const canManage = canManageRooms(currentUser);
 
   const [view, setView] = useState<MeetingsView>("schedule");
   const schedule = useMeetingSchedule();
@@ -53,22 +49,19 @@ export function useMeetingsScreen() {
   );
 
   const openMeeting = (meeting: BookingResponse) => {
-    if (!role) return;
-    router.push(getMeetingDetailPathForRole(role, meeting.id));
+    router.push(getMeetingDetailPath(meeting.id));
   };
 
   /** New meeting on the selected day (today when a past day is selected). */
   const createMeeting = () => {
-    if (!role) return;
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
     const date = isPastDay(schedule.selectedDate) ? toDateKey(new Date()) : schedule.dateKey;
-    router.push(getMeetingFormPathForRole(role, { date }));
+    router.push(getMeetingFormPath({ date }));
   };
 
   const bookRoom = (room: RoomResponse) => {
-    if (!role) return;
     const date = isPastDay(schedule.selectedDate) ? toDateKey(new Date()) : schedule.dateKey;
-    router.push(getMeetingFormPathForRole(role, { roomId: room.id, date }));
+    router.push(getMeetingFormPath({ roomId: room.id, date }));
   };
 
   return {

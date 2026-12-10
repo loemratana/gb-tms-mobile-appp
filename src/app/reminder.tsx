@@ -1,6 +1,6 @@
 import { Redirect, useLocalSearchParams } from "expo-router";
 
-import { getTaskDetailPathForRole } from "@/features/auth/utils/navigation";
+import { getTaskDetailPath } from "@/features/auth/utils/navigation";
 import { useAuthStore } from "@/features/auth/stores/authStore";
 
 /**
@@ -16,5 +16,5 @@ export default function ReminderRedirect() {
     return <Redirect href="/" />;
   }
 
-  return <Redirect href={getTaskDetailPathForRole(role, taskId)} />;
+  return <Redirect href={getTaskDetailPath(taskId)} />;
 }

@@ -111,7 +111,6 @@ export function getNotificationFilter(
       return "tasks";
     case "COMMENT":
     case "MENTION":
-      return "comments";
     case "STATUS_UPDATE":
     case "TASK_REMINDER":
     case "MEETING":

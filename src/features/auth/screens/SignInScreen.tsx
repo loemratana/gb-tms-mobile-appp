@@ -1,6 +1,6 @@
 import { LinearGradient } from "expo-linear-gradient";
 import { StatusBar } from "expo-status-bar";
-import LottieView, { type AnimationObject } from "lottie-react-native";
+import type { AnimationObject } from "lottie-react-native";
 import { useState } from "react";
 import { Controller } from "react-hook-form";
 import {
@@ -9,7 +9,6 @@ import {
   Pressable,
   ScrollView,
   Text,
-  UIManager,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -19,6 +18,7 @@ import appointmentBookingAnimation from "@/assets/lottie/auth/appointment-bookin
 import completedTaskFilesAnimation from "@/assets/lottie/auth/completed-task-files.json";
 import congratulationSuccessAnimation from "@/assets/lottie/auth/congratulation-success.json";
 import { Button } from "@/shared/ui/Button";
+import { LottieAnimation, canShowLottie } from "@/shared/ui/LottieAnimation";
 import { Icon } from "@/shared/ui/Icon";
 import { TextField } from "@/shared/ui/TextField";
 import { useSignInForm } from "@/features/auth/hooks/useSignInForm";
@@ -48,14 +48,13 @@ const HERO_ANIMATIONS: readonly HeroAnimation[] = [
   },
 ];
 
-const isLottieNativeAvailable =
-  Platform.OS === "web" ||
-  (typeof UIManager?.hasViewManagerConfig === "function" && UIManager.hasViewManagerConfig("LottieAnimationView"));
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
   const { height: windowHeight } = useWindowDimensions();
   const [heroIndex, setHeroIndex] = useState(0);
+  // The dots switch animations, so they go when the build has no Lottie and the fallback shows.
+  const [isAnimated, setIsAnimated] = useState(canShowLottie);
   const [heroHeight, setHeroHeight] = useState(insets.top + 332);
   const activeHero = HERO_ANIMATIONS[heroIndex];
   const {
@@ -103,8 +102,7 @@ export default function SignInScreen() {
 
         <View className="items-center">
           <View className="mb-2 items-center justify-center">
-            {isLottieNativeAvailable ? (
-              <LottieView
+            <LottieAnimation
                 key={activeHero.key}
                 source={activeHero.source}
                 autoPlay
@@ -116,12 +114,13 @@ export default function SignInScreen() {
                     setHeroIndex((prev) => (prev + 1) % HERO_ANIMATIONS.length);
                   }
                 }}
+                onUnavailable={() => setIsAnimated(false)}
+                fallback={
+                  <View className="h-24 w-24 items-center justify-center rounded-full bg-white/15">
+                    <Icon name="checkmark-done-circle-outline" size={48} color={palette.white} />
+                  </View>
+                }
               />
-            ) : (
-              <View className="h-24 w-24 items-center justify-center rounded-full bg-white/15">
-                <Icon name="checkmark-done-circle-outline" size={48} color={palette.white} />
-              </View>
-            )}
           </View>
 
           <Text className="text-hero font-bold tracking-tight text-white">
@@ -152,7 +151,7 @@ export default function SignInScreen() {
               accessibilityLabel={activeHero.label}
               className="flex-1"
             />
-            {isLottieNativeAvailable ? (
+            {isAnimated ? (
               <View className="flex-row items-center justify-center gap-1.5 pb-3.5">
                 {HERO_ANIMATIONS.map((item, idx) => (
                   <Pressable

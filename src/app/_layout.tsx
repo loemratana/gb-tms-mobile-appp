@@ -81,7 +81,7 @@ const styles = StyleSheet.create({ bootstrap: { flex: 1 } });
  * sign-out, 401), Expo Router redirects to `index`, which picks the right home.
  */
 function GuardedStack() {
-  const { isSignedIn, canAccessEmployeeArea, canAccessManagerArea } = useRouteGuards();
+  const { isSignedIn } = useRouteGuards();
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
@@ -89,11 +89,8 @@ function GuardedStack() {
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="auth" />
       </Stack.Protected>
-      <Stack.Protected guard={canAccessEmployeeArea}>
-        <Stack.Screen name="(employee)" />
-      </Stack.Protected>
-      <Stack.Protected guard={canAccessManagerArea}>
-        <Stack.Screen name="(manager)" />
+      <Stack.Protected guard={isSignedIn}>
+        <Stack.Screen name="(main)" />
       </Stack.Protected>
     </Stack>
   );

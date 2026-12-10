@@ -6,21 +6,19 @@ import { SegmentedControl, type SegmentOption } from "@/shared/ui/SegmentedContr
 import { SkeletonBlock } from "@/shared/ui/Skeleton";
 
 import { AttachmentsSection } from "./AttachmentsSection";
-import { CommentsPreview } from "./CommentsPreview";
 import { SubtaskWorkList } from "./SubtaskWorkList";
 
 type TaskDetailSectionsProps = {
   detail: TaskDetailScreenModel;
 };
 
-/** "Everything else, one tab at a time": Work (subtasks + submissions), Comments, Files. */
+/** "Everything else, one tab at a time": Work (subtasks + submissions) and Files. */
 export function TaskDetailSections({ detail }: TaskDetailSectionsProps) {
-  const { subtasks, conversation, attachments } = detail;
+  const { subtasks, attachments } = detail;
   const hasSubtasks = subtasks.length > 0;
 
   const sectionTabs: SegmentOption<DetailSection>[] = [
     { value: "work", label: hasSubtasks ? "Work" : "Submissions" },
-    { value: "comments", label: conversation.count > 0 ? `Comments ${conversation.count}` : "Comments" },
     { value: "files", label: attachments.length > 0 ? `Files ${attachments.length}` : "Files" },
   ];
 
@@ -53,22 +51,10 @@ export function TaskDetailSections({ detail }: TaskDetailSectionsProps) {
             onRetry={() => void detail.refetchSubmissions()}
             // With subtasks the tab reads "Work", so the list needs its own title.
             showTitle={hasSubtasks}
+            reviewers={detail.submissionReviewers}
+            people={detail.taskPeople}
           />
         </View>
-      );
-    }
-
-    if (detail.activeSection === "comments") {
-      return (
-        <CommentsPreview
-          comments={conversation.comments}
-          count={conversation.count}
-          isLoading={conversation.isLoading}
-          currentUserId={conversation.currentUserId}
-          roleOf={conversation.roleOf}
-          onOpenChat={detail.actions.openChat}
-          showTitle={false}
-        />
       );
     }
 
@@ -77,7 +63,7 @@ export function TaskDetailSections({ detail }: TaskDetailSectionsProps) {
         taskId={detail.id}
         attachments={attachments}
         currentUserId={detail.currentUser?.id}
-        canDeleteAny={detail.isManagerView}
+        canDeleteAny={detail.canManageTasks}
       />
     );
   };
