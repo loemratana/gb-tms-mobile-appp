@@ -28,6 +28,7 @@ import { useNotificationStore } from "@/features/notifications/stores/notificati
 import { useReminderAlarmStore } from "@/features/tasks/stores/reminderAlarmStore";
 import { TaskAlarm } from "@modules/task-alarm";
 import { getPushToken, setPushToken, clearPushToken } from "@/shared/storage/appStorage";
+import { configureSuccessNotifier } from "@/shared/stores/toastStore";
 import type { UserRole } from "@/features/auth/types/auth.types";
 
 /**
@@ -280,6 +281,36 @@ async function showForegroundNotification(message: RemoteMessage): Promise<void>
         : null,
   });
 }
+
+/**
+ * Shows a notification from this device itself (no server involved), e.g. confirming the user's own
+ * action. Returns false when it couldn't — notification permission not granted, or Expo Go on
+ * Android — so the caller can fall back to a toast. Never prompts for permission.
+ */
+export async function presentLocalNotification(content: {
+  title: string;
+  body: string;
+  data?: Record<string, string>;
+}): Promise<boolean> {
+  if (!notifications) return false;
+  try {
+    const { status } = await notifications.getPermissionsAsync();
+    if (status !== "granted") return false;
+
+    await ensureAndroidChannel();
+    await notifications.scheduleNotificationAsync({
+      content: { title: content.title, body: content.body, sound: true, data: content.data ?? {} },
+      trigger: Platform.OS === "android" ? { channelId: ANDROID_NOTIFICATION_CHANNEL_ID } : null,
+    });
+    return true;
+  } catch (error) {
+    console.warn("Local notification failed", error);
+    return false;
+  }
+}
+
+// Success feedback ("Task created", "Profile updated"…) shows as a phone notification, not a toast.
+configureSuccessNotifier((title, message) => presentLocalNotification({ title, body: message ?? "" }));
 
 async function syncDeviceToken(token: string): Promise<void> {
   const platform = currentDevicePlatform();
